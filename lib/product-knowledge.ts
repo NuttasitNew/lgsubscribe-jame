@@ -314,6 +314,8 @@ export const productKnowledgeGuides: ProductKnowledgeGuide[] = [
       "TX2315DT5G",
       "FX2725SFXKA",
       "FV1413S2BA",
+      "FX1414R2KA",
+      "FX1414S2KA",
       "RX10VHP3KR",
       "RV10VHP2B",
     ],

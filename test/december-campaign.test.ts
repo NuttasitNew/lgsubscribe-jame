@@ -14,17 +14,17 @@ vi.mock("@/feature/backoffice/seo/seo-article/server/public-blog-article.helper"
 // Absent from the December price list (withdrawn since November).
 const removedModels = ["100QNED86BS", "DFC335HM", "DFC533FV", "GRAB", "BOUNCE"];
 
-// Still listed in December with their November artwork.
-const keptModels = ["B52APGAM", "FV1413S2BA", "75QNED86BSA", "27GX704A-B", "STAGE301", "STAGE501", "100MRGB96BS"];
+// Listed in December with December artwork (FX1414R2KA/S2KA new, GN-V389FQEF back).
+const keptModels = ["FX1414R2KA", "FX1414S2KA", "GN-V389FQEF", "B52APGAM", "FV1413S2BA", "75QNED86BSA", "27GX704A-B", "STAGE301", "STAGE501", "100MRGB96BS"];
 
 describe("December sales catalog", () => {
   it("publishes only the models still in the December price list", () => {
-    expect(decSubscriptionCampaignProducts).toHaveLength(61);
-    expect(catalogProducts).toHaveLength(62);
+    expect(decSubscriptionCampaignProducts).toHaveLength(64);
+    expect(catalogProducts).toHaveLength(65);
   });
 
   it.each(keptModels)("keeps %s listed and searchable", (model) => {
-    expect(catalogProducts.some((item) => item.model === model)).toBe(true);
+    expect(catalogProducts.find((item) => item.model === model)?.promotionImage).toMatch(/\/dec-2026\//);
     expect(filterCatalogProducts(model).some((item) => item.model === model)).toBe(true);
   });
 
@@ -47,5 +47,7 @@ describe("December sales catalog", () => {
     expect(price("STAGE301")).toBe(199);
     expect(price("OLED55C6PSA")).toBe(1099);
     expect(price("MD19GQGA1S")).toBe(399);
+    expect(price("FX1414R2KA")).toBe(699);
+    expect(price("FX1414S2KA")).toBe(649);
   });
 });

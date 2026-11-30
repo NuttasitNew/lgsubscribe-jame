@@ -105,6 +105,8 @@ export const productViewWeights: Record<string, number> = {
   B52APGAM: 94,
   FX2725SFXKA: 99,
   FV1413S2BA: 100,
+  FX1414R2KA: 73,
+  FX1414S2KA: 71,
   RX10VHP3KR: 76,
   MD19GQGA1: 70,
   MD19GQGA1S: 65,

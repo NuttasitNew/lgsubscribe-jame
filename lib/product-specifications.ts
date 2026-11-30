@@ -1095,6 +1095,37 @@ export const productSpecificationRecords: Record<string, ProductSpecificationRec
       { label: "LG ThinQ (Wi-Fi)", value: "รองรับ" },
     ],
   ),
+  // Not on lg.com/th yet: same body as LG Vietnam FX1414R3KA (matches the PDF photo, p.16).
+  FX1414R2KA: verifiedRecord(
+    "https://www.lg.com/vn/giat-say/may-giat-say-long-ngang/fx1414r3ka/",
+    "FX1414R2KA",
+    [
+      { label: "ความจุซัก / อบ", value: "14 กก. / 8 กก." },
+      { label: "ระบบถนอมผ้า", value: "AI DD 2.0" },
+      { label: "ระบบซักเร็ว", value: "TurboWash360˚" },
+      { label: "ระบบไอน้ำ", value: "Steam" },
+      { label: "ขนาด (กว้าง × สูง × ลึก)", value: "600 × 850 × 615 มม." },
+      { label: "รับประกันมอเตอร์", value: "10 ปี" },
+      { label: "LG ThinQ (Wi-Fi)", value: "รองรับ" },
+    ],
+    { sourceLocale: "vi-VN" },
+  ),
+  // Not on lg.com/th yet: same body as LG Singapore FX1414S2K (matches the PDF photo, p.19).
+  FX1414S2KA: verifiedRecord(
+    "https://www.lg.com/sg/washing-machines/front-load-washing-machines/fx1414s2k/",
+    "FX1414S2KA",
+    [
+      { label: "ความจุซัก", value: "14 กก." },
+      { label: "ระบบถนอมผ้า", value: "AI DD 2.0" },
+      { label: "ระบบซักเร็ว", value: "TurboWash360˚" },
+      { label: "ระบบไอน้ำ", value: "Steam" },
+      { label: "จ่ายน้ำยาอัตโนมัติ", value: "ezDispense" },
+      { label: "ขนาด (กว้าง × สูง × ลึก)", value: "600 × 850 × 615 มม." },
+      { label: "น้ำหนัก", value: "73 กก." },
+      { label: "LG ThinQ (Wi-Fi)", value: "รองรับ" },
+    ],
+    { sourceLocale: "en-SG" },
+  ),
   RX10VHP3KR: verifiedRecord(
     "https://www.lg.com/th/laundry/dryer/rx10vhp3kr/",
     "RX10VHP3KR",
@@ -1229,6 +1260,8 @@ for (const [alias, catalogModel] of Object.entries({
   "GC-B52APGAM.ADHPLMT": "B52APGAM",
   "FX2725SFXKA.AEBPETH": "FX2725SFXKA",
   "FV1413S2BA.ABLPETH": "FV1413S2BA",
+  "FX1414R2KA.AEBPETH": "FX1414R2KA",
+  "FX1414S2KA.AEBPETH": "FX1414S2KA",
   "RX10VHP3KR.AEBPETH": "RX10VHP3KR",
   "MD19GQGA1.ATH": "MD19GQGA1",
   "MD19GQGA1S.ATH": "MD19GQGA1S",

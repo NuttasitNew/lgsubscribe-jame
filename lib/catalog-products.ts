@@ -688,6 +688,22 @@ const catalogProductSources: Record<string, CatalogProductSource> = {
     officialUrl: "https://www.lg.com/th/laundry/front-load-washing-machine/fv1413s2ba/",
     officialModel: "FV1413S2BA.ABLPETH",
   },
+  FX1414R2KA: {
+    name: "เครื่องซักอบผ้าฝาหน้า รุ่น FX1414R2KA ซัก 14 กก. อบ 8 กก. ระบบ AI DD™ พร้อม Smart WI-FI control ควบคุมสั่งงานผ่านสมาร์ทโฟน",
+    description:
+      "เครื่องซักอบผ้าฝาหน้า LG สีดำด้าน ความจุซัก 14 กก. อบ 8 กก. ระบบ AI DD™ พร้อม TurboWash360˚ และ Steam รับประกันมอเตอร์ 10 ปี",
+    image: "/images/products/lg-catalog/fx1414r2ka.jpg",
+    officialUrl: "https://www.lg.com/th/laundry/front-load-washing-machine/",
+    officialModel: "FX1414R2KA.AEBPETH",
+  },
+  FX1414S2KA: {
+    name: "เครื่องซักผ้าฝาหน้า รุ่น FX1414S2KA ความจุซัก 14 กก. ระบบ AI DD™ พร้อม Smart WI-FI control ควบคุมสั่งงานผ่านสมาร์ทโฟน",
+    description:
+      "เครื่องซักผ้าฝาหน้า LG สีดำด้าน ความจุซัก 14 กก. ระบบ AI DD™ พร้อม TurboWash360˚, Steam และ ezDispense จ่ายน้ำยาอัตโนมัติ รับประกันมอเตอร์ 10 ปี",
+    image: "/images/products/lg-catalog/fx1414s2ka.jpg",
+    officialUrl: "https://www.lg.com/th/laundry/front-load-washing-machine/",
+    officialModel: "FX1414S2KA.AEBPETH",
+  },
   RX10VHP3KR: {
     name: "เครื่องอบผ้า รุ่น RX10VHP3KR ความจุอบ 10 กก. ระบบ Dual Inverter Heat Pump พร้อม Smart WI-FI control ควบคุมสั่งงานผ่านสมาร์ทโฟน",
     description:

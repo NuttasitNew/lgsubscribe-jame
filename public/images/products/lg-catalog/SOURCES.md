@@ -120,6 +120,8 @@ Downloaded: 21 August 2026
 | `b52apgam.jpg` | `GC-B52APGAM.ADHPLMT` | https://www.lg.com/th/refrigerators/multi-door-refrigerator/gc-b52apgam/ | official LG gallery packshot (trimmed, squared) | downloaded |
 | `fx2725sfxka.jpg` | `FX2725SFXKA.AEBPETH` | https://www.lg.com/th/laundry/front-load-washing-machine/fx2725sfxka/ | official LG gallery packshot (trimmed, squared) | downloaded |
 | `fv1413s2ba.jpg` | `FV1413S2BA.ABLPETH` | https://www.lg.com/th/laundry/front-load-washing-machine/fv1413s2ba/ | official LG gallery packshot (trimmed, squared) | downloaded |
+| `fx1414r2ka.jpg` | `FX1414R2KA.AEBPETH` | https://www.lg.com/vn/giat-say/may-giat-say-long-ngang/fx1414r3ka/ | LG Vietnam gallery packshot of the same-design FX1414R3KA (trimmed, squared) | downloaded |
+| `fx1414s2ka.jpg` | `FX1414S2KA.AEBPETH` | https://www.lg.com/sg/washing-machines/front-load-washing-machines/fx1414s2k/ | LG Singapore gallery packshot of FX1414S2K, energy label cropped out (trimmed, squared) | downloaded |
 | `rx10vhp3kr.jpg` | `RX10VHP3KR.AEBPETH` | https://www.lg.com/th/laundry/dryer/rx10vhp3kr/ | official LG gallery packshot (trimmed, squared) | downloaded |
 | `md19gqga1.jpg` | `MD19GQGA1.ATH` | https://www.lg.com/th/dehumidifier/md19gqga1/ | official LG gallery packshot (trimmed, squared) | downloaded |
 | `md19gqga1s.jpg` | `MD19GQGA1S.ATH` | https://www.lg.com/th/dehumidifier/md19gqga1s-ath/ | official LG gallery packshot (trimmed, squared) | downloaded |

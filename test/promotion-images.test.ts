@@ -123,15 +123,15 @@ describe("product gallery promotion stills", () => {
 });
 
 describe("synced catalog promotion stills", () => {
-  it("exposes a November promotion still for every current catalog card", () => {
+  it("exposes a December promotion still for every current catalog card", () => {
     const matched = catalogProducts.filter((product) => product.promotionImage);
-    expect(promotionImageAssets).toHaveLength(61);
-    expect(catalogProducts).toHaveLength(62);
+    expect(promotionImageAssets).toHaveLength(64);
+    expect(catalogProducts).toHaveLength(65);
     expect(matched).toHaveLength(catalogProducts.length);
     expect(matched.map((product) => product.model).sort()).toEqual(
       catalogProducts.map((product) => product.model).sort(),
     );
-    expect(promotionImageAssets.every((asset) => asset.publicPath.includes("/nov-2026/"))).toBe(true);
+    expect(promotionImageAssets.every((asset) => asset.publicPath.includes("/dec-2026/"))).toBe(true);
 
     const unusedAssets = promotionImageAssets.filter(
       (asset) =>

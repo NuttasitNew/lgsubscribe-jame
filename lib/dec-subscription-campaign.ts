@@ -123,6 +123,16 @@ export const decSubscriptionCampaignProducts = [
     ]
   },
   {
+    "model": "GN-V389FQEF.AEPPLMT",
+    "category": "ตู้เย็น",
+    "details": "(Bottom Freezer) | 2 Doors Instaview | SIZE : 12 คิว / 340ลิตร | ขนาดผลติ ภณั ฑ ์ | (กวา้ งxสงู xลกึ , มม.) | 600 x 1720 x 720",
+    "sourcePage": 11,
+    "monthlyPrice": 499,
+    "promotions": [
+      "• ราคา 149.-(1รอบบิล แรก) | • ลด 50% 2 เดือน (รอบบิล ท ่ี2-3)"
+    ]
+  },
+  {
     "model": "WT2520NHEG.ABGPETH",
     "category": "Wash Tower",
     "details": "ซกั 25กก./อบ 20กก. | รบั ประกนั มอเตอร ์และ | คอมเพรสเซอร ์10 ปี | ขนาดผลติ ภณั ฑ์ | (กวา้ งxสงู xลกึ , มม.) | 700x1890x830",
@@ -163,6 +173,16 @@ export const decSubscriptionCampaignProducts = [
     ]
   },
   {
+    "model": "FX1414R2KA.AEBPETH",
+    "category": "เครื่องซักอบ",
+    "details": "ซกั : 14กก.อบ 8กก. | รบั ประกนั มอเตอร์10 ปี | ขนาดผลติ ภณั ฑ์ | (กวา้ งxสงู xลกึ , มม.) | 600 x 850 x 615",
+    "sourcePage": 16,
+    "monthlyPrice": 699,
+    "promotions": [
+      "• ราคา 149.-(1รอบบิล แรก) | • ลด 50% 5 เดือน (รอบบิล ท ่ี2-6)"
+    ]
+  },
+  {
     "model": "FV1413H4M.AMBPETH",
     "category": "เครื่องซักอบ",
     "details": "(Control Stock) |  | ซกั : 13กก.อบ 8กก. | รบั ประกนั มอเตอร์10 ปี | ขนาดผลติ ภณั ฑ์ | (กวา้ งxสงู xลกึ , มม.) | 600x850x615",
@@ -178,6 +198,16 @@ export const decSubscriptionCampaignProducts = [
     "details": "ซกั : 25กก. | รบั ประกนั มอเตอร์10ปี | ขนาดผลติ ภณั ฑ์ | (กวา้ งxสงู xลกึ , มม.) | 700x990x770",
     "sourcePage": 18,
     "monthlyPrice": 699,
+    "promotions": [
+      "• ราคา 149.-(1รอบบิล แรก) | • ลด 50% 5 เดือน (รอบบิล ท ่ี2-6)"
+    ]
+  },
+  {
+    "model": "FX1414S2KA.AEBPETH",
+    "category": "เครื่องซักผ้า",
+    "details": "ซกั : 14กก. | รบั ประกนั มอเตอร์10ปี | ขนาดผลติ ภณั ฑ์ | (กวา้ งxสงู xลกึ , มม.) | 600x850x615",
+    "sourcePage": 19,
+    "monthlyPrice": 649,
     "promotions": [
       "• ราคา 149.-(1รอบบิล แรก) | • ลด 50% 5 เดือน (รอบบิล ท ่ี2-6)"
     ]
