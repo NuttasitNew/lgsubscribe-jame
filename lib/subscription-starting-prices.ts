@@ -1,4 +1,4 @@
-import { novSubscriptionCampaignProducts } from "@/lib/nov-subscription-campaign";
+import { decSubscriptionCampaignProducts } from "@/lib/dec-subscription-campaign";
 
 /** Catalog aliases whose public model label intentionally differs from the price-list SKU. */
 const campaignModelAliases: Record<string, string> = {
@@ -21,16 +21,16 @@ function normalizedCampaignKey(value: string): string {
 
 function findCampaignProduct(model: string) {
   if (model === "WD516AN" || model === "WD518AN") {
-    return novSubscriptionCampaignProducts.find((product) => product.model === "WD516AN / WD518AN");
+    return decSubscriptionCampaignProducts.find((product) => product.model === "WD516AN / WD518AN");
   }
 
   const campaignModel = campaignModelAliases[model] ?? model;
   const key = normalizedCampaignKey(campaignModel);
-  return novSubscriptionCampaignProducts.find((product) => normalizedCampaignKey(product.model) === key);
+  return decSubscriptionCampaignProducts.find((product) => normalizedCampaignKey(product.model) === key);
 }
 
 export const subscriptionStartingPrices = Object.fromEntries(
-  novSubscriptionCampaignProducts.map((product) => [product.model, product.monthlyPrice]),
+  decSubscriptionCampaignProducts.map((product) => [product.model, product.monthlyPrice]),
 ) as Readonly<Record<string, number>>;
 
 /** Campaign entry price used only when the exact model is unknown. */

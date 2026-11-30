@@ -3,13 +3,16 @@ import { catalogProducts } from "@/lib/catalog-products";
 import { getSubscriptionStartingPrice, subscriptionStartingPrices } from "@/lib/subscription-starting-prices";
 
 describe("subscription starting prices", () => {
-  it("uses the regular monthly price from the October workbook", () => {
+  it("uses the regular monthly price from the December workbook", () => {
     expect(getSubscriptionStartingPrice("WD516AN")).toBe(499);
     expect(getSubscriptionStartingPrice("WD518AN")).toBe(499);
     expect(getSubscriptionStartingPrice("SAQ13A")).toBe(699);
     expect(getSubscriptionStartingPrice("AS10GDBY0")).toBe(899);
-    expect(getSubscriptionStartingPrice("GRAB")).toBe(109);
-    expect(getSubscriptionStartingPrice("DFC533FV")).toBe(549);
+    expect(getSubscriptionStartingPrice("STAGE301")).toBe(199);
+    expect(getSubscriptionStartingPrice("FV1413S2BA")).toBe(499);
+    // Withdrawn in December: no exact price and no category given → null.
+    expect(getSubscriptionStartingPrice("GRAB")).toBeNull();
+    expect(getSubscriptionStartingPrice("DFC533FV")).toBeNull();
     expect(getSubscriptionStartingPrice("ZT1Q12GULA1")).toBe(1499);
     expect(getSubscriptionStartingPrice("ZTRQ48GYLA1")).toBeNull();
     expect(getSubscriptionStartingPrice("RV10VHP2B")).toBeNull();

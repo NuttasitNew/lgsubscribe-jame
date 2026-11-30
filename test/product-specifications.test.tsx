@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 describe("official LG product specifications", () => {
   it("accounts for every static product detail route without borrowing another model's data", () => {
-    expect(allProducts).toHaveLength(67);
+    expect(allProducts).toHaveLength(62);
     expect(Object.keys(productSpecificationRecords).length).toBeGreaterThanOrEqual(allProducts.length);
 
     for (const product of allProducts) {
@@ -59,11 +59,10 @@ describe("official LG product specifications", () => {
     const bounceProduct = allProducts.find((product) => product.model === "BOUNCE");
     const stageProduct = allProducts.find((product) => product.model === "STAGE301");
 
-    expect(grabProduct?.monthlyPrice).toBe(109);
-    expect(bounceProduct?.monthlyPrice).toBe(139);
-    expect(stageProduct?.monthlyPrice).toBe(299);
-    expect(grabProduct?.category).toBe("ลำโพง");
-    expect(bounceProduct?.category).toBe("ลำโพง");
+    // Grab and Bounce are absent from the December price list; their spec records stay for reuse.
+    expect(grabProduct).toBeUndefined();
+    expect(bounceProduct).toBeUndefined();
+    expect(stageProduct?.monthlyPrice).toBe(199);
     expect(stageProduct?.category).toBe("ลำโพง");
 
     expect(grab?.groups[0]?.items).toEqual(
@@ -93,7 +92,6 @@ describe("official LG product specifications", () => {
       stage?.groups.flatMap((group) => group.items.map((item) => item.value)).join(" ") ?? "";
     expect(bounceValues).not.toMatch(/10 W Tweeter|30 W \+ 10 W/);
     expect(stageValues).not.toMatch(/352|415|385/);
-    expect(grabProduct?.description).not.toMatch(/Bounce/);
     expect(stageProduct?.highlights.join(" ")).not.toMatch(/4K|webOS|HDMI 2\.1/);
   });
 

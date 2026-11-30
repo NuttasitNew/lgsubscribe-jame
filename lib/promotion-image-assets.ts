@@ -10,10 +10,6 @@ export const promotionImageAssets: PromotionImageAsset[] = [
     publicPath: "/images/products/promotions/nov-2026/100mrgb96bs-atm__price-list-nov-2026.png",
   },
   {
-    sourceFolder: "100QNED86BS.ATM",
-    publicPath: "/images/products/promotions/nov-2026/100qned86bs-atm__price-list-nov-2026.png",
-  },
-  {
     sourceFolder: "27GX704A-B.ATM",
     publicPath: "/images/products/promotions/nov-2026/27gx704a-b-atm__price-list-nov-2026.png",
   },
@@ -66,18 +62,6 @@ export const promotionImageAssets: PromotionImageAsset[] = [
     publicPath: "/images/products/promotions/nov-2026/as65gdby0-abae__price-list-nov-2026.png",
   },
   {
-    sourceFolder: "BOUNCE",
-    publicPath: "/images/products/promotions/nov-2026/bounce__price-list-nov-2026.png",
-  },
-  {
-    sourceFolder: "DFC335HM.ABMPETH",
-    publicPath: "/images/products/promotions/nov-2026/dfc335hm-abmpeth__price-list-nov-2026.png",
-  },
-  {
-    sourceFolder: "DFC533FV.APYPETH",
-    publicPath: "/images/products/promotions/nov-2026/dfc533fv-apypeth__price-list-nov-2026.png",
-  },
-  {
     sourceFolder: "F2520RNTB.AEBPETH",
     publicPath: "/images/products/promotions/nov-2026/f2520rntb-aebpeth__price-list-nov-2026.png",
   },
@@ -124,10 +108,6 @@ export const promotionImageAssets: PromotionImageAsset[] = [
   {
     sourceFolder: "GN-F392PQAK.AEPPLM1",
     publicPath: "/images/products/promotions/nov-2026/gn-f392pqak-aepplm1__price-list-nov-2026.png",
-  },
-  {
-    sourceFolder: "GRAB",
-    publicPath: "/images/products/promotions/nov-2026/grab__price-list-nov-2026.png",
   },
   {
     sourceFolder: "GV-B25FFGDB.ABMPLMT",
