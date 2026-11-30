@@ -22,25 +22,26 @@ afterEach(() => {
   redirect.mockClear();
 });
 
-describe("LG Subscribe 2nd-anniversary page", () => {
+describe("LG Subscribe Day Year-End page", () => {
   it("shows the offers during the campaign", async () => {
-    vi.useFakeTimers({ now: new Date("2026-11-29T23:59:59+07:00") });
+    vi.useFakeTimers({ now: new Date("2026-12-07T23:59:59+07:00") });
     render(await page());
     const heading = screen.getByRole("heading", { level: 1 }).textContent;
-    expect(heading).toContain("LG Subscribe");
-    expect(heading).toContain("ลุ้นบินมัลดีฟส์");
-    expect(heading).toContain("ลด 15%");
-    expect(screen.getByText("ฉลองครบรอบ 2 ปี")).toBeTruthy();
-    expect(screen.getByText(/21 พ.ย.69 – 29 พ.ย.69/)).toBeTruthy();
+    expect(heading).toContain("LG Subscribe Day");
+    expect(heading).toContain("ลดเพิ่ม 15%");
+    expect(heading).not.toContain("มัลดีฟส์");
+    expect(screen.getByText("Year-End Special Promotion")).toBeTruthy();
+    expect(screen.getByText(/30 พ.ย.69 – 7 ธ.ค.69/)).toBeTruthy();
     const cards = screen.getAllByRole("article").map((card) => card.textContent);
-    expect(cards[0]).toContain("ลูกค้าใหม่");
-    expect(cards[0]).toContain("Subscribe 2 เครื่องขึ้นไป");
-    expect(cards[1]).toContain("ลูกค้าเดิม");
-    expect(cards[1]).toContain("Subscribe 1 เครื่องขึ้นไป");
-    expect(cards.every((card) => card?.includes("ลด15%"))).toBe(true);
+    expect(cards[0]).toContain("ลูกค้าเก่า");
+    expect(cards[0]).toContain("Subscribe ตั้งแต่ 1 เครื่องขึ้นไป");
+    expect(cards[1]).toContain("ลูกค้าใหม่");
+    expect(cards[1]).toContain("Subscribe ตั้งแต่ 2 เครื่องขึ้นไป");
+    expect(cards.every((card) => card?.includes("ลดเพิ่ม15%"))).toBe(true);
+    expect(screen.getByText("โปรถึง 7 ธ.ค. 69 สนใจแอดไลน์ได้เลย")).toBeTruthy();
   });
 
-  it.each(["2026-11-20T23:59:59+07:00", "2026-11-30T00:00:00+07:00"])(
+  it.each(["2026-11-29T23:59:59+07:00", "2026-12-08T00:00:00+07:00"])(
     "redirects home at %s",
     async (now) => {
       vi.useFakeTimers({ now: new Date(now) });
@@ -49,11 +50,11 @@ describe("LG Subscribe 2nd-anniversary page", () => {
   );
 
   it("shows products of the category in the ad keyword", async () => {
-    vi.useFakeTimers({ now: new Date("2026-11-23T12:00:00+07:00") });
+    vi.useFakeTimers({ now: new Date("2026-12-01T12:00:00+07:00") });
     render(await page("ตู้เย็น lg รายเดือน"));
     expect(screen.getByRole("heading", { name: "ตู้เย็นแนะนำ" })).toBeTruthy();
     expect(screen.getAllByText("฿126.65")).toHaveLength(4);
-    expect(screen.getAllByText("จาก ฿149 ลด 15%")).toHaveLength(4);
+    expect(screen.getAllByText("จาก ฿149 ลดเพิ่ม 15%")).toHaveLength(4);
     expect(screen.getByText("ราคาปกติ ฿399/เดือน")).toBeTruthy();
     expect(screen.getByRole("link", { name: "ดูตู้เย็นทุกรุ่น" }).getAttribute("href")).toContain(
       `?category=${encodeURIComponent("ตู้เย็น")}`,
@@ -92,19 +93,18 @@ describe("LG Subscribe 2nd-anniversary page", () => {
     expect(getSubscriptionFirstBillPrice("NOT-A-MODEL")).toBeNull();
   });
 
-  it("shows the Maldives headline as LG's campaign without inventing draw rules", async () => {
-    vi.useFakeTimers({ now: new Date("2026-11-23T12:00:00+07:00") });
+  it("shows the poster's LG has Everything line and the agent disclaimer", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-01T12:00:00+07:00") });
     render(await page());
-    const maldives = screen.getByRole("heading", { name: /ลุ้นบินมัลดีฟส์/, level: 2 });
-    const card = maldives.parentElement!;
-    expect(card.textContent).toContain("เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด");
-    expect(card.textContent).not.toMatch(/รางวัล\s*\d|จำนวน|วิธีร่วมสนุก/);
+    const banner = screen.getByRole("heading", { name: "LG has Everything", level: 2 }).parentElement!;
+    expect(banner.textContent).toContain("ครบเครื่องคุณภาพ");
+    expect(screen.queryByText(/มัลดีฟส์/)).toBeNull();
     expect(screen.getByText(/ไม่ใช่ LG Electronics/)).toBeTruthy();
   });
 
   it("uses the campaign dates in the page metadata", () => {
-    expect(String(metadata.title)).toContain("21–29 พ.ย. 69");
-    expect(metadata.description).toContain("ฉลองครบรอบ 2 ปี");
+    expect(String(metadata.title)).toContain("30 พ.ย. – 7 ธ.ค. 69");
+    expect(metadata.description).toContain("Year-End Special Promotion");
   });
 
   it("stays out of search results", () => {
@@ -112,18 +112,18 @@ describe("LG Subscribe 2nd-anniversary page", () => {
   });
 });
 
-describe("legacy /subscribe-day/ path", () => {
+describe.each(["subscribe-day", "subscribe-anniversary"])("legacy /%s/ path", (legacy) => {
   it("forwards to the current campaign page with the ad keyword", async () => {
-    const { default: LegacyPage } = await import("@/app/(public)/subscribe-day/page");
-    vi.useFakeTimers({ now: new Date("2026-11-23T12:00:00+07:00") });
+    const { default: LegacyPage } = await import(`@/app/(public)/${legacy}/page.tsx`);
+    vi.useFakeTimers({ now: new Date("2026-12-01T12:00:00+07:00") });
     await expect(LegacyPage({ searchParams: Promise.resolve({ kw: "ตู้เย็น lg" }) })).rejects.toThrow(
-      `redirect:/subscribe-anniversary/?kw=${encodeURIComponent("ตู้เย็น lg").replace(/%20/g, "+")}`,
+      `redirect:/subscribe-year-end/?kw=${encodeURIComponent("ตู้เย็น lg").replace(/%20/g, "+")}`,
     );
   });
 
   it("sends visitors home outside the campaign", async () => {
-    const { default: LegacyPage } = await import("@/app/(public)/subscribe-day/page");
-    vi.useFakeTimers({ now: new Date("2026-11-30T00:00:00+07:00") });
+    const { default: LegacyPage } = await import(`@/app/(public)/${legacy}/page.tsx`);
+    vi.useFakeTimers({ now: new Date("2026-12-08T00:00:00+07:00") });
     await expect(LegacyPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("redirect:/");
   });
 });

@@ -1,1 +1,1 @@
-export { metadata, default } from "@/feature/public/subscribe-day/components/subscribe-day-page";
+export { default } from "@/feature/public/subscribe-day/components/legacy-subscribe-day-redirect";

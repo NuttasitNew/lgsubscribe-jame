@@ -21,9 +21,9 @@ import { siteConfig } from "@/lib/site";
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 
-const dialogName = "โปรโมชัน LG Subscribe ฉลองครบรอบ 2 ปี";
-const closeName = "ปิดโปรโมชัน LG Subscribe ฉลองครบรอบ 2 ปี";
-const duringCampaign = "2026-11-23T14:05:00+07:00";
+const dialogName = "โปรโมชัน LG Subscribe Day Year-End Special Promotion";
+const closeName = "ปิดโปรโมชัน LG Subscribe Day Year-End Special Promotion";
+const duringCampaign = "2026-12-03T14:05:00+07:00";
 
 beforeEach(() => {
   window.localStorage.setItem("lg_tracking_consent_v1", "necessary");
@@ -117,7 +117,7 @@ describe("FloatingSubscribeDay", () => {
 
   it("stays closed on the old /subscribe-day/ path, which forwards to the campaign page", async () => {
     setDate(duringCampaign);
-    navigation.pathname = subscribeDayCampaign.legacyPath;
+    navigation.pathname = subscribeDayCampaign.legacyPaths[1];
     render(<FloatingSubscribeDay />);
     await act(async () => {});
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -152,7 +152,7 @@ describe("FloatingSubscribeDay", () => {
     ).toBeInTheDocument();
   });
 
-  it.each(["2026-11-20T23:59:59.999+07:00", SUBSCRIBE_DAY_END])(
+  it.each(["2026-11-29T23:59:59.999+07:00", SUBSCRIBE_DAY_END])(
     "does not open outside the window at %s",
     (timestamp) => {
       setDate(timestamp);

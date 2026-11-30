@@ -17,41 +17,42 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-describe("LG Subscribe 2nd-anniversary window (21–29 Nov)", () => {
+describe("LG Subscribe Day Year-End window (30 Nov – 7 Dec)", () => {
   it.each([
-    ["2026-11-20T23:59:59.999+07:00", false],
-    ["2026-11-21T00:00:00+07:00", true],
-    ["2026-11-23T14:05:00+07:00", true],
-    ["2026-11-29T23:59:59.999+07:00", true],
-    ["2026-11-30T00:00:00+07:00", false],
+    ["2026-11-29T23:59:59.999+07:00", false],
+    ["2026-11-30T00:00:00+07:00", true],
+    ["2026-12-03T14:05:00+07:00", true],
+    ["2026-12-07T23:59:59.999+07:00", true],
+    ["2026-12-08T00:00:00+07:00", false],
   ])("has the expected visibility at %s", (timestamp, active) => {
     expect(isSubscribeDayActive(new Date(timestamp))).toBe(active);
   });
 
   it("uses Thailand offsets independent of the visitor's local timezone", () => {
-    expect(SUBSCRIBE_DAY_START).toBe("2026-11-21T00:00:00+07:00");
-    expect(SUBSCRIBE_DAY_END).toBe("2026-11-30T00:00:00+07:00");
-    expect(isSubscribeDayActive(new Date("2026-11-20T17:00:00.000Z"))).toBe(
+    expect(SUBSCRIBE_DAY_START).toBe("2026-11-30T00:00:00+07:00");
+    expect(SUBSCRIBE_DAY_END).toBe("2026-12-08T00:00:00+07:00");
+    expect(isSubscribeDayActive(new Date("2026-11-29T17:00:00.000Z"))).toBe(
       true,
     );
-    expect(isSubscribeDayActive(new Date("2026-11-29T17:00:00.000Z"))).toBe(
+    expect(isSubscribeDayActive(new Date("2026-12-07T17:00:00.000Z"))).toBe(
       false,
     );
   });
 
-  it("uses the 2nd-anniversary poster on a campaign-specific public path", () => {
+  it("uses the year-end poster on a campaign-specific public path", () => {
     expect(subscribeDayCampaign.image).toBe(
-      "/images/campaigns/lg-subscribe-day-15-2026-11.webp",
+      "/images/campaigns/lg-subscribe-year-end-15-2026-12.webp",
     );
-    expect(subscribeDayCampaign.path).toBe("/subscribe-anniversary/");
+    expect(subscribeDayCampaign.path).toBe("/subscribe-year-end/");
+    expect(subscribeDayCampaign.legacyPaths).toEqual(["/subscribe-day/", "/subscribe-anniversary/"]);
     expect(
       existsSync(join(process.cwd(), "public", subscribeDayCampaign.image)),
     ).toBe(true);
     expect(subscribeDayCampaign.maxDiscountPercent).toBe(15);
-    expect(subscribeDayCampaign.dateLabel).toBe("21 พ.ย.69 – 29 พ.ย.69");
-    expect(subscribeDayCampaign.alt).toContain("โปรโมชั่น 21 พ.ย. 69 – 29 พ.ย. 69");
-    expect(subscribeDayCampaign.alt).toContain("ลด 15%");
-    expect(subscribeDayCampaign.alt).toContain("ลุ้นบินมัลดีฟส์");
+    expect(subscribeDayCampaign.dateLabel).toBe("30 พ.ย.69 – 7 ธ.ค.69");
+    expect(subscribeDayCampaign.alt).toContain("โปรโมชัน 30 พ.ย. 69 – 7 ธ.ค. 69");
+    expect(subscribeDayCampaign.alt).toContain("ลดเพิ่ม 15%");
+    expect(subscribeDayCampaign.alt).toContain("Year-End Special Promotion");
   });
 
   it("remembers a closed popup only for the current website session", () => {
