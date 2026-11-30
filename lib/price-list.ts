@@ -357,7 +357,7 @@ export function groupByModel(items: PriceListItem[]): PriceListModel[] {
       entry = {
         model: item.model,
         category: item.category,
-        details: item.details,
+        details: [...item.details],
         image: item.image,
         controlStock: item.controlStock,
         startingPrice: null,
@@ -366,6 +366,8 @@ export function groupByModel(items: PriceListItem[]): PriceListModel[] {
       models.set(item.model, entry);
     }
     entry.options.push(item);
+    // Rows of one model can carry different detail lines (Dec: WD516AN colours only on the Subscription row).
+    for (const line of item.details) if (!entry.details.includes(line)) entry.details.push(line);
     entry.controlStock ||= item.controlStock;
     entry.image ??= item.image;
     if (item.saleType !== "Outright") {

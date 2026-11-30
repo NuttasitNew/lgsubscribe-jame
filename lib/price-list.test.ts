@@ -247,20 +247,21 @@ describe("averages and combos", () => {
   it("finds the combo for the date and counts units still needed", () => {
     const combos = getPriceList().combos;
     expect(combos.length).toBeGreaterThan(0);
-    const newer = findCombo(combos, "new", 1, "2026-11-20");
+    const newer = findCombo(combos, "new", 1, "2026-12-20");
     expect(newer.combo?.percent).toBe(10);
     expect(newer).toMatchObject({ qualifies: false, unitsNeeded: 1 });
-    expect(findCombo(combos, "existing", 1, "2026-11-20").qualifies).toBe(true);
-    expect(findCombo(combos, "new", 2, "2026-11-05").combo?.percent).toBe(15);
+    expect(findCombo(combos, "existing", 1, "2026-12-20").qualifies).toBe(true);
+    // Dec PDF combo starts 8 Dec (1–7 Dec is the separate Subscribe Day Year-End campaign).
+    expect(findCombo(combos, "new", 2, "2026-12-05").combo).toBeNull();
     expect(findCombo(combos, "new", 2, "2027-01-01").combo).toBeNull();
   });
 
   it("picks the larger discount when a campaign overlaps the PDF combo", () => {
     const combos = getPriceList().combos;
-    const campaign = combos.map((c) => ({ ...c, percent: 15, from: "2026-11-21", to: "2026-11-29" }));
+    const campaign = combos.map((c) => ({ ...c, percent: 15, from: "2026-12-10", to: "2026-12-15" }));
     const all = [...combos, ...campaign];
-    expect(findCombo(all, "new", 2, "2026-11-24").combo?.percent).toBe(15);
-    expect(findCombo(all, "new", 2, "2026-11-30").combo?.percent).toBe(10);
+    expect(findCombo(all, "new", 2, "2026-12-12").combo?.percent).toBe(15);
+    expect(findCombo(all, "new", 2, "2026-12-20").combo?.percent).toBe(10);
   });
 });
 

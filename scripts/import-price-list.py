@@ -144,6 +144,8 @@ AM_WORDS = {'รำคำ': 'ราคา', 'ขำว': 'ขาว', 'เทำ
 
 def fix_thai(text, am_is_aa):
     """Tidy text cropped by pdftotext: stray spaces before vowels/tones and mis-mapped า."""
+    # ำ split into tone mark + space + า (Dec: "น้ าเงิน" for น้ำเงิน); า never follows a tone mark after a space.
+    text = re.sub(r'([\u0e48-\u0e4b])[ \t]+\u0e32', '\\1\u0e33', text)
     text = re.sub(r'[ \t]+(' + THAI_MARK + ')', r'\1', text)
     if am_is_aa:
         for wrong, right in AM_WORDS.items():
