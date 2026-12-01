@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { floorBaht, formatBaht, type InstallmentSchedule } from "@/lib/price-list";
+import { floorBaht, formatBaht, periodLabel, salePointOf, type InstallmentSchedule } from "@/lib/price-list";
 
 // Cheapest promo tier gets the strongest red; regular-price months stay neutral.
 const PROMO_TONES = [
@@ -173,29 +173,58 @@ export function InstallmentTimeline({
       </ul>
 
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 rounded-xl bg-primary/5 px-3 py-2.5">
-        <div>
-          <p className="text-xs text-muted-foreground">เฉลี่ยตลอดสัญญา {schedule.months} เดือน</p>
-          <p className="text-2xl font-bold leading-tight text-primary tabular-nums">
-            ฿{formatBaht(floorBaht(schedule.averageMonthly))}
-            <span className="text-sm font-medium text-muted-foreground">/เดือน</span>
-            {regularMonthly && floorBaht(schedule.averageMonthly) < regularMonthly ? (
-              <s className="ml-2 text-base font-medium text-muted-foreground">
-                ฿{formatBaht(regularMonthly)}
-              </s>
+        {schedule.periods ? (
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            {schedule.periods.map((p) => (
+              <AverageBlock
+                key={p.from}
+                label={`เฉลี่ย${periodLabel(p)}`}
+                average={p.average}
+                regular={p.regularMonthly}
+              />
+            ))}
+          </div>
+        ) : (
+          <AverageBlock
+            label={`เฉลี่ยตลอดสัญญา ${schedule.months} เดือน`}
+            // Orders: each unit's rounded-down average added up, so it matches the sale point.
+            average={salePointOf(schedule)}
+            regular={regularMonthly}
+          />
+        )}
+        <div className="ml-auto text-right">
+          <p className="text-sm font-semibold tabular-nums">
+            Sale point: <span className="text-primary">฿{formatBaht(salePointOf(schedule))}</span>
+          </p>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            รวม ฿{formatBaht(schedule.total)}
+            {schedule.regularTotal > schedule.total ? (
+              <>
+                {" "}
+                จาก <s>฿{formatBaht(schedule.regularTotal)}</s>
+              </>
             ) : null}
+            {schedule.advancePayment > 0 ? " (รวมเงินล่วงหน้า)" : ""}
           </p>
         </div>
-        <p className="text-xs text-muted-foreground tabular-nums">
-          รวม ฿{formatBaht(schedule.total)}
-          {schedule.regularTotal > schedule.total ? (
-            <>
-              {" "}
-              จาก <s>฿{formatBaht(schedule.regularTotal)}</s>
-            </>
-          ) : null}
-          {schedule.advancePayment > 0 ? " (รวมเงินล่วงหน้า)" : ""}
-        </p>
       </div>
+    </div>
+  );
+}
+
+/** "เฉลี่ยตลอดสัญญา 60 เดือน / ฿1,178/เดือน ~~฿1,249~~" — one per stretch when contract lengths differ. */
+function AverageBlock({ label, average, regular }: { label: string; average: number; regular?: number }) {
+  const shown = floorBaht(average);
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-2xl font-bold leading-tight text-primary tabular-nums">
+        ฿{formatBaht(shown)}
+        <span className="text-sm font-medium text-muted-foreground">/เดือน</span>
+        {regular && shown < regular ? (
+          <s className="ml-2 text-base font-medium text-muted-foreground">฿{formatBaht(regular)}</s>
+        ) : null}
+      </p>
     </div>
   );
 }

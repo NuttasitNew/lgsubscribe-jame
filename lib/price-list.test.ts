@@ -4,11 +4,14 @@ import {
   buildInstallmentSchedule,
   combineSchedules,
   findCombo,
+  floorBaht,
   searchModels,
   buildYearlySummary,
   contractLabel,
   getPriceList,
   groupByModel,
+  periodLabel,
+  salePointOf,
   type PriceListItem,
 } from "./price-list";
 
@@ -115,6 +118,70 @@ describe("buildInstallmentSchedule", () => {
 });
 
 describe("averages and combos", () => {
+  it("splits the order average where a shorter contract ends (5 + 7 years)", () => {
+    const flat = (months: number, price: number) =>
+      buildInstallmentSchedule({ ...base, contractMonths: months, regularPrice: price, bills: [] })!;
+    const order = combineSchedules([
+      { schedule: flat(60, 1000), regularPrice: 1000 },
+      { schedule: flat(84, 500), regularPrice: 500 },
+    ])!;
+    expect(order.periods?.map((p) => [p.from, p.to, p.average, p.regularMonthly])).toEqual([
+      [1, 60, 1500, 1500],
+      [61, 84, 500, 500],
+    ]);
+    expect(order.periods?.map(periodLabel)).toEqual(["เดือนที่ 1–60", "เดือนที่ 61–84"]);
+  });
+
+  it("adds per-unit averages: whole contract for months 1–60, each unit's own later bills after", () => {
+    const promo = (months: number, price: number) =>
+      buildInstallmentSchedule({
+        ...base,
+        contractMonths: months,
+        regularPrice: price,
+        bills: [{ from: 1, to: 3, amount: 1 }],
+      })!;
+    const a = promo(60, 999);
+    const b = promo(84, 499);
+    const order = combineSchedules([
+      { schedule: a, regularPrice: 999 },
+      { schedule: b, regularPrice: 499 },
+    ])!;
+    expect(order.periods?.map((p) => p.average)).toEqual([
+      floorBaht(a.averageMonthly) + floorBaht(b.averageMonthly),
+      499, // the 7-year unit's regular fee is all it bills in months 61–84
+    ]);
+    expect(order.periods?.every((p) => Number.isInteger(p.average))).toBe(true);
+    expect(salePointOf(order)).toBe(floorBaht(a.averageMonthly) + floorBaht(b.averageMonthly) + 499);
+  });
+
+  it("same-length order: sale point = each unit's rounded-down average added up", () => {
+    const a = buildInstallmentSchedule({
+      ...base,
+      regularPrice: 999,
+      bills: [{ from: 1, to: 1, amount: 1 }],
+    })!;
+    const b = buildInstallmentSchedule({
+      ...base,
+      regularPrice: 499,
+      bills: [{ from: 1, to: 1, amount: 1 }],
+    })!;
+    const order = combineSchedules([
+      { schedule: a, regularPrice: 999 },
+      { schedule: b, regularPrice: 499 },
+    ])!;
+    expect(salePointOf(order)).toBe(floorBaht(a.averageMonthly) + floorBaht(b.averageMonthly));
+  });
+
+  it("keeps one average when every contract is the same length", () => {
+    const s = buildInstallmentSchedule(base)!;
+    expect(
+      combineSchedules([
+        { schedule: s, regularPrice: 849 },
+        { schedule: s, regularPrice: 849 },
+      ])!.periods,
+    ).toBeUndefined();
+  });
+
   it("averages everything paid over the contract months", () => {
     const s = buildInstallmentSchedule(base)!;
     expect(s.averageMonthly).toBeCloseTo(s.total / 60);
@@ -319,9 +386,9 @@ describe("price list data", () => {
     const models = groupByModel(getPriceList().items);
     expect(new Set(models.map((m) => m.model)).size).toBe(models.length);
     expect(contractLabel({ ...base, contract: "7Y_Self" })).toBe("7 ปี · Self");
-    expect(contractLabel({ ...base, contract: "5Y_Visit", serviceCycle: "ทุกๆ 6เดือน" }, { cycle: true })).toBe(
-      "5 ปี · Visit · ทุก 6 เดือน",
-    );
+    expect(
+      contractLabel({ ...base, contract: "5Y_Visit", serviceCycle: "ทุกๆ 6เดือน" }, { cycle: true }),
+    ).toBe("5 ปี · Visit · ทุก 6 เดือน");
     expect(
       contractLabel({ ...base, contract: "No Service / 5Y", serviceCycle: "No Service" }, { cycle: true }),
     ).toBe("5 ปี · No Service");

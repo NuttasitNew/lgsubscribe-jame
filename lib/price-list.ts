@@ -89,7 +89,42 @@ export type InstallmentSchedule = {
    * ("ราคา 149.-"), or a 1-month advance ("1st Payment 1M") paid on contract day.
    */
   fixedFirstBill?: boolean;
+  /**
+   * Orders mixing contract lengths (e.g. 5 + 7 years): one average per stretch where the same
+   * contracts are still running, since one average over the longest contract hides the drop.
+   */
+  periods?: SchedulePeriod[];
+  /** Sale point of an order; read it with `salePointOf`. */
+  salePoint?: number;
 };
+
+/**
+ * Sale point: the rounded-down monthly average, and for an order the per-unit averages added up.
+ * Mixed lengths add every stretch's average, e.g. months 1–60 ฿1,441 + months 61–84 ฿720 = ฿2,161.
+ */
+export function salePointOf(schedule: InstallmentSchedule): number {
+  return schedule.salePoint ?? floorBaht(schedule.averageMonthly);
+}
+
+export type SchedulePeriod = {
+  from: number;
+  to: number;
+  months: number;
+  /** Bills in this stretch, plus every advance payment in the first one (paid on contract day). */
+  total: number;
+  /**
+   * Per-unit averages (rounded down per unit) added up. First stretch: each unit's whole-contract
+   * average, as on each product. Later stretches: each running unit's own bills there ÷ months.
+   */
+  average: number;
+  /** Sum of the regular monthly fees of the contracts still running. */
+  regularMonthly: number;
+};
+
+/** "เดือนที่ 1–60" (the last stretch ends at the longest contract's last bill). */
+export function periodLabel({ from, to }: { from: number; to: number }): string {
+  return from === to ? `เดือนที่ ${from}` : `เดือนที่ ${from}–${to}`;
+}
 
 export function getPriceList(): PriceList {
   return priceListData as PriceList;
@@ -248,7 +283,16 @@ export function applyComboDiscount(schedule: InstallmentSchedule, percent: numbe
   };
 }
 
+/** Sum of the bills from bill `from` to bill `to`. */
+function billsBetween(rows: ScheduleRow[], from: number, to: number): number {
+  return rows.reduce((sum, row) => {
+    const overlap = Math.min(row.to, to) - Math.max(row.from, from) + 1;
+    return overlap > 0 ? sum + row.amount * overlap : sum;
+  }, 0);
+}
+
 /** Month-by-month sum of several contracts (different lengths allowed), regrouped into rows. */
+
 export function combineSchedules(
   parts: { schedule: InstallmentSchedule; regularPrice: number }[],
 ): InstallmentSchedule | null {
@@ -275,14 +319,47 @@ export function combineSchedules(
       rows.push({ from: bill, to: bill, months: 1, amount, subtotal: amount, isPromotion });
     }
   }
+  const advancePayment = round2(parts.reduce((sum, p) => sum + p.schedule.advancePayment, 0));
+  const ends = [...new Set(parts.map((p) => p.schedule.months))].sort((a, b) => a - b);
+  const periods =
+    ends.length > 1
+      ? ends.map((to, i): SchedulePeriod => {
+          const from = i === 0 ? 1 : ends[i - 1] + 1;
+          const count = to - from + 1;
+          const bills = billsBetween(rows, from, to);
+          const total = round2(bills + (i === 0 ? advancePayment : 0));
+          const running = parts.filter((p) => p.schedule.months >= to);
+          return {
+            from,
+            to,
+            months: count,
+            total,
+            // First stretch: each unit's whole-contract average (the sale point). Later stretches:
+            // each unit still running averages its own bills in that stretch (e.g. 381 + 339).
+            average: running.reduce(
+              (sum, p) =>
+                sum +
+                floorBaht(
+                  i === 0 ? p.schedule.averageMonthly : billsBetween(p.schedule.rows, from, to) / count,
+                ),
+              0,
+            ),
+            regularMonthly: running.reduce((sum, p) => sum + p.regularPrice, 0),
+          };
+        })
+      : undefined;
   return {
     ...finishSchedule(
       rows,
-      round2(parts.reduce((sum, p) => sum + p.schedule.advancePayment, 0)),
+      advancePayment,
       parts.reduce((sum, p) => sum + p.schedule.regularTotal, 0),
     ),
     // Each contract's own first bill: its advance if it has one, else its bill 1.
     firstBill: round2(parts.reduce((sum, p) => sum + p.schedule.firstBill, 0)),
+    ...(periods ? { periods } : {}),
+    salePoint: periods
+      ? periods.reduce((sum, p) => sum + p.average, 0)
+      : parts.reduce((sum, p) => sum + floorBaht(p.schedule.averageMonthly), 0),
   };
 }
 
