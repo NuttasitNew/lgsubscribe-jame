@@ -151,7 +151,8 @@ describe("averages and combos", () => {
       499, // the 7-year unit's regular fee is all it bills in months 61–84
     ]);
     expect(order.periods?.every((p) => Number.isInteger(p.average))).toBe(true);
-    expect(salePointOf(order)).toBe(floorBaht(a.averageMonthly) + floorBaht(b.averageMonthly) + 499);
+    // Sale point counts each unit once (its whole-contract average), not every stretch.
+    expect(salePointOf(order)).toBe(floorBaht(a.averageMonthly) + floorBaht(b.averageMonthly));
   });
 
   it("same-length order: sale point = each unit's rounded-down average added up", () => {

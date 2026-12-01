@@ -99,8 +99,9 @@ export type InstallmentSchedule = {
 };
 
 /**
- * Sale point: the rounded-down monthly average, and for an order the per-unit averages added up.
- * Mixed lengths add every stretch's average, e.g. months 1–60 ฿1,441 + months 61–84 ฿720 = ฿2,161.
+ * Sale point: the rounded-down monthly average, and for an order each unit's rounded-down
+ * whole-contract average added up — also when lengths are mixed (5-year 10 + 7-year 12 = 22).
+ * Later stretches are not added: a unit's whole-contract average already covers its later bills.
  */
 export function salePointOf(schedule: InstallmentSchedule): number {
   return schedule.salePoint ?? floorBaht(schedule.averageMonthly);
@@ -357,9 +358,7 @@ export function combineSchedules(
     // Each contract's own first bill: its advance if it has one, else its bill 1.
     firstBill: round2(parts.reduce((sum, p) => sum + p.schedule.firstBill, 0)),
     ...(periods ? { periods } : {}),
-    salePoint: periods
-      ? periods.reduce((sum, p) => sum + p.average, 0)
-      : parts.reduce((sum, p) => sum + floorBaht(p.schedule.averageMonthly), 0),
+    salePoint: parts.reduce((sum, p) => sum + floorBaht(p.schedule.averageMonthly), 0),
   };
 }
 
