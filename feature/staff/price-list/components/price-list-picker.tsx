@@ -20,7 +20,6 @@ export function PriceListPicker({
   open,
   onOpenChange,
   models,
-  selected,
   onSelect,
   lines,
   countOf,
@@ -34,7 +33,7 @@ export function PriceListPicker({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   models: PriceListModel[];
-  selected: string | null;
+  /** Tap a product: put it in the order (if not there yet) and show the order. */
   onSelect: (model: string) => void;
   lines: CartLine[];
   countOf: (model: string) => number;
@@ -128,8 +127,8 @@ export function PriceListPicker({
           {/* Row 3: products */}
           <div className="flex-1 overflow-y-auto px-3 pb-6 pt-2 md:px-4">
             <p className="pb-2 text-xs text-muted-foreground" aria-live="polite">
-              {visible.length} รุ่น · แตะสินค้าเพื่อดูราคา · ปุ่ม เพิ่ม/−/+ ใส่หลายเครื่อง (สัญญาแรกของรุ่น
-              เปลี่ยนได้ในหน้าสินค้า)
+              {visible.length} รุ่น · แตะสินค้าเพื่อใส่รายการและดูราคารวม · ปุ่ม −/+ ใส่หลายเครื่อง
+              (เปลี่ยนสัญญาได้ในหน้ารายการ)
             </p>
             <ul className="grid gap-2 md:grid-cols-2">
               {visible.map((m) => (
@@ -137,13 +136,12 @@ export function PriceListPicker({
                   key={m.model}
                   className={cn(
                     "flex h-full items-center gap-2 rounded-xl border bg-white pr-2.5 transition-colors",
-                    m.model === selected ? "border-primary ring-1 ring-primary" : "border-border",
+                    countOf(m.model) > 0 ? "border-primary ring-1 ring-primary" : "border-border",
                   )}
                 >
                   <button
                     type="button"
                     onClick={() => onSelect(m.model)}
-                    aria-current={m.model === selected ? "true" : undefined}
                     className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <ProductImage src={m.image} alt="" className="size-16" />
@@ -160,8 +158,10 @@ export function PriceListPicker({
                         )}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-1">
-                        {m.model === selected && (
-                          <Badge className="bg-primary/10 text-primary hover:bg-primary/10">กำลังดู</Badge>
+                        {countOf(m.model) > 0 && (
+                          <Badge className="bg-primary/10 text-primary hover:bg-primary/10">
+                            ในรายการ {countOf(m.model)} เครื่อง
+                          </Badge>
                         )}
                         {m.controlStock && (
                           <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800">

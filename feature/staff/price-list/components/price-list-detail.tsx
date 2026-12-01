@@ -1,200 +1,20 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { ImageOff } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { InstallmentTimeline } from "./installment-timeline";
-import { QuantityStepper } from "./cart-controls";
-import { SavingsBanner, type PromoSettings } from "./promo-bar";
 import {
-  applyComboDiscount,
-  buildInstallmentSchedule,
   buildYearlySummary,
-  contractLabel,
-  floorBaht,
   formatBaht,
-  type ComboPromotion,
+  periodLabel,
+  salePointOf,
   type InstallmentSchedule,
   type PriceListItem,
-  type PriceListModel,
 } from "@/lib/price-list";
 
 type Start = { month: number; year: number };
-
-export function PriceListDetail({
-  model,
-  wide = false,
-  start,
-  promo,
-  combo,
-  appliedCombo = null,
-  customer,
-  countOf,
-  onAdd,
-  onRemove,
-}: {
-  model: PriceListModel;
-  wide?: boolean;
-  start: Start;
-  promo: PromoSettings;
-  /** Best combo running today for this customer type (null when none or switched off). */
-  combo: ComboPromotion | null;
-  /** The combo the current order already qualifies for: prices on this page include it. */
-  appliedCombo?: ComboPromotion | null;
-  customer: ComboPromotion["customer"];
-  countOf: (itemId: string) => number;
-  onAdd: (item: PriceListItem) => void;
-  onRemove: (itemId: string) => void;
-}) {
-  const saleTypes = useMemo(() => [...new Set(model.options.map((o) => o.saleType))], [model]);
-  const [saleType, setSaleType] = useState<string>(
-    saleTypes.includes("Subscription") ? "Subscription" : (saleTypes[0] ?? ""),
-  );
-  const options = model.options.filter((o) => o.saleType === saleType);
-  const [optionId, setOptionId] = useState<string | undefined>(options[0]?.id);
-  const option = options.find((o) => o.id === optionId) ?? options[0];
-  const [showDetails, setShowDetails] = useState(false);
-
-  return (
-    <div
-      className={cn(
-        "min-h-[calc(100dvh-118px)] space-y-5 bg-white px-4 pb-28 pt-4 md:min-h-0 md:bg-transparent md:p-6",
-        wide && "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-8 lg:space-y-0",
-      )}
-    >
-      <div className="space-y-5">
-        <div className="flex gap-3">
-          <ProductImage src={model.image} alt={model.model} className="size-20 sm:size-24" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-muted-foreground">{model.category}</p>
-            <h2 className="break-all text-xl font-bold leading-tight sm:text-2xl">{model.model}</h2>
-            {model.controlStock && (
-              <Badge variant="outline" className="mt-2 border-amber-300 bg-amber-50 text-amber-800">
-                Control Stock — เช็คสต็อกก่อนเสนอขาย
-              </Badge>
-            )}
-            {model.details.length > 0 && (
-              <div className="mt-2">
-                <ul
-                  className={cn("space-y-0.5 text-sm text-muted-foreground", !showDetails && "line-clamp-2")}
-                >
-                  {model.details.map((d, i) => (
-                    <li
-                      key={i}
-                      className={cn(!showDetails && "inline after:content-['_·_'] last:after:content-none")}
-                    >
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-                {model.details.length > 2 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowDetails((v) => !v)}
-                    className="mt-1 text-sm font-medium text-primary"
-                  >
-                    {showDetails ? "ซ่อนรายละเอียด" : "ดูรายละเอียดรุ่น"}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {saleTypes.length > 1 && (
-          <Segmented
-            label="แบบการขาย"
-            value={saleType}
-            onChange={(v) => {
-              setSaleType(v);
-              setOptionId(model.options.find((o) => o.saleType === v)?.id);
-            }}
-            items={saleTypes.map((s) => ({
-              value: s,
-              label: s === "Outright" ? "ซื้อขาด" : "ผ่อน (Subscription)",
-            }))}
-          />
-        )}
-
-        <div>
-          <p className="mb-2 text-sm font-semibold">เลือกสัญญา</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {options.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                onClick={() => setOptionId(o.id)}
-                aria-pressed={o.id === option?.id}
-                className={cn(
-                  "min-h-14 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  o.id === option?.id
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "border-border bg-white hover:bg-secondary",
-                )}
-              >
-                <span className="block text-sm font-semibold">{contractLabel(o)}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {o.serviceCycle && o.serviceCycle !== "No Service"
-                    ? `บริการ${o.serviceCycle}`
-                    : "ไม่มีบริการ"}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {option &&
-          (option.saleType === "Outright" ? (
-            <OutrightPrice item={option} />
-          ) : (
-            <ScheduleSummary item={option} wide={wide} promo={promo.item} combo={appliedCombo} />
-          ))}
-
-        {option && (
-          <div className="flex items-center gap-3 rounded-xl border border-dashed border-primary/40 p-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">
-                {countOf(option.id) > 0
-                  ? `ในรายการ ${countOf(option.id)} เครื่อง (${option.saleType === "Outright" ? "ซื้อขาด" : contractLabel(option, { cycle: true })})`
-                  : "ซื้อหลายเครื่อง?"}
-              </p>
-              {option.saleType === "Outright" ? (
-                <p className="text-xs text-muted-foreground">ซื้อขาดไม่ร่วมโปรคอมโบ</p>
-              ) : (
-                <ComboPreview
-                  item={option}
-                  promo={promo}
-                  combo={combo}
-                  applied={appliedCombo !== null}
-                  customer={customer}
-                />
-              )}
-            </div>
-            <QuantityStepper
-              label={model.model}
-              count={countOf(option.id)}
-              onAdd={() => onAdd(option)}
-              onRemove={() => onRemove(option.id)}
-            />
-          </div>
-        )}
-      </div>
-
-      {option && option.saleType !== "Outright" && (
-        <ItemSchedule
-          key={`${option.id}-${promo.item}`}
-          item={option}
-          wide={wide}
-          start={start}
-          promo={promo.item}
-          combo={appliedCombo}
-        />
-      )}
-    </div>
-  );
-}
 
 export function Segmented({
   label,
@@ -230,38 +50,8 @@ export function Segmented({
   );
 }
 
-function Stat({
-  label,
-  value,
-  tone,
-  was,
-  note,
-  className,
-}: {
-  label: string;
-  value: string;
-  tone?: "primary";
-  was?: number;
-  note?: string;
-  className?: string;
-}) {
-  return (
-    <div className={cn("rounded-xl border border-border bg-white p-3", className)}>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn("mt-0.5 text-lg font-bold leading-tight", tone === "primary" && "text-primary")}>
-        {value}
-      </p>
-      {was !== undefined && `฿${formatBaht(was)}` !== value && (
-        <p className="text-xs text-muted-foreground tabular-nums">
-          จาก <s>฿{formatBaht(was)}</s>
-        </p>
-      )}
-      {note && <p className="text-xs text-amber-800 tabular-nums">{note}</p>}
-    </div>
-  );
-}
-
-function Promotions({ item }: { item: PriceListItem }) {
+/** The model's promotion lines from the price list (e.g. "ราคา 99.- (รอบบิลที่ 1-9)"). */
+export function Promotions({ item }: { item: PriceListItem }) {
   if (item.promotion.length === 0) return null;
   return (
     <div className="rounded-xl bg-primary/5 p-3">
@@ -275,7 +65,8 @@ function Promotions({ item }: { item: PriceListItem }) {
   );
 }
 
-function SourceNote({ item }: { item: PriceListItem }) {
+/** Where the numbers come from: price-list page, policy code and payment terms. */
+export function SourceNote({ item }: { item: PriceListItem }) {
   return (
     <p className="text-xs leading-relaxed text-muted-foreground">
       อ้างอิง Price list หน้า {item.page}
@@ -287,155 +78,6 @@ function SourceNote({ item }: { item: PriceListItem }) {
       )}
       {item.paymentTerms && <> · {item.paymentTerms}</>}
     </p>
-  );
-}
-
-function OutrightPrice({ item }: { item: PriceListItem }) {
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        <Stat label="ราคาปกติ (ซื้อขาด)" value={`฿${formatBaht(item.regularPrice)}`} />
-        <Stat
-          label="ราคาโปร"
-          value={item.promoPrice ? `฿${formatBaht(item.promoPrice)}` : "—"}
-          tone="primary"
-        />
-      </div>
-      {item.discount ? <p className="text-sm">ส่วนลด ฿{formatBaht(item.discount)}</p> : null}
-      <Promotions item={item} />
-      <p className="text-sm text-muted-foreground">ซื้อขาดชำระครั้งเดียว ไม่มีตารางผ่อน</p>
-      <SourceNote item={item} />
-    </div>
-  );
-}
-
-/** This contract's schedule, with the order's combo applied once it qualifies. */
-function scheduleFor(item: PriceListItem, promo: boolean, combo: ComboPromotion | null) {
-  const schedule = buildInstallmentSchedule(item, { promo });
-  return schedule && combo ? applyComboDiscount(schedule, combo.percent) : schedule;
-}
-
-function ScheduleSummary({
-  item,
-  wide,
-  promo,
-  combo,
-}: {
-  item: PriceListItem;
-  wide: boolean;
-  promo: boolean;
-  combo: ComboPromotion | null;
-}) {
-  const schedule = scheduleFor(item, promo, combo);
-  if (!schedule) return null;
-  const advance = schedule.advancePayment;
-
-  return (
-    <div className="space-y-4">
-      <div className={cn("grid grid-cols-2 gap-2", !wide && "lg:grid-cols-4")}>
-        <Stat
-          label="บิลแรก"
-          value={`฿${formatBaht(schedule.firstBill)}`}
-          tone="primary"
-          was={advance > 0 ? undefined : item.regularPrice}
-          note={advance > 0 ? "เงินล่วงหน้า จ่ายวันทำสัญญา" : undefined}
-        />
-        <Stat
-          label="เฉลี่ยตลอดสัญญา/เดือน"
-          value={`฿${formatBaht(floorBaht(schedule.averageMonthly))}`}
-          tone="primary"
-          was={item.regularPrice}
-        />
-        <Stat
-          label="ราคาปกติ/เดือน"
-          value={`฿${formatBaht(item.regularPrice)}`}
-          className={advance > 0 ? undefined : "col-span-2"}
-        />
-        {advance > 0 && (
-          <Stat label="งวดที่ 1 (ค่าเช่า)" value={`฿${formatBaht(schedule.rows[0].amount)}`} />
-        )}
-      </div>
-
-      <SavingsBanner
-        total={schedule.savings}
-        caption={`ตลอดสัญญา ${schedule.months} เดือน เทียบราคาปกติ ฿${formatBaht(schedule.regularTotal)}${combo ? ` · รวมส่วนลดคอมโบ ${combo.percent}% แล้ว` : ""}`}
-        parts={[]}
-      />
-
-      {promo ? (
-        <Promotions item={item} />
-      ) : (
-        <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-muted-foreground">
-          ปิดโปรรายรุ่นอยู่ — ตัวเลขด้านบนคือราคาปกติทุกบิล
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** What this contract costs per bill when it joins today's combo (switch "combo" on). */
-function ComboPreview({
-  item,
-  promo,
-  combo,
-  applied,
-  customer,
-}: {
-  item: PriceListItem;
-  promo: PromoSettings;
-  combo: ComboPromotion | null;
-  applied: boolean;
-  customer: ComboPromotion["customer"];
-}) {
-  if (combo && applied) {
-    return (
-      <p className="text-xs font-medium text-green-700">
-        รายการเข้าเงื่อนไขคอมโบแล้ว · ราคาและตารางในหน้านี้ลดเพิ่ม {combo.percent}% แล้ว
-      </p>
-    );
-  }
-  if (!combo) {
-    return <p className="text-xs text-muted-foreground">รวมหลายเครื่องเพื่อดูยอดผ่อนต่อเดือนรวมกัน</p>;
-  }
-  const base = buildInstallmentSchedule(item, { promo: promo.item });
-  if (!base) return null;
-  const withCombo = applyComboDiscount(base, combo.percent);
-  return (
-    <p className="text-xs text-muted-foreground">
-      {customer === "new"
-        ? `ลูกค้าใหม่ซื้อ ${combo.minUnits} เครื่องขึ้นไป ลดเพิ่ม ${combo.percent}%`
-        : `ลูกค้าเดิมเพิ่ม ${combo.minUnits} เครื่องขึ้นไป ลดเพิ่ม ${combo.percent}%`}{" "}
-      → รุ่นนี้บิลแรก <b className="text-sm text-green-700">฿{formatBaht(withCombo.firstBill)}</b>
-      {withCombo.advancePayment > 0 && " (เงินล่วงหน้า)"} ·
-      เฉลี่ย <b className="text-sm text-green-700">฿{formatBaht(floorBaht(withCombo.averageMonthly))}</b>
-      /เดือน
-    </p>
-  );
-}
-
-function ItemSchedule({
-  item,
-  wide,
-  start,
-  promo,
-  combo,
-}: {
-  item: PriceListItem;
-  wide: boolean;
-  start: Start;
-  promo: boolean;
-  combo: ComboPromotion | null;
-}) {
-  const schedule = scheduleFor(item, promo, combo);
-  if (!schedule) return null;
-  return (
-    <ScheduleView
-      schedule={schedule}
-      regularMonthly={item.regularPrice}
-      wide={wide}
-      start={start}
-      note={<SourceNote item={item} />}
-    />
   );
 }
 
@@ -622,15 +264,19 @@ export function ScheduleView({
                     ฿{formatBaht(schedule.total)}
                   </td>
                 </tr>
-                <tr>
-                  <td className="px-3 pb-2.5 text-xs text-muted-foreground">เฉลี่ยต่อเดือน</td>
-                  <td
-                    colSpan={monthly ? 1 : 2}
-                    className="px-3 pb-2.5 text-right text-sm font-semibold text-primary"
-                  >
-                    ฿{formatBaht(floorBaht(schedule.averageMonthly))}
-                  </td>
-                </tr>
+                {(schedule.periods ?? [null]).map((p) => (
+                  <tr key={p?.from ?? 0}>
+                    <td className="px-3 pb-2.5 text-xs text-muted-foreground">
+                      เฉลี่ยต่อเดือน{p ? ` ${periodLabel(p)}` : ""}
+                    </td>
+                    <td
+                      colSpan={monthly ? 1 : 2}
+                      className="px-3 pb-2.5 text-right text-sm font-semibold text-primary"
+                    >
+                      ฿{formatBaht(p ? p.average : salePointOf(schedule))}
+                    </td>
+                  </tr>
+                ))}
                 {schedule.savings > 0 && (
                   <tr>
                     <td className="px-3 pb-2.5 text-xs text-muted-foreground">

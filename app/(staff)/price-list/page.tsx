@@ -40,7 +40,12 @@ export const viewport: Viewport = {
 export default async function PriceListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ model?: string | string[]; customer?: string | string[]; google?: string | string[] }>;
+  searchParams: Promise<{
+    model?: string | string[];
+    customer?: string | string[];
+    cart?: string | string[];
+    google?: string | string[];
+  }>;
 }) {
   // Staff only: their Google account (when configured) + any active code from the backoffice;
   // every open is logged per code with the account.
@@ -61,7 +66,7 @@ export default async function PriceListPage({
   const deviceId = normalizeDeviceId(jar.get(deviceCookie)?.value);
   after(() => logAccess(code, "view", requestHeaders, { deviceId, identity }).catch(() => undefined));
 
-  const { model, customer } = await searchParams;
+  const { model, customer, cart } = await searchParams;
   const priceList = getPriceList();
   return (
     <PriceListBrowser
@@ -70,6 +75,7 @@ export default async function PriceListPage({
       meta={{ source: priceList.source, version: priceList.version, period: priceList.period }}
       initialModel={typeof model === "string" ? model : undefined}
       initialCustomer={customer === "new" || customer === "existing" ? customer : undefined}
+      initialCart={typeof cart === "string" ? cart : undefined}
       combos={[...priceList.combos.map((c) => ({ ...c, source: "pdf" as const })), ...subscribeDayCombos]}
       today={bangkokToday()}
       accessCode={code}

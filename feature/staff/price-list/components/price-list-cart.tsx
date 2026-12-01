@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { BadgePercent, Eye, Plus, Trash2, X } from "lucide-react";
+import { BadgePercent, Eye, Merge, Plus, Split, Trash2, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -13,15 +14,22 @@ import {
   findCombo,
   floorBaht,
   formatBaht,
+  periodLabel,
   type ComboPromotion,
   type PriceListItem,
 } from "@/lib/price-list";
-import { ProductImage, ScheduleView, Segmented } from "./price-list-detail";
+import { ProductImage, Promotions, ScheduleView, Segmented, SourceNote } from "./price-list-detail";
 import { InstallmentTimeline } from "./installment-timeline";
 import { QuantityStepper } from "./cart-controls";
 import { SavingsBanner, type PromoSettings } from "./promo-bar";
 
-export type CartLine = { key: number; item: PriceListItem; image: string | null };
+export type CartLine = {
+  key: number;
+  item: PriceListItem;
+  image: string | null;
+  /** Split off by "แยกสัญญา": shown on its own card until its contract is picked. */
+  detached?: boolean;
+};
 
 const thaiDate = (iso: string) =>
   new Date(`${iso}T00:00:00+07:00`).toLocaleDateString("th-TH", {
@@ -45,6 +53,10 @@ export function PriceListCart({
   onClear,
   optionsOf,
   onSwap,
+  onSwapLine,
+  onRemoveLine,
+  onSplit,
+  onMerge,
   onViewSchedule,
 }: {
   lines: CartLine[];
@@ -63,15 +75,31 @@ export function PriceListCart({
   optionsOf: (model: string) => PriceListItem[];
   /** Move every unit of one card to another contract option of the same model. */
   onSwap: (fromId: string, to: PriceListItem) => void;
+  /** A split-off unit picks its own contract (and joins the card with that contract). */
+  onSwapLine: (key: number, to: PriceListItem) => void;
+  /** Remove this one split-off unit. */
+  onRemoveLine: (key: number) => void;
+  /** "แยกสัญญา" on a card: one card per unit. */
+  onSplit: (itemId: string) => void;
+  /** "รวม" on a split-off card: back to one card per contract for this model. */
+  onMerge: (model: string) => void;
   /** Eye button opened one unit's schedule (for the activity log). */
   onViewSchedule?: (item: PriceListItem, units: number) => void;
 }) {
   const subs = lines.filter((l) => l.item.saleType !== "Outright" && buildInstallmentSchedule(l.item));
-  // One card per contract option with its quantity, in the order first added.
-  const groups = [...Map.groupBy(lines, (l) => l.item.id).values()].map((ls) => ({
-    line: ls[0],
-    count: ls.length,
-  }));
+  // One card per contract option with its quantity, in the order first added;
+  // units split off by "แยกสัญญา" get a card each until their contract is picked.
+  // Cards of the same model stay next to each other (in the order models were first added),
+  // even when units were added in between other products and then split.
+  const modelOrder = [...new Set(lines.map((l) => l.item.model))];
+  const groups = [...Map.groupBy(lines, (l) => (l.detached ? `unit:${l.key}` : l.item.id)).values()]
+    .map((ls) => ({ line: ls[0], count: ls.length }))
+    .sort((a, b) => modelOrder.indexOf(a.line.item.model) - modelOrder.indexOf(b.line.item.model));
+  // "แยก 1/3": which of this model's cards this is, when one model sits on several contracts.
+  const splitTag = (model: string, card: (typeof groups)[number]) => {
+    const same = groups.filter((g) => g.line.item.model === model);
+    return same.length > 1 ? `แยก ${same.indexOf(card) + 1}/${same.length}` : null;
+  };
   const outright = lines.filter((l) => l.item.saleType === "Outright");
   const { combo, qualifies, unitsNeeded } = findCombo(combos, customer, subs.length, today);
   const percent = promo.combo && qualifies && combo ? combo.percent : 0;
@@ -88,6 +116,9 @@ export function PriceListCart({
   );
   const comboSavings = combined && withoutCombo ? withoutCombo.total - combined.total : 0;
   const regularFirst = priced.reduce((sum, p) => sum + p.line.item.regularPrice, 0);
+  // Sale point: each unit's own contract average (rounded down per unit) added up,
+  // e.g. 7-year 500 + 5-year 1,000 = 1,500 even though the 5-year one ends first.
+  const salePoint = priced.reduce((sum, p) => sum + floorBaht(p.schedule.averageMonthly), 0);
   const outrightTotal = outright.reduce((sum, l) => sum + (l.item.promoPrice ?? l.item.regularPrice), 0);
   // One product's own schedule (eye button), with the same promos/combo as the total.
   const [viewing, setViewing] = useState<string | null>(null);
@@ -145,30 +176,76 @@ export function PriceListCart({
         />
 
         <ul className="space-y-2">
-          {groups.map(({ line: l, count }) => {
-            const p = priced.find((x) => x.line.item.id === l.item.id);
+          {groups.map((group) => {
+            const { line: l, count } = group;
+            const detached = !!l.detached;
+            const tag = splitTag(l.item.model, group);
+            const p = priced.find((x) => x.line.key === l.key);
             const label = l.item.saleType === "Outright" ? "ซื้อขาด" : contractLabel(l.item, { cycle: true });
             return (
               <li
-                key={l.item.id}
-                className="flex gap-3 rounded-xl border border-border bg-white p-2.5 sm:gap-4"
+                key={detached ? `unit:${l.key}` : l.item.id}
+                className={cn(
+                  "flex gap-3 rounded-xl border bg-white p-2.5 sm:gap-4",
+                  detached ? "border-dashed border-primary/50" : "border-border",
+                )}
               >
-                <ProductImage
-                  src={l.image}
-                  alt={l.item.model}
-                  sizes="160px"
-                  className="size-28 self-start bg-secondary/40 sm:size-36"
-                />
+                <div className="relative self-start">
+                  <ProductImage
+                    src={l.image}
+                    alt={l.item.model}
+                    sizes="160px"
+                    className="size-28 bg-secondary/40 sm:size-36"
+                  />
+                  {tag && (
+                    <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground shadow-sm">
+                      <Split className="size-3" aria-hidden />
+                      {tag}
+                    </span>
+                  )}
+                </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="min-w-0 flex-1">
-                    <p className="break-all font-semibold leading-snug">{l.item.model}</p>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="min-w-0 break-all font-semibold leading-snug">{l.item.model}</p>
+                      {l.item.saleType !== "Outright" && optionsOf(l.item.model).length > 1 && (
+                        <>
+                          {!detached && count > 1 && (
+                            <CardAction
+                              onClick={() => onSplit(l.item.id)}
+                              icon={<Split className="size-3.5" />}
+                            >
+                              แยกสัญญา
+                            </CardAction>
+                          )}
+                          {detached && (
+                            <CardAction
+                              onClick={() => onMerge(l.item.model)}
+                              icon={<Merge className="size-3.5" />}
+                            >
+                              รวม
+                            </CardAction>
+                          )}
+                        </>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       {l.item.category} · {label}
+                      {detached && " · แยกแล้ว เลือกสัญญาของเครื่องนี้"}
                     </p>
+                    {l.item.controlStock && (
+                      <Badge variant="outline" className="mt-1 border-amber-300 bg-amber-50 text-amber-800">
+                        Control Stock — เช็คสต็อกก่อนเสนอขาย
+                      </Badge>
+                    )}
+                    <ModelDetails details={l.item.details} />
                     <ContractChips
                       item={l.item}
+                      count={count}
                       options={optionsOf(l.item.model)}
+                      detached={detached}
                       onPick={(to) => {
+                        if (detached) return onSwapLine(l.key, to);
                         if (viewing === l.item.id) setViewing(to.id);
                         onSwap(l.item.id, to);
                       }}
@@ -177,13 +254,9 @@ export function PriceListCart({
                       <p className="text-xs tabular-nums">
                         บิลแรก <b className="text-primary">฿{formatBaht(p.schedule.firstBill)}</b>
                         {p.schedule.advancePayment > 0 && (
-                          <span className="text-amber-800">
-                            {" "}
-                            (เงินล่วงหน้า)
-                          </span>
+                          <span className="text-amber-800"> (เงินล่วงหน้า)</span>
                         )}{" "}
-                        ·
-                        เฉลี่ย ฿{formatBaht(floorBaht(p.schedule.averageMonthly))}/ด.
+                        · เฉลี่ย ฿{formatBaht(floorBaht(p.schedule.averageMonthly))}/ด.
                         {count > 1 && " ต่อเครื่อง"}
                         {percent > 0 && (
                           <span className="ml-1 inline-block rounded-full bg-green-600 px-2 py-0.5 text-[11px] font-bold text-white">
@@ -191,7 +264,11 @@ export function PriceListCart({
                           </span>
                         )}
                       </p>
-                    ) : (
+                    ) : null}
+                    {p && promo.item && l.item.promotion.length > 0 && (
+                      <p className="mt-0.5 text-xs text-primary">โปร: {l.item.promotion.join(" · ")}</p>
+                    )}
+                    {!p && (
                       <p className="text-xs tabular-nums">
                         ชำระครั้งเดียว ฿{formatBaht(l.item.promoPrice ?? l.item.regularPrice)}
                         {count > 1 && " ต่อเครื่อง"} · ไม่ร่วมคอมโบ
@@ -239,7 +316,7 @@ export function PriceListCart({
                         label={`${l.item.model} ${label}`}
                         count={count}
                         onAdd={() => onAdd(l.item)}
-                        onRemove={() => onRemoveItem(l.item.id)}
+                        onRemove={() => (detached ? onRemoveLine(l.key) : onRemoveItem(l.item.id))}
                       />
                     </div>
                   </div>
@@ -257,12 +334,18 @@ export function PriceListCart({
               was={combined.advancePayment > 0 ? undefined : regularFirst}
               primary
             />
-            <Tile
-              label="เฉลี่ยรวม/เดือน"
-              value={`฿${formatBaht(floorBaht(combined.averageMonthly))}`}
-              was={floorBaht(combined.regularTotal / combined.months)}
-              primary
-            />
+            <Tile label="เฉลี่ยรวม/เดือน" value={`฿${formatBaht(salePoint)}`} was={regularFirst} primary />
+            {combined.periods && (
+              <div className="col-span-2 rounded-xl bg-secondary px-3 py-2 text-xs text-muted-foreground tabular-nums">
+                เฉลี่ยรวม = เฉลี่ยของแต่ละเครื่องตามสัญญาตัวเองบวกกัน · แยกตามช่วง:{" "}
+                {combined.periods.map((p, i) => (
+                  <span key={p.from}>
+                    {i > 0 && " · "}
+                    {periodLabel(p)} <b className="text-foreground">฿{formatBaht(floorBaht(p.average))}</b>
+                  </span>
+                ))}
+              </div>
+            )}
             <Tile
               label="รวมตลอดสัญญา"
               value={`฿${formatBaht(combined.total)}`}
@@ -311,7 +394,10 @@ export function PriceListCart({
                 if (!p) return [];
                 const full = fullPrice.has(l.item.id);
                 const shown = full
-                  ? buildInstallmentSchedule({ ...l.item, bills: [], advancePayment: null }, { promo: false })!
+                  ? buildInstallmentSchedule(
+                      { ...l.item, bills: [], advancePayment: null },
+                      { promo: false },
+                    )!
                   : p.schedule;
                 return [
                   <li key={l.item.id} className="space-y-2">
@@ -408,7 +494,8 @@ export function PriceListCart({
                       {viewed.line.item.model}
                     </DialogPrimitive.Title>
                     <p className="text-xs text-muted-foreground">
-                      {viewed.line.item.category} · {contractLabel(viewed.line.item, { cycle: true })} · ต่อ 1 เครื่อง
+                      {viewed.line.item.category} · {contractLabel(viewed.line.item, { cycle: true })} · ต่อ 1
+                      เครื่อง
                       {percent > 0 && ` · หักคอมโบ ${percent}% แล้ว`}
                     </p>
                   </div>
@@ -419,12 +506,25 @@ export function PriceListCart({
                     <X className="size-5" />
                   </DialogPrimitive.Close>
                 </div>
-                <div className="flex-1 overflow-y-auto p-4 md:p-6">
+                <div className="flex-1 space-y-4 overflow-y-auto p-4 md:p-6">
+                  <SavingsBanner
+                    total={viewed.schedule.savings}
+                    caption={`ต่อ 1 เครื่อง ตลอดสัญญา ${viewed.schedule.months} เดือน เทียบราคาปกติ ฿${formatBaht(viewed.schedule.regularTotal)}${percent > 0 ? ` · รวมส่วนลด ${percent}% แล้ว` : ""}`}
+                    parts={[]}
+                  />
+                  {promo.item ? (
+                    <Promotions item={viewed.line.item} />
+                  ) : (
+                    <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-muted-foreground">
+                      ปิดโปรรายรุ่นอยู่ — ตารางด้านล่างคือราคาปกติทุกบิล
+                    </p>
+                  )}
                   <ScheduleView
                     schedule={viewed.schedule}
                     regularMonthly={viewed.line.item.regularPrice}
                     wide={false}
                     start={start}
+                    note={<SourceNote item={viewed.line.item} />}
                   />
                 </div>
               </>
@@ -520,33 +620,99 @@ function Tile({
 /** Contract switch on each cart card: years (5/7) and service plan (Visit = technician visits, Self = self care). */
 function ContractChips({
   item,
+  count,
   options,
+  detached,
   onPick,
 }: {
   item: PriceListItem;
+  count: number;
+  detached?: boolean;
   options: PriceListItem[];
   onPick: (to: PriceListItem) => void;
 }) {
   if (item.saleType === "Outright" || options.length < 2) return null;
   return (
-    <div className="my-1.5 flex flex-wrap gap-1" role="group" aria-label={`เลือกสัญญา ${item.model}`}>
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          onClick={() => o.id !== item.id && onPick(o)}
-          aria-pressed={o.id === item.id}
-          className={cn(
-            "h-8 rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            o.id === item.id
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-white text-foreground hover:bg-secondary",
-          )}
-        >
-          {contractLabel(o, { cycle: true })}
-          <span className="ml-1 font-normal tabular-nums opacity-80">฿{formatBaht(o.regularPrice)}</span>
-        </button>
-      ))}
+    <div className="my-1.5 space-y-1">
+      <div className="flex flex-wrap gap-1" role="group" aria-label={`เลือกสัญญา ${item.model}`}>
+        {options.map((o) => (
+          <ChipButton
+            key={o.id}
+            option={o}
+            active={o.id === item.id}
+            // A split-off unit keeping its current contract still joins the matching card.
+            onClick={() => (o.id !== item.id || detached) && onPick(o)}
+          />
+        ))}
+      </div>
+      {count > 1 && (
+        <p className="text-[11px] text-muted-foreground">เปลี่ยนสัญญาพร้อมกันทั้ง {count} เครื่อง</p>
+      )}
     </div>
+  );
+}
+
+/** Model spec lines from the price list (colour, size…), one line until opened. */
+function ModelDetails({ details }: { details: string[] }) {
+  const [open, setOpen] = useState(false);
+  if (details.length === 0) return null;
+  return (
+    <div className="mt-1">
+      <p className={cn("text-xs text-muted-foreground", !open && "line-clamp-1")}>{details.join(" · ")}</p>
+      <button type="button" onClick={() => setOpen((v) => !v)} className="text-xs font-medium text-primary">
+        {open ? "ซ่อนรายละเอียด" : "ดูรายละเอียดรุ่น"}
+      </button>
+    </div>
+  );
+}
+
+/** Small action at the top-right of a cart card ("แยกสัญญา" / "รวม"). */
+function CardAction({
+  onClick,
+  icon,
+  children,
+}: {
+  onClick: () => void;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-primary/40 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
+
+function ChipButton({
+  option,
+  active,
+  onClick,
+  compact,
+}: {
+  option: PriceListItem;
+  active: boolean;
+  onClick: () => void;
+  compact?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "h-8 rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        active
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-white text-foreground hover:bg-secondary",
+      )}
+    >
+      {contractLabel(option, { cycle: !compact })}
+      <span className="ml-1 font-normal tabular-nums opacity-80">฿{formatBaht(option.regularPrice)}</span>
+    </button>
   );
 }
