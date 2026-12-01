@@ -14,7 +14,6 @@ import {
   findCombo,
   floorBaht,
   formatBaht,
-  periodLabel,
   type ComboPromotion,
   type PriceListItem,
 } from "@/lib/price-list";
@@ -116,9 +115,6 @@ export function PriceListCart({
   );
   const comboSavings = combined && withoutCombo ? withoutCombo.total - combined.total : 0;
   const regularFirst = priced.reduce((sum, p) => sum + p.line.item.regularPrice, 0);
-  // Sale point: each unit's own contract average (rounded down per unit) added up,
-  // e.g. 7-year 500 + 5-year 1,000 = 1,500 even though the 5-year one ends first.
-  const salePoint = priced.reduce((sum, p) => sum + floorBaht(p.schedule.averageMonthly), 0);
   const outrightTotal = outright.reduce((sum, l) => sum + (l.item.promoPrice ?? l.item.regularPrice), 0);
   // One product's own schedule (eye button), with the same promos/combo as the total.
   const [viewing, setViewing] = useState<string | null>(null);
@@ -333,27 +329,8 @@ export function PriceListCart({
               value={`฿${formatBaht(combined.firstBill)}`}
               was={combined.advancePayment > 0 ? undefined : regularFirst}
               primary
+              className="col-span-2"
             />
-            <Tile
-              label={combined.periods ? `เฉลี่ยรวม/เดือน (${periodLabel(combined.periods[0])})` : "เฉลี่ยรวม/เดือน"}
-              // Mixed lengths: what the customer actually pays per month while every unit runs.
-              value={`฿${formatBaht(combined.periods ? combined.periods[0].average : salePoint)}`}
-              was={regularFirst}
-              primary
-            />
-            {combined.periods && (
-              <div className="col-span-2 rounded-xl bg-secondary px-3 py-2 text-xs text-muted-foreground tabular-nums">
-                เฉลี่ยตามค่างวดจริงแต่ละช่วง:{" "}
-                {combined.periods.map((p, i) => (
-                  <span key={p.from}>
-                    {i > 0 && " · "}
-                    {periodLabel(p)} <b className="text-foreground">฿{formatBaht(floorBaht(p.average))}</b>
-                  </span>
-                ))}
-                {" · "}Sale point (เฉลี่ยตลอดสัญญารายเครื่องบวกกัน){" "}
-                <b className="text-foreground">฿{formatBaht(salePoint)}</b>
-              </div>
-            )}
             <Tile
               label="รวมตลอดสัญญา"
               value={`฿${formatBaht(combined.total)}`}
@@ -443,7 +420,6 @@ export function PriceListCart({
                     <InstallmentTimeline
                       key={full ? "full" : "deal"}
                       schedule={shown}
-                      regularMonthly={l.item.regularPrice}
                       start={start}
                     />
                   </li>,
@@ -454,7 +430,6 @@ export function PriceListCart({
             <ScheduleView
               key={`${percent}-${promo.item}-${lines.length}`}
               schedule={combined}
-              regularMonthly={floorBaht(combined.regularTotal / combined.months)}
               wide={wide}
               start={start}
               note={
@@ -529,7 +504,6 @@ export function PriceListCart({
                   )}
                   <ScheduleView
                     schedule={viewed.schedule}
-                    regularMonthly={viewed.line.item.regularPrice}
                     wide={false}
                     start={start}
                     note={<SourceNote item={viewed.line.item} />}

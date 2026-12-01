@@ -112,13 +112,11 @@ export function ProductImage({
 /** Right-hand panel: month boxes (overview) or the installment table, switchable. */
 export function ScheduleView({
   schedule,
-  regularMonthly,
   wide,
   start,
   note,
 }: {
   schedule: InstallmentSchedule;
-  regularMonthly?: number;
   wide: boolean;
   start: Start;
   note?: ReactNode;
@@ -140,7 +138,7 @@ export function ScheduleView({
         ]}
       />
       {mode === "overview" ? (
-        <InstallmentTimeline schedule={schedule} regularMonthly={regularMonthly} start={start} />
+        <InstallmentTimeline schedule={schedule} start={start} />
       ) : (
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">

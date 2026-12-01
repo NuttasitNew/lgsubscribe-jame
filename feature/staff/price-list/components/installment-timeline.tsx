@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { floorBaht, formatBaht, periodLabel, salePointOf, type InstallmentSchedule } from "@/lib/price-list";
+import { floorBaht, formatBaht, salePointOf, type InstallmentSchedule } from "@/lib/price-list";
 
 // Cheapest promo tier gets the strongest red; regular-price months stay neutral.
 const PROMO_TONES = [
@@ -33,17 +33,14 @@ function rangeText(ranges: [number, number][]) {
 
 /**
  * Month-by-month boxes, one row per contract year, coloured by how much the customer pays.
- * The contract average and total sit under the boxes and legend.
+ * The sale point and total sit under the boxes and legend.
  * Columns are bills 1–12 of each contract year; the calendar month is in each box's tooltip.
  */
 export function InstallmentTimeline({
   schedule,
-  regularMonthly,
   start,
 }: {
   schedule: InstallmentSchedule;
-  /** Regular monthly fee to compare the average against (omit for mixed carts). */
-  regularMonthly?: number;
   /** Contract start, month 0–11 and Buddhist-era year. */
   start: { month: number; year: number };
 }) {
@@ -173,25 +170,6 @@ export function InstallmentTimeline({
       </ul>
 
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 rounded-xl bg-primary/5 px-3 py-2.5">
-        {schedule.periods ? (
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            {schedule.periods.map((p) => (
-              <AverageBlock
-                key={p.from}
-                label={`เฉลี่ย${periodLabel(p)}`}
-                average={p.average}
-                regular={p.regularMonthly}
-              />
-            ))}
-          </div>
-        ) : (
-          <AverageBlock
-            label={`เฉลี่ยตลอดสัญญา ${schedule.months} เดือน`}
-            // Orders: each unit's rounded-down average added up, so it matches the sale point.
-            average={salePointOf(schedule)}
-            regular={regularMonthly}
-          />
-        )}
         <div className="ml-auto text-right">
           <p className="text-sm font-semibold tabular-nums">
             Sale point: <span className="text-primary">฿{formatBaht(salePointOf(schedule))}</span>
@@ -208,23 +186,6 @@ export function InstallmentTimeline({
           </p>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** "เฉลี่ยตลอดสัญญา 60 เดือน / ฿1,178/เดือน ~~฿1,249~~" — one per stretch when contract lengths differ. */
-function AverageBlock({ label, average, regular }: { label: string; average: number; regular?: number }) {
-  const shown = floorBaht(average);
-  return (
-    <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-2xl font-bold leading-tight text-primary tabular-nums">
-        ฿{formatBaht(shown)}
-        <span className="text-sm font-medium text-muted-foreground">/เดือน</span>
-        {regular && shown < regular ? (
-          <s className="ml-2 text-base font-medium text-muted-foreground">฿{formatBaht(regular)}</s>
-        ) : null}
-      </p>
     </div>
   );
 }
