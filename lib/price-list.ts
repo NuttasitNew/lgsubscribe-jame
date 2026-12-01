@@ -102,6 +102,7 @@ export type InstallmentSchedule = {
  * Sale point: the rounded-down monthly average, and for an order each unit's rounded-down
  * whole-contract average added up — also when lengths are mixed (5-year 10 + 7-year 12 = 22).
  * Later stretches are not added: a unit's whole-contract average already covers its later bills.
+ * So with mixed lengths it differs from the months 1–60 average the customer sees (938 vs 925).
  */
 export function salePointOf(schedule: InstallmentSchedule): number {
   return schedule.salePoint ?? floorBaht(schedule.averageMonthly);
@@ -335,13 +336,15 @@ export function combineSchedules(
             to,
             months: count,
             total,
-            // First stretch: each unit's whole-contract average (the sale point). Later stretches:
-            // each unit still running averages its own bills in that stretch (e.g. 381 + 339).
+            // Each unit still running averages its own bills in this stretch (its advance in the
+            // first), rounded down per unit, e.g. months 1–60 589 + 336. Not the whole-contract
+            // average: a 7-year unit's promo bills would be spread over months it has not reached.
             average: running.reduce(
               (sum, p) =>
                 sum +
                 floorBaht(
-                  i === 0 ? p.schedule.averageMonthly : billsBetween(p.schedule.rows, from, to) / count,
+                  (billsBetween(p.schedule.rows, from, to) + (i === 0 ? p.schedule.advancePayment : 0)) /
+                    count,
                 ),
               0,
             ),

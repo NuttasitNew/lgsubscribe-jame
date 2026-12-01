@@ -334,16 +334,24 @@ export function PriceListCart({
               was={combined.advancePayment > 0 ? undefined : regularFirst}
               primary
             />
-            <Tile label="เฉลี่ยรวม/เดือน" value={`฿${formatBaht(salePoint)}`} was={regularFirst} primary />
+            <Tile
+              label={combined.periods ? `เฉลี่ยรวม/เดือน (${periodLabel(combined.periods[0])})` : "เฉลี่ยรวม/เดือน"}
+              // Mixed lengths: what the customer actually pays per month while every unit runs.
+              value={`฿${formatBaht(combined.periods ? combined.periods[0].average : salePoint)}`}
+              was={regularFirst}
+              primary
+            />
             {combined.periods && (
               <div className="col-span-2 rounded-xl bg-secondary px-3 py-2 text-xs text-muted-foreground tabular-nums">
-                เฉลี่ยรวม = เฉลี่ยของแต่ละเครื่องตามสัญญาตัวเองบวกกัน · แยกตามช่วง:{" "}
+                เฉลี่ยตามค่างวดจริงแต่ละช่วง:{" "}
                 {combined.periods.map((p, i) => (
                   <span key={p.from}>
                     {i > 0 && " · "}
                     {periodLabel(p)} <b className="text-foreground">฿{formatBaht(floorBaht(p.average))}</b>
                   </span>
                 ))}
+                {" · "}Sale point (เฉลี่ยตลอดสัญญารายเครื่องบวกกัน){" "}
+                <b className="text-foreground">฿{formatBaht(salePoint)}</b>
               </div>
             )}
             <Tile

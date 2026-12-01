@@ -132,7 +132,7 @@ describe("averages and combos", () => {
     expect(order.periods?.map(periodLabel)).toEqual(["เดือนที่ 1–60", "เดือนที่ 61–84"]);
   });
 
-  it("adds per-unit averages: whole contract for months 1–60, each unit's own later bills after", () => {
+  it("adds per-unit averages of each unit's own bills in every stretch", () => {
     const promo = (months: number, price: number) =>
       buildInstallmentSchedule({
         ...base,
@@ -147,9 +147,12 @@ describe("averages and combos", () => {
       { schedule: b, regularPrice: 499 },
     ])!;
     expect(order.periods?.map((p) => p.average)).toEqual([
-      floorBaht(a.averageMonthly) + floorBaht(b.averageMonthly),
+      // months 1–60: 3 promo bills at ฿1 + 57 regular bills, per unit
+      floorBaht((3 + 57 * 999) / 60) + floorBaht((3 + 57 * 499) / 60),
       499, // the 7-year unit's regular fee is all it bills in months 61–84
     ]);
+    // Stretch averages × months add back up to the order total (before rounding down).
+    expect(order.periods!.reduce((sum, p) => sum + p.total, 0)).toBe(order.total);
     expect(order.periods?.every((p) => Number.isInteger(p.average))).toBe(true);
     // Sale point counts each unit once (its whole-contract average), not every stretch.
     expect(salePointOf(order)).toBe(floorBaht(a.averageMonthly) + floorBaht(b.averageMonthly));
