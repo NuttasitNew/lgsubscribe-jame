@@ -23,6 +23,7 @@ describe("price list hostname split", () => {
     expect(decideHost("price.example.test", "/api/price-list/login/", hosts)).toEqual({ action: "next" });
     expect(decideHost("price.example.test", "/_next/static/x.js", hosts)).toEqual({ action: "next" });
     expect(decideHost("price.example.test", "/images/price-list/a.webp", hosts)).toEqual({ action: "next" });
+    expect(decideHost("price.example.test", "/brand/lg-subscribe-logo-red.png", hosts)).toEqual({ action: "next" });
     expect(decideHost("price.example.test", "/robots.txt", hosts)).toEqual({ action: "robots" });
     for (const path of ["/products/", "/backoffice/", "/sitemap.xml", "/manifest.webmanifest", "/api/leads/"]) {
       expect(decideHost("price.example.test", path, hosts)).toEqual({ action: "notFound" });

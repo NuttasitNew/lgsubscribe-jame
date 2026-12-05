@@ -10,7 +10,7 @@ export type HostDecision =
 
 const PRICE_PATHS = ["/price-list", "/api/price-list"];
 // Framework assets and public files the price page needs on its own host.
-const SHARED_PREFIXES = ["/_next/", "/images/"];
+const SHARED_PREFIXES = ["/_next/", "/images/", "/brand/"];
 
 export function priceListHosts(raw = process.env.PRICE_LIST_HOSTS): string[] {
   return (raw ?? "")
