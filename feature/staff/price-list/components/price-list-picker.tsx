@@ -71,7 +71,11 @@ export function PriceListPicker({
                 enterKeyHint="search"
                 autoFocus
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  // Typing searches every category: a chip picked earlier must not hide the match.
+                  if (e.target.value.trim()) setCategory(ALL);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && visible[0]) onSelect(visible[0].model);
                 }}

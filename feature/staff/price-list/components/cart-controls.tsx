@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronRight, Minus, Plus, Trash2, X } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, ChevronRight, Minus, Plus, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { contractLabel, type PriceListItem } from "@/lib/price-list";
 import type { CartLine } from "./price-list-cart";
@@ -91,6 +92,7 @@ export function SelectedBar({
   layout?: "row" | "list";
   className?: string;
 }) {
+  const [open, setOpen] = useState(false);
   if (lines.length === 0) return null;
   // Group units by contract option, keeping the order they were first added.
   const groups = new Map<string, { item: PriceListItem; count: number }>();
@@ -131,24 +133,44 @@ export function SelectedBar({
     return (
       <div className={cn("flex flex-col gap-1.5", className)}>
         <div className="flex items-center gap-2">
-          {label}
+          {/* Collapsed by default so the picked list doesn't push the products down. */}
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="inline-flex h-8 min-w-0 items-center gap-1 rounded-full pr-2 text-left hover:text-foreground"
+          >
+            {label}
+            <span className="min-w-0 truncate text-xs text-muted-foreground max-sm:hidden">
+              {!open && `· ${entries.map((e) => e.item.model.split(".")[0]).join(", ")}`}
+            </span>
+            <ChevronDown
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition-transform",
+                open && "rotate-180",
+              )}
+            />
+            <span className="sr-only">{open ? "ซ่อนรายการ" : "ดูรายการ"}</span>
+          </button>
           <span className="ml-auto" />
           {clearButton}
           {cartButton}
         </div>
-        <ul className="max-h-[30dvh] divide-y divide-primary/10 overflow-y-auto rounded-xl border border-primary/30 bg-primary/5">
-          {entries.map(({ item, count }) => (
-            <li key={item.id} className="flex items-center gap-2 py-1 pl-3 pr-1 text-sm">
-              <div className="min-w-0 flex-1">
-                <p className="break-all font-semibold leading-snug">{item.model}</p>
-                <p className="text-xs text-muted-foreground">
-                  {item.saleType === "Outright" ? "ซื้อขาด" : contractLabel(item, { cycle: true })}
-                </p>
-              </div>
-              <MiniStepper item={item} count={count} onAdd={onAdd} onRemoveItem={onRemoveItem} />
-            </li>
-          ))}
-        </ul>
+        {open && (
+          <ul className="max-h-[30dvh] divide-y divide-primary/10 overflow-y-auto rounded-xl border border-primary/30 bg-primary/5">
+            {entries.map(({ item, count }) => (
+              <li key={item.id} className="flex items-center gap-2 py-1 pl-3 pr-1 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="break-all font-semibold leading-snug">{item.model}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.saleType === "Outright" ? "ซื้อขาด" : contractLabel(item, { cycle: true })}
+                  </p>
+                </div>
+                <MiniStepper item={item} count={count} onAdd={onAdd} onRemoveItem={onRemoveItem} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     );
   }
