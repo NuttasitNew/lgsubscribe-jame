@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { BadgePercent, Eye, Merge, Plus, Split, Trash2, X } from "lucide-react";
+import { BadgePercent, Eye, ImageDown, Merge, Plus, Split, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -57,6 +57,7 @@ export function PriceListCart({
   onSplit,
   onMerge,
   onViewSchedule,
+  onMakeImage,
 }: {
   lines: CartLine[];
   combos: ComboPromotion[];
@@ -84,6 +85,8 @@ export function PriceListCart({
   onMerge: (model: string) => void;
   /** Eye button opened one unit's schedule (for the activity log). */
   onViewSchedule?: (item: PriceListItem, units: number) => void;
+  /** "ภาพ / PDF": open the infographic dialog for this order. */
+  onMakeImage?: () => void;
 }) {
   const subs = lines.filter((l) => l.item.saleType !== "Outright" && buildInstallmentSchedule(l.item));
   // One card per contract option with its quantity, in the order first added;
@@ -160,6 +163,11 @@ export function PriceListCart({
             <Button variant="outline" size="sm" onClick={onAddMore}>
               <Plus /> เพิ่มสินค้า
             </Button>
+            {onMakeImage && subs.length > 0 && (
+              <Button size="sm" onClick={onMakeImage}>
+                <ImageDown /> ภาพ / PDF
+              </Button>
+            )}
           </div>
         </div>
 

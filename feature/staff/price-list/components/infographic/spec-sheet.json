@@ -1,0 +1,595 @@
+{
+  "ART13A.SR1": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/energy-saving-air-conditioner/art13a/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "แผ่นกรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)"
+    }
+  },
+  "ART18A.SR1": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/energy-saving-air-conditioner/art18a/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "แผ่นกรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)"
+    }
+  },
+  "SAQ11A": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/energy-saving-air-conditioner/saq11a/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "Pre-Filter + กรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)"
+    }
+  },
+  "SAQ13A": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/energy-saving-air-conditioner/saq13a/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "Pre-Filter + กรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)"
+    }
+  },
+  "SAQ18B": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/energy-saving-air-conditioner/saq18b/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "Pre-Filter + กรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)",
+      "ประกันคอมเพรสเซอร์": "10 ปี"
+    }
+  },
+  "SAQ24B": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/energy-saving-air-conditioner/saq24b/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "Pre-Filter + กรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)",
+      "ประกันคอมเพรสเซอร์": "10 ปี"
+    }
+  },
+  "SIQ11B": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/air-conditioner-with-air-purifier/siq11b/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "Pre-Filter + กรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)"
+    }
+  },
+  "SIQ13B": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/air-conditioner-with-air-purifier/siq13b/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "แผ่นกรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)"
+    }
+  },
+  "SIQ18B": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/air-conditioner-with-air-purifier/siq18b/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "Pre-Filter + กรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)"
+    }
+  },
+  "SIQ24B": {
+    "source": "https://www.lg.com/th/air-conditioner-inverter/air-conditioner-with-air-purifier/siq24b/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "น้ำยาทำความเย็น": "R32",
+      "ระบบกรองอากาศ": "Pre-Filter + กรองฝุ่นละเอียด",
+      "ควบคุมผ่านมือถือ": "LG ThinQ (Wi-Fi)"
+    }
+  },
+  "OLED83C6PSA.ATM": {
+    "source": "https://www.lg.com/th/tv-soundbars/oled-evo/oled83c6psa/",
+    "specs": {
+      "ประเภทจอ": "4K OLED",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α11 AI Processor 4K Gen3",
+      "อัตรารีเฟรช": "120 Hz Native (VRR 165 Hz)",
+      "HDR": "Dolby Vision / HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.2 Ch 40W Dolby Atmos",
+      "พอร์ต HDMI": "4 ช่อง (4K 120Hz, eARC)"
+    }
+  },
+  "OLED77C6PSA.ATM": {
+    "source": "https://www.lg.com/th/tv-soundbars/oled-evo/oled77c6psa/",
+    "specs": {
+      "ประเภทจอ": "4K OLED",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α11 AI Processor 4K Gen3",
+      "อัตรารีเฟรช": "120 Hz Native (VRR 165 Hz)",
+      "HDR": "Dolby Vision / HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.2 Ch 40W Dolby Atmos",
+      "พอร์ต HDMI": "4 ช่อง (4K 120Hz, eARC)"
+    }
+  },
+  "OLED65C6PSA.ATM": {
+    "source": "https://www.lg.com/th/tv-soundbars/oled-evo/oled65c6psa/",
+    "specs": {
+      "ประเภทจอ": "4K OLED",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α11 AI Processor 4K Gen3",
+      "อัตรารีเฟรช": "120 Hz Native (VRR 165 Hz)",
+      "HDR": "Dolby Vision / HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.2 Ch 40W Dolby Atmos",
+      "พอร์ต HDMI": "4 ช่อง (4K 120Hz, eARC)"
+    }
+  },
+  "OLED55C6PSA.ATM": {
+    "source": "https://www.lg.com/th/tv-soundbars/oled-evo/oled55c6psa/",
+    "specs": {
+      "ประเภทจอ": "4K OLED",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α11 AI Processor 4K Gen3",
+      "อัตรารีเฟรช": "120 Hz Native (VRR 165 Hz)",
+      "HDR": "Dolby Vision / HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.2 Ch 40W Dolby Atmos",
+      "พอร์ต HDMI": "4 ช่อง (4K 120Hz, eARC)"
+    }
+  },
+  "100MRGB96BS.ATM": {
+    "source": "https://www.lg.com/th/tv-soundbars/micro-rgb-evo/100mrgb96bs/",
+    "specs": {
+      "ประเภทจอ": "4K Micro RGB",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α11 AI Processor 4K Gen3",
+      "อัตรารีเฟรช": "120 Hz Native (VRR 165 Hz)",
+      "HDR": "Dolby Vision / HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.2 Ch 40W Dolby Atmos",
+      "พอร์ต HDMI": "4 ช่อง (4K 120Hz, eARC)"
+    }
+  },
+  "75QNED86BSA.ATM": {
+    "source": "https://www.lg.com/th/tv-soundbars/qned-evo/75qned86bsa/",
+    "specs": {
+      "ประเภทจอ": "4K QNED MiniLED",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α8 AI Processor 4K Gen3",
+      "อัตรารีเฟรช": "120 Hz Native (VRR 144 Hz)",
+      "HDR": "Dolby Vision / HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.0 Ch 20W",
+      "พอร์ต HDMI": "4 ช่อง (4K 120Hz, eARC)"
+    }
+  },
+  "65QNED80BSA.ATM": {
+    "source": "https://www.lg.com/th/tv-soundbars/qned-evo/65qned80bsa/",
+    "specs": {
+      "ประเภทจอ": "4K QNED MiniLED",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α7 AI Processor 4K Gen9",
+      "อัตรารีเฟรช": "60 Hz",
+      "HDR": "HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.0 Ch 20W",
+      "พอร์ต HDMI": "3 ช่อง (eARC)"
+    }
+  },
+  "55QNED80BSA.ATM": {
+    "source": "https://www.lg.com/th/tv-soundbars/qned-evo/55qned80bsa/",
+    "specs": {
+      "ประเภทจอ": "4K QNED MiniLED",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α7 AI Processor 4K Gen9",
+      "อัตรารีเฟรช": "60 Hz",
+      "HDR": "HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.0 Ch 20W",
+      "พอร์ต HDMI": "3 ช่อง (eARC)"
+    }
+  },
+  "32LX6BDGA.ATM": {
+    "source": "https://www.lg.com/th/lifestyle-screens/stanbyme/32lx6bdga/",
+    "specs": {
+      "ประเภทจอ": "4K UHD",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชิปประมวลผล": "α8 AI Processor 4K Gen3",
+      "อัตรารีเฟรช": "60 Hz",
+      "HDR": "Dolby Vision / HDR10 / HLG",
+      "ระบบปฏิบัติการ": "webOS 26",
+      "ระบบเสียง": "2.0 Ch 10W Dolby Atmos",
+      "พอร์ต HDMI": "1 ช่อง (eARC)"
+    }
+  },
+  "27LX6TDGA.ATM": {
+    "source": "https://www.lg.com/th/lifestyle-screens/stanbyme/27lx6tdga/",
+    "specs": {
+      "ประเภทจอ": "QHD",
+      "ความละเอียด": "QHD (2,560 x 1,440)",
+      "ชิปประมวลผล": "α8 AI Processor",
+      "อัตรารีเฟรช": "60 Hz",
+      "HDR": "Dolby Vision / HDR10 / HLG",
+      "ระบบเสียง": "10W Dolby Atmos",
+      "พอร์ต HDMI": "1 ช่อง (eARC)"
+    }
+  },
+  "32U889SA-W.ATM": {
+    "source": "https://www.lg.com/th/monitors/smart-monitors/32u889sa-w/",
+    "specs": {
+      "ขนาดจอ": "31.5 นิ้ว",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชนิดพาเนล": "IPS",
+      "อัตรารีเฟรช": "60 Hz",
+      "เวลาตอบสนอง": "5 ms (GtG)",
+      "จุดเด่น": "จอสัมผัส + ล้อเลื่อน, webOS, USB-C 65W"
+    }
+  },
+  "32U889.GRAB": {
+    "source": "https://www.lg.com/th/monitors/smart-monitors/32u889sa-w/",
+    "specs": {
+      "ขนาดจอ": "31.5 นิ้ว",
+      "ความละเอียด": "4K UHD (3,840 x 2,160)",
+      "ชนิดพาเนล": "IPS",
+      "อัตรารีเฟรช": "60 Hz",
+      "เวลาตอบสนอง": "5 ms (GtG)",
+      "จุดเด่น": "จอสัมผัส + ล้อเลื่อน, webOS, USB-C 65W"
+    }
+  },
+  "27GX704A-B.ATM": {
+    "source": "https://www.lg.com/th/monitors/gaming/27gx704a-b/",
+    "specs": {
+      "ขนาดจอ": "26.5 นิ้ว",
+      "ความละเอียด": "QHD (2,560 x 1,440)",
+      "ชนิดพาเนล": "OLED",
+      "อัตรารีเฟรช": "240 Hz",
+      "เวลาตอบสนอง": "0.03 ms (GtG)",
+      "จุดเด่น": "DisplayHDR True Black 400, G-SYNC Compatible"
+    }
+  },
+  "S95TR.DTHALLK": {
+    "source": "https://www.lg.com/th/speakers/home-theater-soundbar/s95tr/",
+    "specs": {
+      "ช่องเสียง": "9.1.5 ช่อง (17 ลำโพง)",
+      "กำลังขับ": "810 W",
+      "ระบบเสียงรองรับ": "Dolby Atmos / DTS:X",
+      "การเชื่อมต่อ": "HDMI eARC, Bluetooth 5.1, Wi-Fi"
+    }
+  },
+  "S70TY.ATHALLD": {
+    "source": "https://www.lg.com/th/speakers/soundbars/s70ty/",
+    "specs": {
+      "ช่องเสียง": "3.1.1 ช่อง (7 ลำโพง)",
+      "กำลังขับ": "400 W",
+      "ระบบเสียงรองรับ": "Dolby Atmos / DTS Digital Surround",
+      "การเชื่อมต่อ": "HDMI eARC, Bluetooth 5.3"
+    }
+  },
+  "STAGE301.ATHALBK": {
+    "source": "https://www.lg.com/th/speakers/party-speakers/stage301/",
+    "specs": {
+      "กำลังขับ": "120 W (2.1 ch)",
+      "แบตเตอรี่": "เล่นได้ 12 ชม. (ถอดเปลี่ยนได้)",
+      "ไมค์/คาราโอเกะ": "มีโหมดคาราโอเกะ + ปุ่มคุมเสียงไมค์",
+      "การเชื่อมต่อ": "Bluetooth 5.3, Aux, USB",
+      "กันน้ำ": "IPX4"
+    }
+  },
+  "STAGE501.ATHALBK": {
+    "source": "https://www.lg.com/uk/speakers/party-speakers/stage501/",
+    "specs": {
+      "กำลังขับ": "220 W (ไฟบ้าน) / 160 W (แบต)",
+      "แบตเตอรี่": "เล่นได้สูงสุด 25 ชม. (ถอดเปลี่ยนได้)",
+      "ไมค์/คาราโอเกะ": "AI Karaoke, ช่องไมค์ 6.3mm x2",
+      "การเชื่อมต่อ": "Bluetooth 6.1, Aux, USB-A",
+      "กันน้ำ": "IPX4"
+    }
+  },
+  "GC-X257CMEW.ATEPLMT": {
+    "source": "https://www.lg.com/th/refrigerators/side-by-side-refrigerator/gc-x257cmew",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "กดน้ำแข็งก้อน/บด + ทำน้ำแข็งอัตโนมัติ",
+      "จุดเด่น": "InstaView Door-in-Door, UVnano",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "ประกันคอมเพรสเซอร์": "10 ปี (เฉพาะอะไหล่)"
+    }
+  },
+  "GC-J257SQZW.AEPPLMT": {
+    "source": "https://www.lg.com/th/refrigerators/side-by-side-refrigerator/gc-j257sqzw/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "กดน้ำแข็งก้อน/บด + ทำน้ำแข็งอัตโนมัติ",
+      "จุดเด่น": "Door-in-Door, Hygiene Fresh",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "ประกันคอมเพรสเซอร์": "10 ปี (เฉพาะอะไหล่)"
+    }
+  },
+  "GC-X24FFCRB.AEVPLM1": {
+    "source": "https://www.lg.com/th/refrigerators/multi-door-refrigerator/gc-x24ffcrb/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+ + Multi Air Flow",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "กดน้ำ + น้ำแข็งก้อน/บด (ต้องเดินท่อ)",
+      "จุดเด่น": "InstaView, UVnano",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)"
+    }
+  },
+  "GC-X257CMHW.AEEPLMT": {
+    "source": "https://www.lg.com/th/refrigerators/side-by-side-refrigerator/gc-x257cmhw/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "กดน้ำแข็งก้อน/บด + ทำน้ำแข็งอัตโนมัติ (ต้องเดินท่อ)",
+      "จุดเด่น": "InstaView Door-in-Door, UVnano",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "ประกันคอมเพรสเซอร์": "10 ปี (เฉพาะอะไหล่)"
+    }
+  },
+  "GC-G24FFQKB.AEEPLM1": {
+    "source": "https://www.lg.com/th/refrigerators/multi-door-refrigerator/gc-g24ffqkb/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+ + Multi Air Flow",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "กดน้ำ (250ml/500ml/1L) + น้ำแข็งก้อน/บด",
+      "จุดเด่น": "InstaView, UVnano",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)"
+    }
+  },
+  "GC-V22FFQMB.AEPPLMT": {
+    "source": "https://www.lg.com/th/refrigerators/multi-door-refrigerator/gc-v22ffqmb/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "ไม่มีที่กดน้ำ/น้ำแข็ง (ถาดทำน้ำแข็งเอง)",
+      "จุดเด่น": "InstaView, Multi Air Flow",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)"
+    }
+  },
+  "GC-B52APGAM.ADHPLMT": {
+    "source": "https://www.lg.com/th/refrigerators/multi-door-refrigerator/gc-b52apgam/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Inverter",
+      "ระบบทำความเย็น": "Total No Frost + Multi Air Flow",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "ไม่มี",
+      "จุดเด่น": "FRESH Converter+, Total No Frost",
+      "ควบคุมผ่านมือถือ": "ไม่มี",
+      "ประกันคอมเพรสเซอร์": "10 ปี"
+    }
+  },
+  "GC-B257SQYL.AMCPLMT": {
+    "source": "https://www.lg.com/th/refrigerators/side-by-side-refrigerator/gc-b257sqyl/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "ไม่มี",
+      "จุดเด่น": "ความจุใหญ่ 22.9 คิว",
+      "ควบคุมผ่านมือถือ": "ไม่มี"
+    }
+  },
+  "GV-B25FFGDB.ABMPLMT": {
+    "source": "https://www.lg.com/th/refrigerators/multi-door-refrigerator/gv-b25ffgdb/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "ไม่มีที่กด (มีทำน้ำแข็งอัตโนมัติ)",
+      "จุดเด่น": "FRESH Converter+, Hygiene Fresh+",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "ประกันคอมเพรสเซอร์": "10 ปี (เฉพาะคอมเพรสเซอร์)"
+    }
+  },
+  "GN-F392PQAK.AEPPLM1": {
+    "source": "https://www.lg.com/th/refrigerators/2-door-refrigerator/gn-f392pqak/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "ที่กดน้ำภายนอก + ทำน้ำแข็งอัตโนมัติ",
+      "จุดเด่น": "Fresh 0 Zone, Hygiene Fresh",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "ประกันคอมเพรสเซอร์": "10 ปี (เฉพาะอะไหล่)"
+    }
+  },
+  "GN-V389FQEF.AEPPLMT": {
+    "source": "https://www.lg.com/th/refrigerators/2-door-refrigerator/gn-v389fqef/",
+    "specs": {
+      "ระบบคอมเพรสเซอร์": "Smart Inverter (BLDC)",
+      "ระบบทำความเย็น": "LINEAR Cooling + Door Cooling+",
+      "ที่กดน้ำ/ทำน้ำแข็ง": "ทำน้ำแข็งอัตโนมัติ",
+      "จุดเด่น": "InstaView, Multi Air Flow",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "ประกันคอมเพรสเซอร์": "10 ปี (เฉพาะอะไหล่)"
+    }
+  },
+  "WD516AN / WD518AN": {
+    "source": "https://www.lg.com/th/water-purifiers/wd516an-acnplmt/ (WD518AN: https://www.lg.com/th/water-purifiers/wd518an-abgplmt/)",
+    "specs": {
+      "ระบบกรอง": "4 ขั้นตอน (Pre-carbon block+ / UF)",
+      "อุณหภูมิน้ำ": "น้ำร้อนเลือกได้ 85/75/40°C",
+      "ระบบฆ่าเชื้อ": "UV-LED ที่หัวจ่าย + น้ำร้อนล้างท่อ",
+      "ความจุถัง": "ไร้ถังพักน้ำ (Tankless)",
+      "รูปแบบติดตั้ง": "Flexible ติดตั้งยืดหยุ่น"
+    }
+  },
+  "WD110MN.ABGPLMT": {
+    "source": "https://www.lg.com/th/water-purifiers/wd110mn/",
+    "specs": {
+      "ระบบกรอง": "4 ขั้นตอน (Pre-carbon block+ / UF)",
+      "อุณหภูมิน้ำ": "ไม่มีน้ำร้อน (ตามสเปก)",
+      "ระบบฆ่าเชื้อ": "UV-LED ที่หัวจ่าย + ฆ่าเชื้อท่ออัตโนมัติ",
+      "รูปแบบติดตั้ง": "ติดตั้งแบบคงที่ (ไม่ Flexible)"
+    }
+  },
+  "MS4295DIS.BBKPETH": {
+    "source": "https://www.lg.com/za/microwave-ovens/ms4295dis/ (LG South Africa, same base model; no LG Thailand page found)",
+    "specs": {
+      "ความจุ": "42 ลิตร",
+      "กำลังไฟ": "1200 W",
+      "ระบบ": "Solo + Smart Inverter",
+      "จุดเด่น": "EasyClean, ปุ่มสัมผัสกระจก"
+    }
+  },
+  "WT2520NHEG.ABGPETH": {
+    "source": "https://www.lg.com/th/laundry/wash-tower/wt2520nheg",
+    "specs": {
+      "ประเภท": "ซัก+อบ ฝาหน้า (Wash Tower)",
+      "มอเตอร์": "Inverter DirectDrive",
+      "ระบบไอน้ำ": "มี (Steam)",
+      "ระบบอบ": "Dual Inverter Heat Pump",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "ซัก 25 / อบ 20 กก. AI DD"
+    }
+  },
+  "WT2116SHEG.ABGPETH": {
+    "source": "https://www.lg.com/th/laundry/wash-tower/wt2116sheg",
+    "specs": {
+      "ประเภท": "ซัก+อบ ฝาหน้า (Wash Tower)",
+      "มอเตอร์": "Inverter DirectDrive",
+      "ระบบไอน้ำ": "มี (Steam)",
+      "ระบบอบ": "Dual Inverter Heat Pump",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "ซัก 21 / อบ 16 กก. AI DD"
+    }
+  },
+  "WT1410NHEG.ABGPQTH": {
+    "source": "https://www.lg.com/th/laundry/wash-tower/wt1410nheg/",
+    "specs": {
+      "ประเภท": "ซัก+อบ ฝาหน้า (Wash Tower)",
+      "มอเตอร์": "Inverter DirectDrive",
+      "ระบบไอน้ำ": "มี (Steam)",
+      "ระบบอบ": "Heat Pump แบบควบแน่น",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "AI DD, Smart Pairing, อบ 10 กก."
+    }
+  },
+  "FX2725SFXKA.AEBPETH": {
+    "source": "https://www.lg.com/th/laundry/front-load-washing-machine/fx2725sfxka/",
+    "specs": {
+      "ประเภท": "ฝาหน้า (ซักอย่างเดียว)",
+      "มอเตอร์": "Inverter DirectDrive",
+      "ระบบไอน้ำ": "มี (Steam)",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "ซัก 25 กก. AI DD TurboWash 360"
+    }
+  },
+  "FV1413S2BA.ABLPETH": {
+    "source": "https://www.lg.com/th/laundry/front-load-washing-machine/fv1413s2ba/",
+    "specs": {
+      "ประเภท": "ฝาหน้า (ซักอย่างเดียว)",
+      "มอเตอร์": "Inverter DirectDrive",
+      "รอบปั่นสูงสุด": "1400 rpm",
+      "ระบบไอน้ำ": "มี (Steam, Steam+)",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "ซัก 13 กก. AI DD Auto Dose"
+    }
+  },
+  "TX2726ST5J.APBPETH": {
+    "source": "https://www.lg.com/th/laundry/top-load-washing-machine/tx2726st5j/",
+    "specs": {
+      "ประเภท": "ฝาบน",
+      "มอเตอร์": "Inverter DirectDrive",
+      "ระบบไอน้ำ": "มี (Steam)",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "ซัก 26 กก. AI DD 6 Motion"
+    }
+  },
+  "TX2523AT7G.AEGPETH": {
+    "source": "https://www.lg.com/th/laundry/top-load-washing-machine/tx2523at7g/",
+    "specs": {
+      "ประเภท": "ฝาบน",
+      "มอเตอร์": "Inverter DirectDrive",
+      "ระบบไอน้ำ": "มี (Steam)",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "ซัก 23 กก. AI DD 6 Motion"
+    }
+  },
+  "F2520RNTB.AEBPETH": {
+    "source": "https://www.lg.com/th/laundry/front-load-washing-machine/f2520rntb/",
+    "specs": {
+      "ประเภท": "ซัก+อบ ฝาหน้า",
+      "มอเตอร์": "Inverter DirectDrive",
+      "ระบบอบ": "มี (ซัก+อบในเครื่องเดียว)",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "ซัก 20 / อบ 10 กก. AI DD"
+    }
+  },
+  "FV1413H4M.AMBPETH": {
+    "source": "https://www.lg.com/th/laundry/front-load-washing-machine/fv1413h4m/",
+    "specs": {
+      "ประเภท": "ซัก+อบ ฝาหน้า",
+      "ระบบไอน้ำ": "มี (Steam)",
+      "ระบบอบ": "มี (ซัก+อบในเครื่องเดียว)",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "ซัก 13 / อบ 8 กก. AI DD"
+    }
+  },
+  "RX10VHP3KR.AEBPETH": {
+    "source": "https://www.lg.com/th/laundry/dryer/rx10vhp3k/",
+    "specs": {
+      "ประเภท": "อบแบบควบแน่น ไม่มีท่อระบายลม",
+      "มอเตอร์": "Inverter",
+      "ระบบอบ": "Dual Inverter Heat Pump",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)",
+      "จุดเด่น": "อบ 10 กก. คอนเดนเซอร์ล้างตัวเอง"
+    }
+  },
+  "AS25GCBY0.ABAE": {
+    "source": "https://www.lg.com/th/air-puricare/puricare-aerotower/as25gcby0/",
+    "specs": {
+      "พื้นที่ใช้งาน": "24.8 ตร.ม.",
+      "ไส้กรอง": "Aero Series V-Pet, H13",
+      "CADR": "3.22 CMM",
+      "เสียงต่ำสุด": "21 dB",
+      "เซ็นเซอร์": "ฝุ่น PM1.0",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)"
+    }
+  },
+  "AS65GDBY0.ABAE": {
+    "source": "https://www.lg.com/th/air-puricare/puricare-360/as65gdby0/",
+    "specs": {
+      "พื้นที่ใช้งาน": "61.2 ตร.ม.",
+      "ไส้กรอง": "360° V-Pet, H13",
+      "CADR": "478 CMH",
+      "เสียงต่ำสุด": "26 dB",
+      "เซ็นเซอร์": "ฝุ่น PM1.0 / แก๊ส",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)"
+    }
+  },
+  "AS10GDBY0.ABAE": {
+    "source": "https://www.lg.com/th/air-puricare/puricare-360/as10gdby0/",
+    "specs": {
+      "พื้นที่ใช้งาน": "104 ตร.ม.",
+      "ไส้กรอง": "360° V-Pet x2, H13",
+      "CADR": "810 CMH",
+      "เสียงต่ำสุด": "26 dB",
+      "เซ็นเซอร์": "ฝุ่น PM1.0 / แก๊ส",
+      "ควบคุมผ่านมือถือ": "มี (ThinQ Wi-Fi)"
+    }
+  },
+  "MD19GQGA1.ATH": {
+    "source": "https://www.lg.com/th/dehumidifier/md19gqga1/",
+    "specs": {
+      "ลดความชื้นต่อวัน": "30 ลิตร (30°C RH80%)",
+      "ความจุถังน้ำ": "5.3 ลิตร",
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "เสียง": "33 dB (ต่ำ) / 39 dB (สูง)",
+      "ควบคุมผ่านมือถือ": "ThinQ Wi-Fi (ตั้งเวลา/รายงาน)"
+    }
+  },
+  "MD19GQGA1S.ATH": {
+    "source": "https://www.lg.com/th/dehumidifier/md19gqga1/",
+    "specs": {
+      "ลดความชื้นต่อวัน": "30 ลิตร (30°C RH80%)",
+      "ความจุถังน้ำ": "5.3 ลิตร",
+      "ระบบคอมเพรสเซอร์": "Dual Inverter",
+      "เสียง": "33 dB (ต่ำ) / 39 dB (สูง)",
+      "ควบคุมผ่านมือถือ": "ThinQ Wi-Fi (ตั้งเวลา/รายงาน)"
+    }
+  }
+}

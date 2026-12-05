@@ -17,6 +17,8 @@ import { CustomerBadge, CustomerChooser, type CustomerType } from "./customer-pr
 import { PromoBar, type PromoSettings } from "./promo-bar";
 import { describeItem, useActivityLog } from "./use-activity-log";
 import { ConfirmDialog } from "./confirm-dialog";
+import { InfographicDialog } from "./infographic/infographic-dialog";
+import { buildInfographicData } from "./infographic/infographic-data";
 
 type Meta = { source: string; version: string; period: string };
 
@@ -71,6 +73,7 @@ export function PriceListBrowser({
   const start = currentStart(today);
   const [promo, setPromo] = useState<PromoSettings>({ item: true, combo: true });
   const [confirming, setConfirming] = useState<"clear" | "reset" | null>(null);
+  const [imageOpen, setImageOpen] = useState(false);
   const log = useActivityLog();
   const summary = (lines: CartLine[]) =>
     [...Map.groupBy(lines, (l) => l.item.id).values()].map((ls) => ({
@@ -258,6 +261,7 @@ export function PriceListBrowser({
               onSplit={splitItem}
               onMerge={mergeModel}
               onViewSchedule={(item, units) => log("schedule", { ...describeItem(item), units })}
+              onMakeImage={() => setImageOpen(true)}
             />
           ) : (
             <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-4 p-8 text-center">
@@ -290,6 +294,24 @@ export function PriceListBrowser({
         onRemoveItem={removeItem}
         onOpenCart={openCart}
         onClear={clearCart}
+      />
+
+      <InfographicDialog
+        open={imageOpen}
+        onOpenChange={setImageOpen}
+        data={
+          imageOpen
+            ? buildInfographicData({
+                lines: cart,
+                combos,
+                customer: customer ?? "new",
+                today,
+                promo,
+                period: meta.period,
+              })
+            : null
+        }
+        onExport={(detail) => log("export", { ...detail, units: cart.length, items: summary(cart) })}
       />
 
       <ConfirmDialog

@@ -51,6 +51,8 @@ export function describeActivity(kind: string, raw: unknown): string {
       return `ล้างรายการ ${d.units ?? 0} เครื่อง (ก่อนล้าง: ${items(d.items) || "-"})`;
     case "reset":
       return `ล้างทั้งหมด จบรอบ${d.customer ? ` ${customerName(d.customer)}` : ""} (${d.units ?? 0} เครื่อง${items(d.items) ? `: ${items(d.items)}` : ""})`;
+    case "export":
+      return `ดาวน์โหลดภาพ ${d.format ?? ""} แบบ${d.template ?? "-"}${d.scope === "each" ? " (แยกรายเครื่อง)" : ""} ${d.units ?? 0} เครื่อง: ${items(d.items) || "-"}`;
     default:
       return kind;
   }

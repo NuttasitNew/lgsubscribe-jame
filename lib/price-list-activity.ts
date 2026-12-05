@@ -10,6 +10,7 @@ export const activityKinds = [
   "promo", // switched item promo / combo
   "clear", // emptied the order (detail keeps what was in it)
   "reset", // "ล้างทั้งหมด": ends this customer's round (detail keeps customer + order)
+  "export", // downloaded the order as an infographic (PDF / PNG)
 ] as const;
 export type ActivityKind = (typeof activityKinds)[number];
 export type ActivityEvent = { kind: ActivityKind; detail?: Record<string, unknown>; at: number };
