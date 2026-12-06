@@ -12,7 +12,9 @@ export type ManagedUser = {
   isActive: boolean;
   isOwner: boolean;
 };
-// Managing a connection implies viewing its data; unticking the view also drops the manage right.
+/**
+ * @why Managing a connection implies viewing its data; unticking the view also drops the manage right.
+ */
 const impliedPermission: Record<string, string> = {
   "google.manage": "google.view",
   "line.manage": "line.view",

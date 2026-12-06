@@ -2,7 +2,9 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-// Run against `next start` or a deployment, never the development server.
+/**
+ * @invariant Run against `next start` or a deployment, never the development server.
+ */
 const args = process.argv.slice(2);
 const option = (name, fallback) =>
   args

@@ -26,6 +26,7 @@ interface SeoArticleAutoGrowTextareaProps extends Omit<
  * - ตั้ง height เป็น "auto" ก่อนอ่าน scrollHeight เสมอ ไม่งั้นช่องจะยืดอย่างเดียวไม่ยอมหด
  * - ใช้ useLayoutEffect เพื่อปรับความสูงก่อนเบราว์เซอร์วาด ผู้ใช้จะได้ไม่เห็นช่องกระพริบ
  * @dependencies ไม่มี (local state ล้วน)
+ * @why ต้องรีเซ็ตเป็น auto ก่อน ไม่งั้น scrollHeight จะค้างที่ความสูงเดิม (ช่องยืดแล้วไม่หด)
  */
 export const SeoArticleAutoGrowTextarea = ({
   value,
@@ -40,7 +41,6 @@ export const SeoArticleAutoGrowTextarea = ({
     const element = textareaRef.current;
     if (!element) return;
 
-    // ต้องรีเซ็ตเป็น auto ก่อน ไม่งั้น scrollHeight จะค้างที่ความสูงเดิม (ช่องยืดแล้วไม่หด)
     element.style.height = "auto";
     element.style.height = `${Math.max(element.scrollHeight, minHeightPx)}px`;
   }, [value, minHeightPx]);

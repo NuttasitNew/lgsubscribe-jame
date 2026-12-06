@@ -42,6 +42,10 @@ function verifiedRecord(
   };
 }
 
+/**
+ * @why Not on lg.com/th yet: same body as LG Vietnam FX1414R3KA (matches the PDF photo, p.16).
+ * @why Not on lg.com/th yet: same body as LG Singapore FX1414S2K (matches the PDF photo, p.19).
+ */
 export const productSpecificationRecords: Record<string, ProductSpecificationRecord> = {
   ART13A: verifiedRecord(
     "https://www.lg.com/th/air-conditioner-inverter/energy-saving-air-conditioner/art13a/",
@@ -1095,7 +1099,6 @@ export const productSpecificationRecords: Record<string, ProductSpecificationRec
       { label: "LG ThinQ (Wi-Fi)", value: "รองรับ" },
     ],
   ),
-  // Not on lg.com/th yet: same body as LG Vietnam FX1414R3KA (matches the PDF photo, p.16).
   FX1414R2KA: verifiedRecord(
     "https://www.lg.com/vn/giat-say/may-giat-say-long-ngang/fx1414r3ka/",
     "FX1414R2KA",
@@ -1110,7 +1113,6 @@ export const productSpecificationRecords: Record<string, ProductSpecificationRec
     ],
     { sourceLocale: "vi-VN" },
   ),
-  // Not on lg.com/th yet: same body as LG Singapore FX1414S2K (matches the PDF photo, p.19).
   FX1414S2KA: verifiedRecord(
     "https://www.lg.com/sg/washing-machines/front-load-washing-machines/fx1414s2k/",
     "FX1414S2KA",

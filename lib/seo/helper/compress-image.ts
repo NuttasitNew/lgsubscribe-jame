@@ -16,9 +16,6 @@
 
 import imageCompression from "browser-image-compression";
 
-// ===========================================
-// Types
-// ===========================================
 
 export type CompressImageOptions = {
   /** Max width or height in pixels (default: 1600) */
@@ -40,9 +37,6 @@ const DEFAULT_OPTIONS: Required<Omit<CompressImageOptions, "context">> = {
 const SKIP_THRESHOLD_BYTES = 100 * 1024;
 const SAFETY_MAX_SIZE_MB = 5;
 
-// ===========================================
-// Internal Helpers
-// ===========================================
 
 let webpSupported: boolean | null = null;
 function isWebPSupported(): boolean {
@@ -71,9 +65,6 @@ async function getDimensions(file: File | Blob): Promise<{ w: number; h: number 
 
 const sizeKB = (bytes: number): number => Math.round(bytes / 1024);
 
-// ===========================================
-// Public API
-// ===========================================
 
 /**
  * Compress a File or Blob — returns a new compressed File

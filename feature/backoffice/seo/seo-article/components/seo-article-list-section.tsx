@@ -27,6 +27,8 @@ const SEARCH_DEBOUNCE_MS = 350;
  * - useFindSeoArticles: โหลดรายการตามสถานะ + หน้า + คำค้น
  * @related
  * - dialog: {@link seo-article-review-dialog.tsx}
+ * @why เปลี่ยนคำค้นแล้วต้องกลับหน้า 1 ไม่งั้นค้างอยู่หน้า 5 ของผลลัพธ์ที่เหลือ 3 เรื่อง = จอว่าง
+ * @why dialog รีวิว — โหลดเนื้อหาบทความที่เลือกเอง (list ไม่ส่ง contentJson มาแล้ว)
  */
 export const SeoArticleListSection = ({ status }: { status: SeoArticleStatus | "ALL" }) => {
   const [search, setSearch] = useState("");
@@ -51,14 +53,12 @@ export const SeoArticleListSection = ({ status }: { status: SeoArticleStatus | "
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ===== Section: filter แถวเดียว (sticky ที่หัวคอลัมน์ขวา) ===== */}
       <Card className="sticky top-0 z-10 shrink-0 p-3">
         <div className="flex items-center gap-2 overflow-x-auto">
           <div className="relative min-w-[200px] flex-1">
             <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
-              // เปลี่ยนคำค้นแล้วต้องกลับหน้า 1 ไม่งั้นค้างอยู่หน้า 5 ของผลลัพธ์ที่เหลือ 3 เรื่อง = จอว่าง
               onChange={(event) => {
                 setSearch(event.target.value);
                 setPage(1);
@@ -72,7 +72,6 @@ export const SeoArticleListSection = ({ status }: { status: SeoArticleStatus | "
         </div>
       </Card>
 
-      {/* ===== Section: กริดการ์ดบทความ ===== */}
       <Card className="p-3 md:p-4">
         {isLoading ? (
           <div className="flex justify-center py-12">
@@ -93,7 +92,6 @@ export const SeoArticleListSection = ({ status }: { status: SeoArticleStatus | "
         )}
       </Card>
 
-      {/* ===== Section: แบ่งหน้า ===== */}
       <SeoArticlePaginationBar
         page={page}
         pageSize={pageSize}
@@ -105,7 +103,6 @@ export const SeoArticleListSection = ({ status }: { status: SeoArticleStatus | "
         }}
       />
 
-      {/* dialog รีวิว — โหลดเนื้อหาบทความที่เลือกเอง (list ไม่ส่ง contentJson มาแล้ว) */}
     </div>
   );
 };

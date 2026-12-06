@@ -7,6 +7,9 @@ const date = (day: string) =>
   new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeZone: "UTC" }).format(
     new Date(`${day}T00:00:00Z`),
   );
+/**
+ * @why Period visitors are supplied by a separate Vercel environment aggregate, never by adding daily uniques. Missing exact totals stay unavailable. All Vercel day boundaries are UTC, including selected calendar dates.
+ */
 export async function VercelTraffic({ range }: { range: ReturnType<typeof dateRange> }) {
   await requireBackofficeSession("analytics.view");
   let report;
@@ -28,9 +31,6 @@ export async function VercelTraffic({ range }: { range: ReturnType<typeof dateRa
   const max = Math.max(1, ...report.rows.map((row) => row.visitors));
   return (
     <>
-      {/* Period visitors are supplied by a separate Vercel environment aggregate,
-        never by adding daily uniques. Missing exact totals stay unavailable.
-        All Vercel day boundaries are UTC, including selected calendar dates. */}
       <div className="grid grid-cols-2 gap-3">
         <section className="rounded-xl border bg-white p-4 sm:p-5">
           <h2 className="text-sm text-slate-500">ผู้เข้าชมไม่ซ้ำ · Vercel</h2>

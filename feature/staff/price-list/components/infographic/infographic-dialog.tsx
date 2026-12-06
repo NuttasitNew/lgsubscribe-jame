@@ -50,7 +50,10 @@ import {
 type Format = "pdf" | "png";
 type Scope = "all" | "each";
 
-/** Scale a template's real-size node down to `width` px; `height` clips (null = whole node). */
+/**
+ * Scale a template's real-size node down to `width` px; `height` clips (null = whole node).
+ * @why Fixed-size templates use their own height (state may hold the quote sheet's from before a switch).
+ */
 function Scaled({
   template,
   data,
@@ -76,7 +79,6 @@ function Scaled({
   }, [template.height, el, device]);
   const natural = templateWidth(template, device);
   const scale = width / natural;
-  // Fixed-size templates use their own height (state may hold the quote sheet's from before a switch).
   const height = Math.min((template.height ?? naturalHeight) * scale, maxHeight ?? Infinity);
   const { Component } = template;
   return (
@@ -338,6 +340,14 @@ function Toggle<T extends string>({
 /**
  * "ภาพ / PDF": pick one of the infographic designs, see it with the real order, then download
  * it as PDF or PNG (or share straight to LINE etc. on phones that support sharing files).
+ * @why Most images are sent from phones, so mobile is the default.
+ * @why Compare has its own pages (one per category, 4 products each); รวม/แยก does not apply.
+ * @invariant Compare image rows (prices and specs), per product type: the table as before by default; the staff can add sheet specs, hide rows and drag them into another order. A TV image only offers TV specs, a water purifier image only water purifier specs.
+ * @why Several images (แยกรายเครื่อง / compare): untick the ones not wanted; the rest are downloaded.
+ * @why Callback ref: the dialog content mounts in a portal after the first effects run.
+ * @why Fixed-size images fit the slide height so a swipe shows the whole image.
+ * @why One file per image; a short gap so the browser doesn't drop the later downloads.
+ * @invariant Phones: icon only, so the floating tools don't cover the image.
  */
 export function InfographicDialog({
   open,
@@ -352,18 +362,12 @@ export function InfographicDialog({
 }) {
   const [templateId, setTemplateId] = useState<InfographicTemplate["id"]>("poster");
   const template = infographicTemplates.find((t) => t.id === templateId)!;
-  // "รวม": one image of the whole order · "แยก": one image per product line, priced per unit.
   const [scope, setScope] = useState<Scope>("all");
-  // Most images are sent from phones, so mobile is the default.
   const [device, setDevice] = useState<Device>("mobile");
   const hasDevice = !!template.mobileWidth;
   const compare = template.id === "compare";
-  // Compare has its own pages (one per category, 4 products each); รวม/แยก does not apply.
   const canSplit = !compare && !!data && (data.products.length > 1 || data.units > 1);
   const split = canSplit && scope === "each";
-  // Compare image rows (prices and specs), per product type: the table as before by default;
-  // the staff can add sheet specs, hide rows and drag them into another order.
-  // A TV image only offers TV specs, a water purifier image only water purifier specs.
   const [rowOrders, setRowOrders] = useState<Record<string, string[]>>({});
   const comparePages = data && compare ? compareInfographicData(data) : [];
   const rowsOf = (page: InfographicData) => {
@@ -407,7 +411,6 @@ export function InfographicDialog({
         ? splitInfographicData(data)
         : [data];
   const nodes = useRef<(HTMLDivElement | null)[]>([]);
-  // Several images (แยกรายเครื่อง / compare): untick the ones not wanted; the rest are downloaded.
   const pageKey = (page: InfographicData) =>
     `${template.id}|${page.products.map((p) => p.model + p.contract).join("+")}`;
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
@@ -421,9 +424,7 @@ export function InfographicDialog({
       if (!next.delete(key)) next.add(key);
       return next;
     });
-  // Callback ref: the dialog content mounts in a portal after the first effects run.
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
-  // Several images sit side by side in a swipe carousel; `active` is the one in view.
   const [track, setTrack] = useState<HTMLDivElement | null>(null);
   const [activeRaw, setActive] = useState(0);
   const active = Math.min(activeRaw, Math.max(0, pages.length - 1));
@@ -450,12 +451,10 @@ export function InfographicDialog({
     return () => ro.disconnect();
   }, [stage]);
 
-  // Fit the whole design in the stage (the quote sheet fits the width and scrolls).
   const previewWidth = (() => {
     const pad = 48;
     const w = Math.max(0, stageSize.width - pad);
     if (!template.height) return Math.min(w, device === "mobile" && hasDevice ? 420 : 760);
-    // Fixed-size images fit the slide height so a swipe shows the whole image.
     const h = Math.max(0, stageSize.height - pad);
     return Math.min(w, (h * template.width) / template.height);
   })();
@@ -474,7 +473,6 @@ export function InfographicDialog({
         const first = list[0].page;
         saveBlob(await renderPdf(nodesToRender), fileName(template, first, "pdf", list.length > 1));
       } else {
-        // One file per image; a short gap so the browser doesn't drop the later downloads.
         for (const [k, node] of nodesToRender.entries()) {
           saveBlob(await renderPng(node), fileName(template, list[k].page, "png"));
           await new Promise((r) => setTimeout(r, 400));
@@ -517,7 +515,6 @@ export function InfographicDialog({
 
           {data ? (
             <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-              {/* Template chooser */}
               <div
                 role="radiogroup"
                 aria-label="รูปแบบภาพ"
@@ -556,7 +553,6 @@ export function InfographicDialog({
                 ))}
               </div>
 
-              {/* Preview */}
               <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 {(canSplit || hasDevice) && (
                   <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
@@ -624,7 +620,6 @@ export function InfographicDialog({
                                 />
                               </div>
                             </div>
-                            {/* Floating tool on the compare image: pick / hide / reorder its spec rows. */}
                             {compare &&
                               (() => {
                                 const r = rowsOf(page);
@@ -638,7 +633,6 @@ export function InfographicDialog({
                                         className="absolute left-4 top-4 z-10 size-10 rounded-full bg-white px-0 shadow-md md:w-auto md:px-4"
                                       >
                                         <ListPlus />
-                                        {/* Phones: icon only, so the floating tools don't cover the image. */}
                                         <span className="max-md:hidden">แถวในตาราง ({r.shown.length})</span>
                                       </Button>
                                     </PopoverTrigger>
@@ -660,7 +654,6 @@ export function InfographicDialog({
                                   </Popover>
                                 );
                               })()}
-                            {/* Top-right of each slide: download just this image as PNG. */}
                             {many && (
                               <Button
                                 type="button"

@@ -9,6 +9,7 @@ import { syncGscMetricsNow } from "../server/sync-gsc-metrics-now.action";
  * @description กด sync ผล Google Search Console ทันที แทนการรอ cron วันละรอบ (02:30 น.)
  * @page /super-admin/hurry-web/seo-article
  * @invalidates seo-article/metrics (ทุกบทความ — ข้อมูลใหม่กระทบทั้งกระดาน)
+ * @why metrics ทุกบทความอาจเปลี่ยน → invalidate ทั้ง prefix ไม่ใช่รายตัว
  */
 export const useSyncGscMetricsNow = () => {
   const queryClient = useQueryClient();
@@ -28,7 +29,6 @@ export const useSyncGscMetricsNow = () => {
           timerProgressBar: true,
           showConfirmButton: false,
         });
-        // metrics ทุกบทความอาจเปลี่ยน → invalidate ทั้ง prefix ไม่ใช่รายตัว
         await queryClient.invalidateQueries({ queryKey: seoArticleKeys.allMetrics() });
       } else {
         Swal.fire({

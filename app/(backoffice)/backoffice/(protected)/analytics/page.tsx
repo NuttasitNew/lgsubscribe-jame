@@ -13,6 +13,9 @@ const thaiDate = (day: string) =>
     new Date(`${day}T12:00:00+07:00`),
   );
 
+/**
+ * @why First-party collection starts after analytics consent; visitor cookies differ from Vercel identities. Sessions expire after 30 minutes. DNT/GPC and known bot filtering apply. Never add these users to Vercel/Google totals or sum daily distinct users across a period.
+ */
 export default async function AnalyticsPage({
   searchParams,
 }: {
@@ -179,10 +182,6 @@ export default async function AnalyticsPage({
                   </ReportTable>
                 </>
               )}
-              {/* First-party collection starts after analytics consent; visitor cookies
-                differ from Vercel identities. Sessions expire after 30 minutes.
-                DNT/GPC and known bot filtering apply. Never add these users to
-                Vercel/Google totals or sum daily distinct users across a period. */}
               {websiteAvailable && <TrafficBreakdown report={report} />}
             </div>
           </details>

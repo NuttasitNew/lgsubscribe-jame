@@ -22,7 +22,6 @@ export function setTrackingConsent(value: Exclude<TrackingConsent, "pending">) {
   try {
     localStorage.setItem(key, value);
   } catch {
-    /* Storage unavailable */
   }
   notify();
 }
@@ -31,7 +30,6 @@ export function resetTrackingConsent() {
   try {
     localStorage.removeItem(key);
   } catch {
-    /* Storage unavailable */
   }
   notify();
 }

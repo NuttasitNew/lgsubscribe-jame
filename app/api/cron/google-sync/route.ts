@@ -3,7 +3,10 @@ import { missingGooglePullEnv, pullGoogleReports, resolvePullRange } from "@/lib
 
 export const maxDuration = 300;
 
-// Vercel Cron calls this daily. `?from=YYYY-MM-DD&to=YYYY-MM-DD` backfills a range (same auth).
+/**
+ * @usedBy vercel.json:5 cron (0 20 * * *)
+ * @why `?from=YYYY-MM-DD&to=YYYY-MM-DD` backfills a range (same auth).
+ */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response(null, { status: 401 });
   const missing = missingGooglePullEnv();

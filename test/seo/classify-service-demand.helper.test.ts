@@ -15,6 +15,9 @@ const service = (serviceName: string, orderCount: number, servicePrice: number |
 const tierByName = (services: ServiceDemandInput[]) =>
   Object.fromEntries(classifyServiceDemand(services).map((row) => [row.serviceName, row.tier]));
 
+/**
+ * @why ทุกตัวยอด 10 เท่ากันหมด → อันดับเดียวกัน → ต้องเป็น HIGH ทั้งชุด
+ */
 describe("classifyServiceDemand", () => {
   describe("การจัดระดับตามอันดับ", () => {
     it("แบ่ง 10 บริการเป็น 20% แรก HIGH / ถึง 50% MEDIUM / ที่เหลือ LOW", () => {
@@ -44,7 +47,6 @@ describe("classifyServiceDemand", () => {
 
   describe("ยอดเท่ากัน", () => {
     it("บริการที่ยอดเท่ากันได้ระดับเดียวกัน ไม่ถูกแยกตามลำดับที่บังเอิญเรียงมา", () => {
-      // ทุกตัวยอด 10 เท่ากันหมด → อันดับเดียวกัน → ต้องเป็น HIGH ทั้งชุด
       const tiers = tierByName([service("a", 10), service("b", 10), service("c", 10), service("d", 10)]);
 
       expect(new Set(Object.values(tiers)).size).toBe(1);

@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decideHost, priceListHosts } from "@/lib/price-list-host";
 
+/**
+ * @invariant Local dev only: Google calls back on localhost (it rejects price.localhost); hand it to the price host.
+ */
 export function proxy(request: NextRequest) {
-  // Local dev only: Google calls back on localhost (it rejects price.localhost); hand it to the price host.
   const relay = process.env.PRICE_LIST_GOOGLE_REDIRECT_ORIGIN;
   if (relay && request.nextUrl.pathname === "/api/price-list/google/callback/") {
     const hosts = priceListHosts();

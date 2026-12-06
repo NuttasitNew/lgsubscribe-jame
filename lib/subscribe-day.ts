@@ -75,11 +75,13 @@ export function wasSubscribeDayPopupDismissed(): boolean {
   }
 }
 
+/**
+ * @why The mounted popup also remembers dismissal when storage is unavailable.
+ */
 export function markSubscribeDayPopupDismissed(): void {
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.setItem(subscribeDayPopupStorageKey, "1");
   } catch {
-    /* The mounted popup also remembers dismissal when storage is unavailable. */
   }
 }

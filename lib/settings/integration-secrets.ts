@@ -20,15 +20,17 @@ export function isIntegrationSecretKey(value: unknown): value is IntegrationSecr
   return typeof value === "string" && value in integrationSecretDefs;
 }
 
-// Webhooks read these on every request. One query loads all secrets and the decrypted
-// values stay in this server instance's memory for CACHE_TTL_MS, so Neon sees at most one
-// read per instance per TTL. Concurrent misses share one in-flight query. Saving clears
-// this instance at once; other instances pick the change up when their TTL ends.
+/**
+ * @why Webhooks read these on every request. One query loads all secrets and the decrypted values stay in this server instance's memory for CACHE_TTL_MS, so Neon sees at most one read per instance per TTL. Concurrent misses share one in-flight query. Saving clears this instance at once; other instances pick the change up when their TTL ends.
+ */
 export const CACHE_TTL_MS = 5 * 60_000;
 type Loaded = Partial<Record<IntegrationSecretKey, string>>;
 let cache: { values: Loaded; expiresAt: number } | null = null;
 let inFlight: Promise<Loaded> | null = null;
 
+/**
+ * @why Wrong/rotated key or tampered row: fall back to the environment value rather than crash.
+ */
 async function loadAll(): Promise<Loaded> {
   const rows = await getPrisma().integrationSecret.findMany({
     where: { key: { in: integrationSecretKeys } },
@@ -40,7 +42,6 @@ async function loadAll(): Promise<Loaded> {
     try {
       values[row.key] = decryptSecret(row.key, row.ciphertext);
     } catch (error) {
-      // Wrong/rotated key or tampered row: fall back to the environment value rather than crash.
       console.error("Integration secret could not be decrypted", {
         key: row.key,
         error: error instanceof Error ? error.message : String(error),
@@ -50,6 +51,9 @@ async function loadAll(): Promise<Loaded> {
   return values;
 }
 
+/**
+ * @why Serve the last known values through a database outage; retry after a short pause.
+ */
 async function cachedValues(now = Date.now()): Promise<Loaded> {
   if (cache && cache.expiresAt > now) return cache.values;
   inFlight ??= loadAll()
@@ -61,7 +65,6 @@ async function cachedValues(now = Date.now()): Promise<Loaded> {
       console.error("Integration secrets could not be loaded", {
         error: error instanceof Error ? error.message : String(error),
       });
-      // Serve the last known values through a database outage; retry after a short pause.
       const values = cache?.values ?? {};
       cache = { values, expiresAt: Date.now() + 30_000 };
       return values;

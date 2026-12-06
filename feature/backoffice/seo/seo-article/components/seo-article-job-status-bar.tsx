@@ -38,6 +38,7 @@ const JOB_VERB: Record<SeoArticleJobType, string> = {
  * @data-flow
  * - queue-seo-article-job.action / queue-category-articles.action → SeoArticleJob
  *   → [this] อ่านผ่าน find-seo-article-jobs.action
+ * @invariant action ส่ง jobs ใหม่→เก่าอยู่แล้ว จึงหาจากลำดับเดิม ห้ามรวมตาม status ก่อนเพราะจะทำให้หัวข้อเก่าขึ้นเป็นล่าสุด
  */
 export const SeoArticleJobStatusBar = () => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -58,7 +59,6 @@ export const SeoArticleJobStatusBar = () => {
     [jobs]
   );
   const failedJobs = React.useMemo(() => jobs.filter((job) => job.status === SeoArticleJobStatus.FAILED), [jobs]);
-  // action ส่ง jobs ใหม่→เก่าอยู่แล้ว จึงหาจากลำดับเดิม ห้ามรวมตาม status ก่อนเพราะจะทำให้หัวข้อเก่าขึ้นเป็นล่าสุด
   const latestJob = React.useMemo(
     () =>
       jobs.find(

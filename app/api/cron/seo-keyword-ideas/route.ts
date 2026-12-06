@@ -3,8 +3,11 @@ import { syncKeywordIdeas } from "@/lib/google-ads/sync-keyword-ideas";
 
 export const maxDuration = 300;
 
-// Monthly Google Ads Keyword Planner pull, seeded from catalog product categories.
-// `?categories=water-purifier,air-purifier` limits the run to some categories.
+/**
+ * @usedBy vercel.json:8 cron (0 3 1 * *)
+ * @why Monthly Google Ads Keyword Planner pull, seeded from catalog product categories. `?categories=water-purifier,air-purifier` limits the run to some categories.
+ * @why FAILED usually means the developer token lacks Basic/Standard access (Explorer cannot use Keyword Planning).
+ */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response(null, { status: 401 });
   const categoriesParam = new URL(request.url).searchParams.get("categories");
@@ -17,7 +20,6 @@ export async function GET(request: Request) {
 
   try {
     const result = await syncKeywordIdeas({ categoryCodes });
-    // FAILED usually means the developer token lacks Basic/Standard access (Explorer cannot use Keyword Planning).
     return Response.json(result, {
       status: result.status === "FAILED" ? 503 : 200,
       headers: { "Cache-Control": "no-store" },

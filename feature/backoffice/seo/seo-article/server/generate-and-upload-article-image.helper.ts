@@ -49,6 +49,7 @@ interface GenerateAndUploadOptions {
  * @returns url ของรูปบน R2
  * @used-by {@link ./generate-article-images.helper.ts}, {@link ./generate-single-article-image.action.ts}
  * @related {@link @/lib/openai/generate-image}
+ * @invariant กติการูปสินค้าต้องอยู่ท้ายสุด — มันยกเว้นข้อ "ห้ามมีโลโก้/ตัวหนังสือ" ของโทนภาพกับโปรไฟล์แบรนด์ที่มาก่อนหน้า
  */
 export const generateAndUploadArticleImage = async (
   prompt: string,
@@ -65,7 +66,6 @@ export const generateAndUploadArticleImage = async (
         );
   const productReferenceUrls = options.productReferenceUrls ?? [];
   const referenceImageUrls = [...(brand?.referenceImageUrls ?? []), ...productReferenceUrls].slice(0, 8);
-  // กติการูปสินค้าต้องอยู่ท้ายสุด — มันยกเว้นข้อ "ห้ามมีโลโก้/ตัวหนังสือ" ของโทนภาพกับโปรไฟล์แบรนด์ที่มาก่อนหน้า
   const buffer = await generateImage({
     prompt: [prompt, brand?.prompt, productReferenceUrls.length ? PRODUCT_REFERENCE_LOCK : null].filter(Boolean).join("\n"),
     quality: ARTICLE_IMAGE_QUALITY,

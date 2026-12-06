@@ -25,6 +25,7 @@ export interface ScheduleSeoArticleJobResult {
  * - Anywhere else (local dev / preview) or if the hand-off fails: `after()` in the same invocation.
  * - Outside a request (local scripts): `after()` throws → reason "unavailable" → caller runs it inline.
  * runSeoArticleJob records its own failures on the job row.
+ * @why นอก request (สคริปต์) — ให้ผู้เรียกรันแบบ inline แทน
  */
 export async function scheduleSeoArticleJob(
   params: ScheduleSeoArticleJobParams,
@@ -53,7 +54,6 @@ export async function scheduleSeoArticleJob(
     return { queued: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    // นอก request (สคริปต์) — ให้ผู้เรียกรันแบบ inline แทน
     if (/outside a request scope/i.test(message)) return { queued: false, reason: "unavailable" };
     return { queued: false, reason: "error", error: message };
   }

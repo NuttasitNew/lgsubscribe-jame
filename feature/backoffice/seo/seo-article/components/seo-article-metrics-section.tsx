@@ -24,6 +24,8 @@ const DEFAULT_METRICS_PAGE_SIZE = SEO_ARTICLE_PAGE_SIZES[1];
  * @dependencies
  * - useSyncGscMetricsNow: ปุ่ม sync มือ
  * @related ตาราง: {@link seo-article-metrics-ranking-table.tsx}, รายละเอียดรายคำ: {@link seo-article-metrics-panel.tsx}
+ * @why เปลี่ยนจำนวนต่อหน้าแล้วเลขหน้าเดิมอาจเกินจำนวนหน้าใหม่
+ * @invariant บอกตรง ๆ ว่าตัวเลขว่างเพราะอะไร — ห้ามปล่อยหน้าขาวเปล่า
  */
 export const SeoArticleMetricsSection = () => {
   const { mutate: syncNow, isPending: isSyncing } = useSyncGscMetricsNow();
@@ -32,7 +34,6 @@ export const SeoArticleMetricsSection = () => {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ===== แถบเครื่องมือ ===== */}
       <Card className="flex flex-wrap items-center justify-between gap-2 p-3">
         <span className="text-sm text-muted-foreground">ผลของบทความที่เผยแพร่แล้วทุกเรื่อง เรียงตามยอดคลิก</span>
 
@@ -48,11 +49,10 @@ export const SeoArticleMetricsSection = () => {
         onPageChange={setPage}
         onPageSizeChange={(size) => {
           setPageSize(size);
-          setPage(1); // เปลี่ยนจำนวนต่อหน้าแล้วเลขหน้าเดิมอาจเกินจำนวนหน้าใหม่
+          setPage(1);
         }}
       />
 
-      {/* บอกตรง ๆ ว่าตัวเลขว่างเพราะอะไร — ห้ามปล่อยหน้าขาวเปล่า */}
       <div className="flex items-start gap-2 rounded-md bg-muted p-3 text-xs text-muted-foreground">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>

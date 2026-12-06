@@ -52,6 +52,7 @@ export interface SeoArticleJobsResult {
  * @returns งานในคิว + จำนวนงานที่ยังไม่จบ
  * @used-by {@link ../tanstack/find-seo-article-jobs.query.ts}
  * @related {@link ./queue-seo-article-job.action.ts}, {@link ./queue-category-articles.action.ts}
+ * @why แถบสถานะถูก poll ทุกไม่กี่วินาที — ไม่เปิด log session กัน log ท่วมโดยไม่ได้ข้อมูลอะไรเพิ่ม
  */
 export const findSeoArticleJobs = async (): Promise<ResponsePatternType<SeoArticleJobsResult>> => {
   const cookieStore = await cookies();
@@ -69,7 +70,6 @@ export const findSeoArticleJobs = async (): Promise<ResponsePatternType<SeoArtic
     return ResponsePattern.forbidden("[SEO-JOBS-01] เฉพาะ super-admin เท่านั้น");
   }
 
-  // แถบสถานะถูก poll ทุกไม่กี่วินาที — ไม่เปิด log session กัน log ท่วมโดยไม่ได้ข้อมูลอะไรเพิ่ม
   try {
     await failStaleSeoArticleJobs();
     const recentSince = new Date(Date.now() - RECENT_WINDOW_HOURS * 3600000);

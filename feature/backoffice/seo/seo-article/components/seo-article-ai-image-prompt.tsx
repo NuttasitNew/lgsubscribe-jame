@@ -66,6 +66,10 @@ const buildWaitingLabel = (seconds: number): string => {
  * - ไม่มี seoArticleId ใน store (ยังไม่ได้เปิดหน้าแก้ไข) = ปิดปุ่มไว้ เพราะ action ต้องใช้ id ไปดึงบริบทบทความ
  * @dependencies useQueueSeoArticleJob, useSeoArticleImageJob, useSeoArticleEditorStore
  * @related {@link ../server/run-single-image-job.helper.ts}
+ * @why กดแล้วได้แค่ "รับงาน" — เลข job ไปอยู่ในสโตร์ ตัวบล็อกเป็นคนรอผลแล้ววางรูปเอง
+ * @why แทรกจากเมนู "/" แบบให้ AI วาดเอง → เริ่มวาดทันที ผู้ใช้ไม่ต้องกดซ้ำ ref กันยิงซ้ำ: component นี้ re-render ทุกครั้งที่ตัวนับวินาทีเดิน
+ * @why เลือกชนิดภาพก่อนพิมพ์ — คุมทั้งคำสั่งที่ AI คิดให้และโทนภาพปลายทาง
+ * @why ไม่อยากคิดเอง — ให้ AI อ่านบทความแล้วตัดสินใจแทนทั้งหมด
  */
 export const SeoArticleAiImagePrompt = ({
   placement,
@@ -81,7 +85,6 @@ export const SeoArticleAiImagePrompt = ({
   const setPendingImageJob = useSeoArticleEditorStore((state) => state.setPendingImageJob);
   const { mutate: queueJob } = useQueueSeoArticleJob();
 
-  // กดแล้วได้แค่ "รับงาน" — เลข job ไปอยู่ในสโตร์ ตัวบล็อกเป็นคนรอผลแล้ววางรูปเอง
   const { isPending, pendingJob } = useSeoArticleImageJob(slotId);
 
   const [description, setDescription] = useState(defaultDescription);
@@ -140,8 +143,6 @@ export const SeoArticleAiImagePrompt = ({
     );
   };
 
-  // แทรกจากเมนู "/" แบบให้ AI วาดเอง → เริ่มวาดทันที ผู้ใช้ไม่ต้องกดซ้ำ
-  // ref กันยิงซ้ำ: component นี้ re-render ทุกครั้งที่ตัวนับวินาทีเดิน
   const autoStartedRef = useRef(false);
   useEffect(() => {
     if (!autoStart || autoStartedRef.current || seoArticleId == null) return;
@@ -173,7 +174,6 @@ export const SeoArticleAiImagePrompt = ({
         )}
       </div>
 
-      {/* เลือกชนิดภาพก่อนพิมพ์ — คุมทั้งคำสั่งที่ AI คิดให้และโทนภาพปลายทาง */}
       <div className="flex flex-wrap items-center gap-1">
         {STYLE_OPTIONS.map((option) => {
           const Icon = option.icon;
@@ -210,7 +210,6 @@ export const SeoArticleAiImagePrompt = ({
               ? "อยากได้รูปปกแบบไหน เช่น ห้องนอนสว่าง ๆ มีช่างกำลังซักที่นอนด้วยเครื่องอัดฉีดน้ำร้อน (เว้นว่างไว้ก็ได้ ให้ AI คิดเอง)"
               : "อยากได้ภาพอะไร เช่น ภาพใกล้ ๆ ของคราบเหลืองบนที่นอน เห็นเนื้อผ้าชัด (เว้นว่างไว้ก็ได้ ให้ AI คิดเอง)"
         }
-        // ⌘/Ctrl+Enter = สั่งวาด (Enter เปล่าไว้ขึ้นบรรทัดใหม่ตามปกติ)
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
             event.preventDefault();
@@ -226,7 +225,6 @@ export const SeoArticleAiImagePrompt = ({
           {isPending ? "กำลังวาดเบื้องหลัง..." : "สั่งวาด"}
         </Button>
 
-        {/* ไม่อยากคิดเอง — ให้ AI อ่านบทความแล้วตัดสินใจแทนทั้งหมด */}
         <Button
           type="button"
           size="sm"

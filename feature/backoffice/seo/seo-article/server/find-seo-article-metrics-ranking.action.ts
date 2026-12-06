@@ -32,9 +32,12 @@ export interface SeoArticleMetricRow {
   ctr: number;
 }
 
+/**
+ * @why จำนวนแถวทั้งหมด (บทความเผยแพร่ + หน้าเก่าที่มีผล GSC) — ไม่ใช่เฉพาะหน้านี้
+ */
 export interface SeoArticleMetricsRankingResult {
   items: SeoArticleMetricRow[];
-  total: number; // จำนวนแถวทั้งหมด (บทความเผยแพร่ + หน้าเก่าที่มีผล GSC) — ไม่ใช่เฉพาะหน้านี้
+  total: number;
   page: number;
   pageSize: number;
   pageCount: number;
@@ -48,17 +51,24 @@ export interface SeoArticleMetricsRankingResult {
   articlesWithData: number;
 }
 
-/** ผลรวมต่อ page URL จาก SeoSearchQueryDaily */
+/**
+ * ผลรวมต่อ page URL จาก SeoSearchQueryDaily
+ * @why Σ(position × impressions) — หารด้วย impressions ได้อันดับเฉลี่ยถ่วงน้ำหนัก
+ */
 interface PageAggregateRow {
   page: string;
   clicks: number;
   impressions: number;
-  positionWeight: number; // Σ(position × impressions) — หารด้วย impressions ได้อันดับเฉลี่ยถ่วงน้ำหนัก
+  positionWeight: number;
 }
 
+/**
+ * @why เริ่มที่ 1 (ไม่ส่ง = 1)
+ * @why ไม่ส่ง = 20, สูงสุด 100
+ */
 interface FindSeoArticleMetricsRankingParams {
-  page?: number; // เริ่มที่ 1 (ไม่ส่ง = 1)
-  pageSize?: number; // ไม่ส่ง = 20, สูงสุด 100
+  page?: number;
+  pageSize?: number;
 }
 
 /**
@@ -75,6 +85,8 @@ interface FindSeoArticleMetricsRankingParams {
  * - slug ที่มีผลใน GSC แต่ไม่มีแถวใน SeoArticle (บทความเก่าที่เขียนในเว็บตรง ๆ) ก็ใส่ในตารางด้วย seoArticleId = null
  * @used-by {@link find-seo-article-metrics-ranking.query.ts}
  * @related {@link find-seo-article-metrics.action.ts} (รายละเอียดรายคำของบทความเดียว)
+ * @why รวมยอดต่อ slug — หนึ่งบทความอาจมีหลาย URL (locale prefix / trailing slash) ต้องบวกเข้าด้วยกัน
+ * @why หน้าที่มีผลใน GSC แต่ไม่มีแถวใน SeoArticle = บทความเก่าที่เขียนในเว็บตรง ๆ ก่อนมีระบบนี้ ตัดทิ้งไม่ได้ — ปัจจุบันเป็นตัวที่ยอดสูงสุด ถ้าไม่โชว์ ตารางจะดูเหมือนทั้งเว็บแทบไม่มีคลิก
  */
 export const findSeoArticleMetricsRanking = async (
   params: FindSeoArticleMetricsRankingParams
@@ -130,7 +142,6 @@ export const findSeoArticleMetricsRanking = async (
       `,
     ]);
 
-    // รวมยอดต่อ slug — หนึ่งบทความอาจมีหลาย URL (locale prefix / trailing slash) ต้องบวกเข้าด้วยกัน
     const bySlug = new Map<string, { clicks: number; impressions: number; positionWeight: number }>();
     for (const row of pageRows) {
       const slug = extractBlogSlug(row.page);
@@ -159,8 +170,6 @@ export const findSeoArticleMetricsRanking = async (
       };
     });
 
-    // หน้าที่มีผลใน GSC แต่ไม่มีแถวใน SeoArticle = บทความเก่าที่เขียนในเว็บตรง ๆ ก่อนมีระบบนี้
-    // ตัดทิ้งไม่ได้ — ปัจจุบันเป็นตัวที่ยอดสูงสุด ถ้าไม่โชว์ ตารางจะดูเหมือนทั้งเว็บแทบไม่มีคลิก
     const knownSlugs = new Set(articles.map((article) => article.slug));
     for (const [slug, agg] of bySlug) {
       if (knownSlugs.has(slug)) continue;

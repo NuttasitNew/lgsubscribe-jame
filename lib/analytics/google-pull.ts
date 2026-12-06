@@ -198,8 +198,10 @@ async function gaReport(
 
 const gaDay = (value: string) => `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`;
 
+/**
+ * @invariant Fetch every report before saving so an API error can never become a zero snapshot.
+ */
 async function pullGa4(token: string, start: string, end: string, asOf: string) {
-  // Fetch every report before saving so an API error can never become a zero snapshot.
   const metrics = ["activeUsers", "sessions", "screenPageViews"];
   const daily = await gaReport(token, start, end, ["date"], metrics);
   const channels = await gaReport(token, start, end, ["date", "sessionSourceMedium"], metrics);
@@ -288,6 +290,9 @@ async function persist(
   return { provider, days: snapshots.length, saved };
 }
 
+/**
+ * @invariant Providers are independent: one failing must not block the other from saving.
+ */
 export async function pullGoogleReports(start: string, end: string) {
   const token = await accessToken();
   const asOf = new Date().toISOString();
@@ -295,7 +300,6 @@ export async function pullGoogleReports(start: string, end: string) {
     ["google_ads", () => pullGoogleAds(token, start, end, asOf)],
     ["ga4", () => pullGa4(token, start, end, asOf)],
   ];
-  // Providers are independent: one failing must not block the other from saving.
   return Promise.all(
     jobs.map(async ([provider, pull]): Promise<ProviderResult> => {
       try {

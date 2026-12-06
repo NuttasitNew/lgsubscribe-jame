@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { floorBaht, formatBaht, salePointOf, type InstallmentSchedule } from "@/lib/price-list";
 
-// Cheapest promo tier gets the strongest red; regular-price months stay neutral.
 const PROMO_TONES = [
   { box: "bg-primary text-white border-primary", swatch: "bg-primary" },
   { box: "bg-rose-400 text-white border-rose-400", swatch: "bg-rose-400" },
@@ -35,6 +34,7 @@ function rangeText(ranges: [number, number][]) {
  * Month-by-month boxes, one row per contract year, coloured by how much the customer pays.
  * The sale point and total sit under the boxes and legend.
  * Columns are bills 1–12 of each contract year; the calendar month is in each box's tooltip.
+ * @why Phones: 6 boxes per line without the column header, so each box names its bill.
  */
 export function InstallmentTimeline({
   schedule,
@@ -65,7 +65,6 @@ export function InstallmentTimeline({
   const monthName = (offset: number) => TH_MONTHS[(start.month + offset) % 12];
   const yearOf = (offset: number) => (start.year + Math.floor((start.month + offset) / 12)) % 100;
 
-  // Legend: one entry per amount, cheapest first, with the bills it covers.
   const legend = new Map<
     string,
     { amount: number; isPromotion: boolean; months: number; ranges: [number, number][] }
@@ -135,7 +134,6 @@ export function InstallmentTimeline({
                       toneOf(m.amount, m.isPromotion).box,
                     )}
                   >
-                    {/* Phones: 6 boxes per line without the column header, so each box names its bill. */}
                     <span className="mb-0.5 text-[9px] font-medium opacity-70 sm:hidden" aria-hidden>
                       งวด {m.bill}
                     </span>

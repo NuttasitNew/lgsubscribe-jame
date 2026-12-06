@@ -4,7 +4,10 @@ import { vercelProjectId } from "./vercel-report";
 import { shiftDay } from "./google-pull";
 
 export const vercelTeamId = "team_QkTMmFFrcwvi0nGZTZ4dF6bG";
-const MAX_QUERY_DAYS = 62; // Vercel rejects longer ranges at day granularity.
+/**
+ * @why Vercel rejects longer ranges at day granularity.
+ */
+const MAX_QUERY_DAYS = 62;
 
 export function missingVercelPullEnv() {
   return ["VERCEL_ANALYTICS_TOKEN"].filter((name) => !process.env[name]?.trim());
@@ -72,9 +75,11 @@ async function save(days: VercelDay[], periods: VercelPeriod[], asOf: Date) {
   );
 }
 
+/**
+ * @invariant Fetch and validate everything before writing so a failed query never leaves partial data.
+ */
 export async function pullVercelTraffic(start: string, end: string) {
   const asOf = new Date();
-  // Fetch and validate everything before writing so a failed query never leaves partial data.
   const days = parseVercelDays(await query("day", start, end), start, end);
   if (!days.length) throw new Error("No daily Vercel records; existing data remains unchanged");
   const periods: VercelPeriod[] = [];

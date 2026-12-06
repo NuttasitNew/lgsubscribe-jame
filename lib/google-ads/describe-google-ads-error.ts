@@ -138,7 +138,6 @@ function snapshotAdsObject(error: unknown): string | null {
       return safeJson(rec.toJSON());
     }
   } catch {
-    // ใช้ safe snapshot ด้านล่าง
   }
   const snap = stripUnsafe(error, 0);
   if (snap && typeof snap === "object" && !Array.isArray(snap) && Object.keys(snap).length === 0) {

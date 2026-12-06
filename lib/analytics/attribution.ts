@@ -31,7 +31,6 @@ export function attributionFromUrl(url: string, referrer: string): Attribution {
     )
       referrerHost = from.hostname;
   } catch {
-    /* Direct traffic */
   }
   const campaign = label(params.get("utm_campaign"), 150);
   const clickId =
@@ -106,6 +105,9 @@ export function attributionFromUrl(url: string, referrer: string): Attribution {
   };
 }
 
+/**
+ * @why Reclassify on the server rather than trusting client-supplied channel labels.
+ */
 export function normalizeAttribution(input: unknown): Attribution {
   if (!input || typeof input !== "object")
     return {
@@ -118,7 +120,6 @@ export function normalizeAttribution(input: unknown): Attribution {
       clickId: null,
     };
   const data = input as Record<string, unknown>;
-  // Reclassify on the server rather than trusting client-supplied channel labels.
   const params = new URLSearchParams();
   if (label(data.source, 150) && data.attributionMethod === "utm")
     params.set("utm_source", data.source as string);
@@ -146,7 +147,6 @@ export function contactMethodForLink(href: string) {
     if (url.protocol === "tel:" && ["+66849748429", "+66865515949"].includes(url.pathname)) return "phone";
     if (url.protocol === "mailto:" && url.pathname === "lgsubscribe.th@gmail.com") return "email";
   } catch {
-    /* Unrelated link */
   }
   return null;
 }

@@ -28,6 +28,7 @@ export interface FindAskAnswerFaqsParams {
  * @returns รายการข้อถาม-ตอบ
  * @used-by {@link ../tanstack/find-ask-answer-faqs.query.ts}
  * @related {@link ./publish-ask-answer-faqs.action.ts}
+ * @invariant enum เรียง DRAFT < PUBLISHED < REJECTED ตามลำดับที่ประกาศ
  */
 export const findAskAnswerFaqs = async (
   params: FindAskAnswerFaqsParams = {}
@@ -50,7 +51,7 @@ export const findAskAnswerFaqs = async (
   try {
     const rows = await prisma.askAnswerFaq.findMany({
       ...(params.status ? { where: { status: params.status } } : {}),
-      orderBy: [{ status: "asc" }, { createdAt: "desc" }], // enum เรียง DRAFT < PUBLISHED < REJECTED ตามลำดับที่ประกาศ
+      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
       take: MAX_ROWS,
     });
 

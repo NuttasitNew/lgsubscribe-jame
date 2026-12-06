@@ -78,6 +78,13 @@ type PageSectionSidebarProps = {
  *   </div>
  *   <div className="min-h-0 min-w-0">{content}</div>
  * </div>
+ * @invariant hooks ห้าม conditional — ถ้าไม่เปิด searchable ก็คง state ไว้ แค่ไม่ render ช่องค้นหา (search = "" ตลอด)
+ * @why h-full + flex-col — parent ครอบด้วย grid cell ที่มี min-h-0 ให้สูงเท่าจอ แล้ว list เลื่อนใน ScrollArea overflow-hidden กันแถบ border-l-4 ล้นมุมโค้งของ Card
+ * @why viewport ของ Radix ห่อเนื้อหาด้วย display:table ทำให้แถวกว้างเกินกรอบเมื่อชื่อยาว (truncate/ตัวเลขท้ายแถวถูกตัด) → บังคับเป็น block ให้กว้างเท่ากรอบ
+ * @why แถว list ต่อกัน มีเส้นคั่น ไม่ใช่การ์ดแยกก้อน
+ * @why ไอคอนประจำแถว — ถ้าไม่ส่งมาใช้จุดนำหน้าแทน
+ * @why คำอธิบาย — ซ่อนบน mobile/tablet, แสดงเมื่อ lg ขึ้นไป
+ * @why accordion: table of contents ของหมวดที่ active — กดแล้ว scroll ไป anchor
  */
 export const PageSectionSidebar = ({
   items,
@@ -96,7 +103,6 @@ export const PageSectionSidebar = ({
   emptyText = "ไม่พบรายการที่ค้นหา",
   className,
 }: PageSectionSidebarProps) => {
-  // hooks ห้าม conditional — ถ้าไม่เปิด searchable ก็คง state ไว้ แค่ไม่ render ช่องค้นหา (search = "" ตลอด)
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
@@ -108,8 +114,6 @@ export const PageSectionSidebar = ({
   }, [items, search]);
 
   return (
-    // h-full + flex-col — parent ครอบด้วย grid cell ที่มี min-h-0 ให้สูงเท่าจอ แล้ว list เลื่อนใน ScrollArea
-    // overflow-hidden กันแถบ border-l-4 ล้นมุมโค้งของ Card
     <Card className={cn("flex h-full flex-col overflow-hidden", className)}>
       <CardHeader className="space-y-2 px-2 pb-3 sm:px-3 lg:px-4">
         <CardTitle className="flex items-center gap-1.5 text-sm lg:gap-2 lg:text-base">
@@ -118,7 +122,6 @@ export const PageSectionSidebar = ({
           {headerAction}
         </CardTitle>
 
-        {/* search — กรองชื่อ/คำอธิบาย */}
         {searchable && (
           <div className="relative">
             <Search className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -133,11 +136,9 @@ export const PageSectionSidebar = ({
       </CardHeader>
 
       <CardContent className="min-h-0 flex-1 px-0 pb-2">
-        {/* viewport ของ Radix ห่อเนื้อหาด้วย display:table ทำให้แถวกว้างเกินกรอบเมื่อชื่อยาว (truncate/ตัวเลขท้ายแถวถูกตัด) → บังคับเป็น block ให้กว้างเท่ากรอบ */}
         <ScrollArea className="h-full w-full [&_[data-radix-scroll-area-viewport]>div]:!block">
           {filtered.length === 0 && <p className="px-3 py-6 text-center text-xs text-muted-foreground">{emptyText}</p>}
 
-          {/* แถว list ต่อกัน มีเส้นคั่น ไม่ใช่การ์ดแยกก้อน */}
           <div className="divide-y divide-border/60 border-y border-border/60">
             {filtered.map((item, index) => {
               const active = item.id === activeId;
@@ -162,7 +163,6 @@ export const PageSectionSidebar = ({
                           : "border-l-transparent hover:bg-muted"
                       )}
                     >
-                      {/* ไอคอนประจำแถว — ถ้าไม่ส่งมาใช้จุดนำหน้าแทน */}
                       {Icon ? (
                         <Icon
                           className={cn("mt-0.5 h-4 w-4 shrink-0", active ? "text-green-600" : "text-muted-foreground")}
@@ -185,7 +185,6 @@ export const PageSectionSidebar = ({
                         >
                           {item.label}
                         </span>
-                        {/* คำอธิบาย — ซ่อนบน mobile/tablet, แสดงเมื่อ lg ขึ้นไป */}
                         {item.description && (
                           <span className="hidden text-xs text-muted-foreground lg:line-clamp-2 lg:block">
                             {item.description}
@@ -217,7 +216,6 @@ export const PageSectionSidebar = ({
                     )}
                   </div>
 
-                  {/* accordion: table of contents ของหมวดที่ active — กดแล้ว scroll ไป anchor */}
                   {active && item.children && item.children.length > 0 && (
                     <div
                       className={cn(

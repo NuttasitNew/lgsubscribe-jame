@@ -143,6 +143,8 @@ function flattenEditorBlocks(blocks: EditorBlock[]): EditorBlock[] {
  * @returns block ตามสเปก v2 พร้อมเก็บลง contentJson
  * @used-by seo-article-block-editor.tsx, seo-article-editor-page.tsx
  * @related {@link convert-seo-blocks-to-editor.ts}
+ * @invariant รายการที่ไม่มีข้อความเลยไม่ต้องเก็บ แต่ห้ามปิดก้อน list — ผู้ใช้อาจแค่เว้นบรรทัดค้างไว้ระหว่างพิมพ์
+ * @why block ชนิดที่ไม่รู้จักถูกข้าม — schema ของ editor จำกัดชนิดไว้แล้ว จึงเกิดได้เฉพาะตอน paste ของแปลก
  */
 export function convertEditorToSeoBlocks(blocks: EditorBlock[], options: ConvertEditorOptions = {}): SeoArticleBlock[] {
   const createId = options.createId ?? createBlockId;
@@ -163,7 +165,6 @@ export function convertEditorToSeoBlocks(blocks: EditorBlock[], options: Convert
     if (listType) {
       const runs = convertInlineContentToRuns(block.content as EditorInlineContent[]);
       const item: SeoArticleListItem = { runs };
-      // รายการที่ไม่มีข้อความเลยไม่ต้องเก็บ แต่ห้ามปิดก้อน list — ผู้ใช้อาจแค่เว้นบรรทัดค้างไว้ระหว่างพิมพ์
       if (runs.length === 0) continue;
 
       if (currentList && currentList.block.type === listType) {
@@ -245,7 +246,6 @@ export function convertEditorToSeoBlocks(blocks: EditorBlock[], options: Convert
         result.push({ id, type: "divider" });
         break;
 
-      // block ชนิดที่ไม่รู้จักถูกข้าม — schema ของ editor จำกัดชนิดไว้แล้ว จึงเกิดได้เฉพาะตอน paste ของแปลก
       default:
         break;
     }

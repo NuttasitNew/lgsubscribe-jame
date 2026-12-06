@@ -5,11 +5,15 @@ import { SeoArticleStatus } from "@prisma/client";
 import { seoArticleKeys } from "./query-key";
 import { findSeoArticles } from "../server/find-seo-articles.action";
 
+/**
+ * @why ไม่ส่ง = ทุกสถานะ
+ * @why ไม่ส่ง = 20
+ */
 export interface UseFindSeoArticlesParams {
-  status?: SeoArticleStatus; // ไม่ส่ง = ทุกสถานะ
-  page?: number; // เริ่มที่ 1
-  pageSize?: number; // ไม่ส่ง = 20
-  search?: string; // ค้นจาก title / slug (ค้นฝั่ง server)
+  status?: SeoArticleStatus;
+  page?: number;
+  pageSize?: number;
+  search?: string;
 }
 
 /**

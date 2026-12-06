@@ -20,6 +20,7 @@ const MAX_PRODUCTS_PER_CATEGORY = 5;
  *   (prompt ห้าม AI อ้างตัวเลขที่เป็น 0/null อยู่แล้ว)
  * - คำใกล้ขึ้นหน้าแรกมาจาก SeoSearchQueryDaily (Search Console)
  * - คำถามที่อยู่บนหน้า /faq แล้ว + ที่เคยเสนอ ถูกส่งไปกันซ้ำ
+ * @invariant ทุกสถานะรวม REJECTED — คำถามที่เคยปัดตกก็ไม่ควรถูกเสนอซ้ำ
  */
 export const buildAskAnswerGrounding = async (): Promise<AskAnswerGrounding> => {
   const gscSince = new Date(Date.now() - GSC_WINDOW_DAYS * 86400000);
@@ -36,7 +37,6 @@ export const buildAskAnswerGrounding = async (): Promise<AskAnswerGrounding> => 
       select: { title: true, slug: true, targetKeyword: true },
       orderBy: { publishedAt: "desc" },
     }),
-    // ทุกสถานะรวม REJECTED — คำถามที่เคยปัดตกก็ไม่ควรถูกเสนอซ้ำ
     prisma.askAnswerFaq.findMany({ select: { question: true, status: true } }),
     readAskAnswerFile("th").catch(() => null),
   ]);

@@ -11,11 +11,12 @@ let cachedCustomer: Customer | null = null;
  * - ใช้ร่วมทั้ง read (sync-campaigns) และ write (mutate)
  * @used-by {@link sync-campaigns.ts}
  * @throws [GADS-CLIENT-01] เมื่อ env ไม่ครบ
+ * @why lg-jame ใช้ OAuth client/refresh token ชุดเดียวกับรายงาน Google (GOOGLE_OAUTH_*) — GOOGLE_ADS_* ตั้งแยกได้ถ้าต้องการ
+ * @why MCC ที่เข้าผ่าน (ถ้ามี)
  */
 export function getGoogleAdsCustomer(): Customer {
   if (cachedCustomer) return cachedCustomer;
 
-  // lg-jame ใช้ OAuth client/refresh token ชุดเดียวกับรายงาน Google (GOOGLE_OAUTH_*) — GOOGLE_ADS_* ตั้งแยกได้ถ้าต้องการ
   const clientId = process.env.GOOGLE_ADS_CLIENT_ID || process.env.GOOGLE_OAUTH_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_ADS_CLIENT_SECRET || process.env.GOOGLE_OAUTH_CLIENT_SECRET;
   const developerToken = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
@@ -36,8 +37,8 @@ export function getGoogleAdsCustomer(): Customer {
   });
 
   cachedCustomer = api.Customer({
-    customer_id: customerId, // บัญชีจริงที่ยิงโฆษณา
-    ...(loginCustomerId ? { login_customer_id: loginCustomerId } : {}), // MCC ที่เข้าผ่าน (ถ้ามี)
+    customer_id: customerId,
+    ...(loginCustomerId ? { login_customer_id: loginCustomerId } : {}),
     refresh_token: refreshToken,
   });
 

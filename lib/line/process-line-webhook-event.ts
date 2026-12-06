@@ -74,7 +74,10 @@ function messageThreadKey(message: {
   return null;
 }
 
-/** Processes one previously reserved LINE event in a single database transaction. */
+/**
+ * Processes one previously reserved LINE event in a single database transaction.
+ * @why Different webhook requests can run concurrently. Serialize mutations for the same LINE message so original/edit/unsend cannot pass each other's existence checks in separate transactions.
+ */
 export async function processLineWebhookEvent(event: webhook.Event) {
   const prisma = getPrisma();
 
@@ -86,9 +89,6 @@ export async function processLineWebhookEvent(event: webhook.Event) {
         prepared.message?.lineMessageId ?? prepared.editedMessage?.lineMessageId ?? prepared.unsentMessageId;
 
       if (mutableMessageId) {
-        // Different webhook requests can run concurrently. Serialize mutations
-        // for the same LINE message so original/edit/unsend cannot pass each
-        // other's existence checks in separate transactions.
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${mutableMessageId}, 0))`;
       }
 

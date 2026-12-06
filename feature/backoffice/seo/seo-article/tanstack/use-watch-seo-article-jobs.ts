@@ -31,6 +31,14 @@ let hasSeeded = false;
  * - งานที่พังเด้ง Swal เพราะหน้าแก้ไขไม่มีแถบสถานะให้ดู ผู้ใช้ต้องรู้ว่าที่สั่งไปเมื่อครู่ไม่สำเร็จ
  * @returns รายการงานในคิวทั้งหมด (ให้ผู้เรียกกรองต่อด้วย pick-seo-article-jobs.helper.ts)
  * @related {@link ./find-seo-article-jobs.query.ts}, {@link ../helper/pick-seo-article-jobs.helper.ts}
+ * @why ตัดใบที่หลุดหน้าต่าง 12 ชม.ไปแล้วออก — ไม่งั้น Set โตไปเรื่อย ๆ ตลอด session
+ * @why รอบแรก = จำงานเก่าทั้งหมดไว้เฉย ๆ (มันจบไปก่อนหน้าเปิดแล้ว ไม่ใช่ข่าวใหม่ของผู้ใช้)
+ * @why contentJson เปลี่ยน (รูปชุดใหม่) — การ์ดในรายการโชว์ปกด้วย จึงต้อง refetch ทั้งคู่
+ * @why เฉพาะ field EN เปลี่ยน — ปลอดภัยเพราะปุ่มแปลกดได้เฉพาะตอนไม่มีร่างค้าง (ไม่มีงานให้ทับ)
+ * @invariant ⚠️ คลังรูปเท่านั้น — **ห้าม invalidate detail เด็ดขาด** จะดึงร่างเก่ากลับมาทับที่ผู้ใช้แก้ค้างไว้
+ * @why งานของหน้า /ask-and-answer — แถวใหม่ในตาราง AskAnswerFaq (คนละ cache กับบทความทั้งชุด)
+ * @why แปลไฟล์ en ทั้งใบ push ตรงขึ้นเว็บ ไม่แตะฐานเลย — ไม่มี cache ให้ล้าง แต่ต้องมี case ไว้ให้ switch ครบทุกชนิด (เพิ่มชนิดใหม่แล้วจะได้เห็นว่าลืมคิดถึงที่นี่)
+ * @why งานหน้า keyword — ตารางคำค้นเปลี่ยน; เขียนจากคำค้นได้บทความใหม่ด้วย
  */
 export const useWatchSeoArticleJobs = (): SeoArticleJobItem[] => {
   const queryClient = useQueryClient();
@@ -48,12 +56,10 @@ export const useWatchSeoArticleJobs = (): SeoArticleJobItem[] => {
       (job) => job.status === SeoArticleJobStatus.DONE || job.status === SeoArticleJobStatus.FAILED
     );
 
-    // ตัดใบที่หลุดหน้าต่าง 12 ชม.ไปแล้วออก — ไม่งั้น Set โตไปเรื่อย ๆ ตลอด session
     handledJobIds.forEach((id) => {
       if (!jobs.some((job) => job.seoArticleJobId === id)) handledJobIds.delete(id);
     });
 
-    // รอบแรก = จำงานเก่าทั้งหมดไว้เฉย ๆ (มันจบไปก่อนหน้าเปิดแล้ว ไม่ใช่ข่าวใหม่ของผู้ใช้)
     if (!hasSeeded) {
       hasSeeded = true;
       finished.forEach((job) => handledJobIds.add(job.seoArticleJobId));
@@ -77,14 +83,12 @@ export const useWatchSeoArticleJobs = (): SeoArticleJobItem[] => {
       }
 
       switch (job.jobType) {
-        // บทความใหม่โผล่ในรายการ "รอรีวิว" + ตัวเลขสรุปเปลี่ยน
         case SeoArticleJobType.WRITE_CATEGORY:
         case SeoArticleJobType.WRITE_NOW:
           void queryClient.invalidateQueries({ queryKey: seoArticleKeys.lists() });
           void queryClient.invalidateQueries({ queryKey: seoArticleKeys.overview() });
           break;
 
-        // contentJson เปลี่ยน (รูปชุดใหม่) — การ์ดในรายการโชว์ปกด้วย จึงต้อง refetch ทั้งคู่
         case SeoArticleJobType.GENERATE_IMAGES:
           void queryClient.invalidateQueries({ queryKey: seoArticleKeys.lists() });
           if (job.seoArticleId != null) {
@@ -92,29 +96,23 @@ export const useWatchSeoArticleJobs = (): SeoArticleJobItem[] => {
           }
           break;
 
-        // เฉพาะ field EN เปลี่ยน — ปลอดภัยเพราะปุ่มแปลกดได้เฉพาะตอนไม่มีร่างค้าง (ไม่มีงานให้ทับ)
         case SeoArticleJobType.TRANSLATE_EN:
           if (job.seoArticleId != null) {
             void queryClient.invalidateQueries({ queryKey: seoArticleKeys.detail(job.seoArticleId) });
           }
           break;
 
-        // ⚠️ คลังรูปเท่านั้น — **ห้าม invalidate detail เด็ดขาด** จะดึงร่างเก่ากลับมาทับที่ผู้ใช้แก้ค้างไว้
         case SeoArticleJobType.SINGLE_IMAGE:
           void queryClient.invalidateQueries({ queryKey: seoArticleKeys.allImages() });
           break;
 
-        // งานของหน้า /ask-and-answer — แถวใหม่ในตาราง AskAnswerFaq (คนละ cache กับบทความทั้งชุด)
         case SeoArticleJobType.WRITE_FAQ:
           void queryClient.invalidateQueries({ queryKey: askAnswerFaqKeys.lists() });
           break;
 
-        // แปลไฟล์ en ทั้งใบ push ตรงขึ้นเว็บ ไม่แตะฐานเลย — ไม่มี cache ให้ล้าง
-        // แต่ต้องมี case ไว้ให้ switch ครบทุกชนิด (เพิ่มชนิดใหม่แล้วจะได้เห็นว่าลืมคิดถึงที่นี่)
         case SeoArticleJobType.TRANSLATE_FAQ_EN:
           break;
 
-        // งานหน้า keyword — ตารางคำค้นเปลี่ยน; เขียนจากคำค้นได้บทความใหม่ด้วย
         case SeoArticleJobType.RESEARCH_KEYWORDS:
           void queryClient.invalidateQueries({ queryKey: seoKeywordKeys.all() });
           break;

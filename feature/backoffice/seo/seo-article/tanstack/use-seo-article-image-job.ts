@@ -41,6 +41,7 @@ export interface SeoArticleImageJobState {
  * @param slotId จุดที่จะวางรูป — id ของบล็อกรูป หรือ "cover" สำหรับรูปปก
  * @returns สถานะงานวาดรูปของจุดนั้น
  * @related {@link ../components/seo-article-ai-image-prompt.tsx}, {@link ../components/seo-article-image-block.tsx}
+ * @why เทียบกับ "เวลาที่คิวถูกดึงมาล่าสุด" ไม่ใช่เวลาปัจจุบัน — ค่าจาก query จึงคงที่ระหว่าง render ดึงคิวมาหลังสั่งงานแล้วยังไม่มีแถวนี้ = งานหลุดหน้าต่าง 12 ชม.ไปแล้ว (เช่นค้างข้ามคืน) ถ้าไม่มีด่านนี้ บล็อกนั้นจะหมุนค้างตลอดกาลจนกดวาดใหม่ไม่ได้
  */
 export const useSeoArticleImageJob = (slotId: string): SeoArticleImageJobState => {
   const jobKey = useSeoArticleEditorStore((state) => `${state.seoArticleId}:${slotId}`);
@@ -57,9 +58,6 @@ export const useSeoArticleImageJob = (slotId: string): SeoArticleImageJobState =
   }
 
   if (!pendingJob) {
-    // เทียบกับ "เวลาที่คิวถูกดึงมาล่าสุด" ไม่ใช่เวลาปัจจุบัน — ค่าจาก query จึงคงที่ระหว่าง render
-    // ดึงคิวมาหลังสั่งงานแล้วยังไม่มีแถวนี้ = งานหลุดหน้าต่าง 12 ชม.ไปแล้ว (เช่นค้างข้ามคืน)
-    // ถ้าไม่มีด่านนี้ บล็อกนั้นจะหมุนค้างตลอดกาลจนกดวาดใหม่ไม่ได้
     const isLost = dataUpdatedAt > new Date(pending.queuedAt).getTime() + QUEUE_SETTLE_GRACE_MS;
     return { isPending: !isLost, pendingJob: undefined, doneImage: null, isSettledWithoutImage: isLost };
   }

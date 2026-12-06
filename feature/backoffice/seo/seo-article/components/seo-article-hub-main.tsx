@@ -48,6 +48,11 @@ import { SeoKeywordSection } from "../../keyword-research/components/seo-keyword
  * - รายการบทความ: {@link seo-article-list-section.tsx}
  * - ภาพรวม: {@link seo-article-overview-section.tsx}
  * - ผลบน Google: {@link seo-article-metrics-section.tsx}
+ * @why เฝ้าคิวที่ระดับหน้า — ทุกงานที่จบ (รวมงานที่หน้าแก้ไขสั่งไว้แล้วกด back ออกมา) sync cache ผ่านจุดนี้จุดเดียว
+ * @why โหมดแก้ไข = หน้าเต็ม แทนที่ทั้งหน้า hub (ไม่ใช่ dialog ซ้อน — โปรแกรมแก้ไขมี popup ของตัวเองที่ชนกับ focus trap)
+ * @why m-2 ทะลุ padding การ์ดขาวของ layout → พื้นหลังหน้าเป็นสีเทา แล้วแต่ละ section เป็นการ์ดขาวลอย
+ * @why ปุ่ม action หลักของ section ที่เลือกอยู่ — section ผลบน Google ไม่มี action, section หน้า ถาม-ตอบ มีปุ่มของตัวเองในการ์ดข้างล่าง (ถ้าโชว์ปุ่มเขียนบทความคู่กัน คนจะกดผิดปุ่มเพราะทั้งคู่ขึ้นต้นว่า "สร้าง/ให้ AI")
+ * @why คอลัมน์ขวา scroll ในตัว — section ลูก render การ์ดขาวของตัวเองหลายใบ จึงไม่ครอบ Card ซ้ำ
  */
 export const SeoArticleHubMain = () => {
   const [section, setSection] = useSeoArticleSection();
@@ -58,20 +63,16 @@ export const SeoArticleHubMain = () => {
     void openCategory();
   };
 
-  // เฝ้าคิวที่ระดับหน้า — ทุกงานที่จบ (รวมงานที่หน้าแก้ไขสั่งไว้แล้วกด back ออกมา) sync cache ผ่านจุดนี้จุดเดียว
   const jobs = useWatchSeoArticleJobs();
 
   const listStatus = SEO_ARTICLE_SECTION_STATUS[section];
 
-  // โหมดแก้ไข = หน้าเต็ม แทนที่ทั้งหน้า hub (ไม่ใช่ dialog ซ้อน — โปรแกรมแก้ไขมี popup ของตัวเองที่ชนกับ focus trap)
   if (editArticleId != null) {
     return <SeoArticleEditorPage seoArticleId={editArticleId} onClose={() => void setEditArticleId(null)} />;
   }
 
   return (
-    // -m-2 ทะลุ padding การ์ดขาวของ layout → พื้นหลังหน้าเป็นสีเทา แล้วแต่ละ section เป็นการ์ดขาวลอย
     <div className="-m-2 flex h-[calc(100dvh-50px)] flex-col gap-3 overflow-hidden rounded-sm bg-muted p-2 md:p-4">
-      {/* ===== Section: Header ===== */}
       <Card className="flex shrink-0 flex-wrap items-center justify-between gap-3 p-3 md:p-4">
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-primary/10 p-2">
@@ -85,12 +86,8 @@ export const SeoArticleHubMain = () => {
           </div>
         </div>
 
-        {/* ปุ่ม action หลักของ section ที่เลือกอยู่
-            — section ผลบน Google ไม่มี action, section หน้า ถาม-ตอบ มีปุ่มของตัวเองในการ์ดข้างล่าง
-              (ถ้าโชว์ปุ่มเขียนบทความคู่กัน คนจะกดผิดปุ่มเพราะทั้งคู่ขึ้นต้นว่า "สร้าง/ให้ AI") */}
         {section !== "metrics" && section !== "faq" && section !== "keywords" && (
           <div className="flex flex-wrap items-center gap-2">
-            {/* สั่งเขียน = ปุ่มหลัก; ชุดอ้างอิงภาพใช้กำหนดหน้าตารูปที่ AI วาด */}
             <Button onClick={openCategoryDialog} className="gap-1.5">
               <Wand2 className="h-4 w-4" />
               สร้างบทความ
@@ -106,10 +103,8 @@ export const SeoArticleHubMain = () => {
         )}
       </Card>
 
-      {/* ===== Section: สถานะคิวเขียนบทความ (ไม่มีงานค้าง = ไม่ render) ===== */}
       <SeoArticleJobStatusBar />
 
-      {/* ===== Section: Sidebar + Content ===== */}
       <div className="grid min-h-0 flex-1 grid-cols-[130px_1fr] gap-3 sm:grid-cols-[220px_1fr] lg:grid-cols-[300px_1fr] lg:gap-4">
         <div className="min-h-0">
           <PageSectionSidebar
@@ -121,7 +116,6 @@ export const SeoArticleHubMain = () => {
           />
         </div>
 
-        {/* คอลัมน์ขวา scroll ในตัว — section ลูก render การ์ดขาวของตัวเองหลายใบ จึงไม่ครอบ Card ซ้ำ */}
         <div className="min-h-0 min-w-0 overflow-y-auto pr-0.5">
           {section === "overview" && <SeoArticleOverviewSection onGoToSection={setSection} />}
           {section === "faq" && <AskAnswerFaqSection jobs={jobs} />}

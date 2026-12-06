@@ -210,7 +210,7 @@ describe("renderBlocksToSections - Edge Cases", () => {
       paragraph("p1", "<script>alert(1)</script>"),
     ]);
 
-    expect(sections[0].heading).toBe("<img src=x onerror=alert(1)>"); // heading เว็บ render เป็น text (escape เอง)
+    expect(sections[0].heading).toBe("<img src=x onerror=alert(1)>");
     expect(sections[0].html).toBe("<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>");
   });
 

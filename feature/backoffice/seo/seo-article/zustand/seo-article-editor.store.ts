@@ -93,6 +93,11 @@ const initialState: SeoArticleEditorState = {
  * - helper เทียบเนื้อหา: {@link @/lib/seo/helper/is-seo-article-edit-equal}
  * - อ่านร่างจากฐาน: {@link ../helper/read-seo-article-draft.helper.ts}
  * - หน้าแก้ไข: {@link ../components/seo-article-editor-page.tsx}
+ * @invariant ร่างเก่ากว่าเนื้อจริง = มีคนแก้เนื้อหลังจากร่างถูกเซฟ (เช่นงาน AI gen รูปยกชุดจบระหว่างนั้น) ห้ามกู้ร่างเก่าทับ ไม่งั้นผู้ใช้จะเห็นบทความไม่มีรูป แล้วกดบันทึกทับรูปที่ gen ไปหายทั้งชุด
+ * @invariant ร่างเก่ายังไม่ถูกทิ้ง — เก็บไว้ให้ผู้ใช้เลือกกู้เอง (งานที่พิมพ์ค้างไว้ต้องไม่หายเงียบ ๆ)
+ * @why งานวาดรูปที่ค้างอยู่ต้องรอดข้ามการปิดหน้า — ผู้ใช้สลับไปดูอย่างอื่นระหว่าง AI วาดเป็นเรื่องปกติ กลับเข้ามาแล้วรูปต้องลงบล็อกเดิมให้ ไม่ใช่หายเงียบทั้งที่จ่ายค่า AI ไปแล้ว
+ * @why ล้างร่างในฐานเป็นหน้าที่ของผู้เรียก (discard-seo-article-draft.action) — สโตร์ดูแลแค่ของบนจอ
+ * @why baseline ยังเป็นของจริงในฐานเหมือนเดิม — ปุ่มบันทึกจะได้รู้ว่าเนื้อหาต่างจากฐานจริง
  */
 export const useSeoArticleEditorStore = create<SeoArticleEditorState & SeoArticleEditorActions>()(
   immer((set, get) => ({
@@ -100,8 +105,6 @@ export const useSeoArticleEditorStore = create<SeoArticleEditorState & SeoArticl
 
     openEditor: (seoArticleId, snapshot, pendingDraft) =>
       set((state) => {
-        // ร่างเก่ากว่าเนื้อจริง = มีคนแก้เนื้อหลังจากร่างถูกเซฟ (เช่นงาน AI gen รูปยกชุดจบระหว่างนั้น)
-        // ห้ามกู้ร่างเก่าทับ ไม่งั้นผู้ใช้จะเห็นบทความไม่มีรูป แล้วกดบันทึกทับรูปที่ gen ไปหายทั้งชุด
         const useDraft = Boolean(pendingDraft) && !pendingDraft!.isOutdated;
 
         state.seoArticleId = seoArticleId;
@@ -109,15 +112,12 @@ export const useSeoArticleEditorStore = create<SeoArticleEditorState & SeoArticl
         state.draft = useDraft ? { ...snapshot, ...pendingDraft!.snapshot } : snapshot;
         state.draftSavedAt = useDraft ? pendingDraft!.savedAt : null;
         state.restoredFromDraft = useDraft;
-        // ร่างเก่ายังไม่ถูกทิ้ง — เก็บไว้ให้ผู้ใช้เลือกกู้เอง (งานที่พิมพ์ค้างไว้ต้องไม่หายเงียบ ๆ)
         state.staleDraft =
           pendingDraft && pendingDraft.isOutdated
             ? { snapshot: pendingDraft.snapshot, savedAt: pendingDraft.savedAt }
             : null;
       }),
 
-    // งานวาดรูปที่ค้างอยู่ต้องรอดข้ามการปิดหน้า — ผู้ใช้สลับไปดูอย่างอื่นระหว่าง AI วาดเป็นเรื่องปกติ
-    // กลับเข้ามาแล้วรูปต้องลงบล็อกเดิมให้ ไม่ใช่หายเงียบทั้งที่จ่ายค่า AI ไปแล้ว
     closeEditor: () => set((state) => ({ ...initialState, pendingImageJobs: state.pendingImageJobs })),
 
     patchDraft: (patch) =>
@@ -144,7 +144,6 @@ export const useSeoArticleEditorStore = create<SeoArticleEditorState & SeoArticl
         state.draft.content.faq = faq;
       }),
 
-    // ล้างร่างในฐานเป็นหน้าที่ของผู้เรียก (discard-seo-article-draft.action) — สโตร์ดูแลแค่ของบนจอ
     discardChanges: () =>
       set((state) => {
         if (!state.baseline || state.seoArticleId == null) return;
@@ -162,7 +161,6 @@ export const useSeoArticleEditorStore = create<SeoArticleEditorState & SeoArticl
         state.draftSavedAt = state.staleDraft.savedAt;
         state.restoredFromDraft = true;
         state.staleDraft = null;
-        // baseline ยังเป็นของจริงในฐานเหมือนเดิม — ปุ่มบันทึกจะได้รู้ว่าเนื้อหาต่างจากฐานจริง
       }),
 
     markSaved: () =>

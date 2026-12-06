@@ -32,6 +32,7 @@ export interface SeoArticleDraftState {
  * @returns สถานะร่างที่ค้างอยู่
  * @used-by seo-article-editor-page.tsx
  * @related {@link ../server/save-seo-article-draft.action.ts}
+ * @why เท่ากันพอดี = ร่างถูกเซฟในวินาทีเดียวกับที่เนื้อจริงถูกเขียน ให้ถือว่ายังไม่ล้าสมัย (ไม่รบกวนผู้ใช้)
  */
 export const readSeoArticleDraft = (source: SeoArticleDraftSource): SeoArticleDraftState => {
   const empty: SeoArticleDraftState = { snapshot: null, savedAt: null, savedBy: null, isOutdated: false };
@@ -68,7 +69,6 @@ export const readSeoArticleDraft = (source: SeoArticleDraftSource): SeoArticleDr
     snapshot,
     savedAt: new Date(savedAtMs).toISOString(),
     savedBy: typeof source.draftSavedBy === "string" ? source.draftSavedBy : null,
-    // เท่ากันพอดี = ร่างถูกเซฟในวินาทีเดียวกับที่เนื้อจริงถูกเขียน ให้ถือว่ายังไม่ล้าสมัย (ไม่รบกวนผู้ใช้)
     isOutdated: !Number.isNaN(contentUpdatedAtMs) && savedAtMs < contentUpdatedAtMs,
   };
 };

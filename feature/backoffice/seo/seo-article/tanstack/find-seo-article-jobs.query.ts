@@ -14,6 +14,7 @@ const ACTIVE_POLL_MS = 8000;
  * - poll เฉพาะตอนมีงานค้างจริง (activeCount > 0) — งานจบหมดแล้วหยุดยิง query ทิ้ง
  * - สถานะมาจาก DB ไม่ใช่ state ของหน้า → ผู้ใช้เปลี่ยนหน้าไปทำอย่างอื่นแล้วกลับมาก็ยังเห็นงานที่ค้างอยู่
  * @related action: {@link ../server/find-seo-article-jobs.action.ts}
+ * @why กลับมาที่แท็บนี้ = อยากรู้ทันทีว่าเขียนเสร็จหรือยัง
  */
 export const useFindSeoArticleJobs = () => {
   return useQuery({
@@ -24,6 +25,6 @@ export const useFindSeoArticleJobs = () => {
       const activeCount = result?.status === "ok" ? (result.data?.activeCount ?? 0) : 0;
       return activeCount > 0 ? ACTIVE_POLL_MS : false;
     },
-    refetchOnWindowFocus: true, // กลับมาที่แท็บนี้ = อยากรู้ทันทีว่าเขียนเสร็จหรือยัง
+    refetchOnWindowFocus: true,
   });
 };

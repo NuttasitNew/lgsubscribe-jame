@@ -40,6 +40,9 @@ export interface PublishAskAnswerFaqsResult {
  * @returns จำนวนข้อที่ขึ้นเว็บ + commit
  * @used-by {@link ../tanstack/publish-ask-answer-faqs.mutation.ts}
  * @related {@link ./run-translate-faq-en-job.helper.ts}
+ * @why ต่อท้ายตามลำดับที่ AI เสนอ ไม่ใช่ลำดับที่ผู้ใช้ติ๊ก
+ * @why ข้อที่อยู่บนหน้า /faq แล้ว (กันซ้ำ)
+ * @why ทุกข้ออยู่บนเว็บแล้ว — สถานะในฐานตามไม่ทัน ให้ sync แล้วจบแบบสำเร็จ ไม่ใช่ error
  */
 export const publishAskAnswerFaqs = async (
   params: PublishAskAnswerFaqsParams
@@ -72,20 +75,18 @@ export const publishAskAnswerFaqs = async (
   try {
     const rows = await prisma.askAnswerFaq.findMany({
       where: { askAnswerFaqId: { in: ids }, status: AskAnswerFaqStatus.DRAFT },
-      orderBy: { createdAt: "asc" }, // ต่อท้ายตามลำดับที่ AI เสนอ ไม่ใช่ลำดับที่ผู้ใช้ติ๊ก
+      orderBy: { createdAt: "asc" },
     });
     if (rows.length === 0) {
       log.error("ไม่มีข้อที่ยังเป็นร่างในชุดที่เลือก");
       return ResponsePattern.badRequest("[FAQ-PUB-03] ข้อที่เลือกถูกเผยแพร่หรือปัดตกไปแล้ว — โหลดหน้าใหม่");
     }
 
-    // ---- ข้อที่อยู่บนหน้า /faq แล้ว (กันซ้ำ) ----
     const thai = await readAskAnswerFile("th");
     const existingKeys = new Set(thai.data.faqs.map((faq) => faq.id));
     const toAppend = rows.filter((row) => !existingKeys.has(row.faqKey));
 
     if (toAppend.length === 0) {
-      // ทุกข้ออยู่บนเว็บแล้ว — สถานะในฐานตามไม่ทัน ให้ sync แล้วจบแบบสำเร็จ ไม่ใช่ error
       await prisma.askAnswerFaq.updateMany({
         where: { askAnswerFaqId: { in: rows.map((row) => row.askAnswerFaqId) } },
         data: { status: AskAnswerFaqStatus.PUBLISHED, publishedAt: new Date(), publishedBy: publisher },

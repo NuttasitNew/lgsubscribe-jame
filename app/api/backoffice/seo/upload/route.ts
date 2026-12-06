@@ -3,10 +3,11 @@ import { canAccess } from "@/lib/backoffice/permissions";
 import { uploadMediaToKey } from "@/lib/r2/media-upload";
 
 const MAX_BYTES = 4 * 1024 * 1024;
-// Folders the SEO editor uploads into; anything else is rejected.
+/**
+ * @invariant Folders the SEO editor uploads into; anything else is rejected.
+ */
 const PATHNAME = /^(blog|blog\/cover|brand-reference)\/[a-zA-Z0-9._-]{1,120}\.webp$/;
 
-// Stores a browser-compressed WebP from the SEO editor in R2 under site/<pathname>.
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return Response.json({ error: "คำขอไม่ถูกต้อง" }, { status: 403 });
   const actor = await getBackofficeSession();

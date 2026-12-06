@@ -38,6 +38,8 @@ import { SeoArticleTopicSuggestionList } from "./seo-article-topic-suggestion-li
  * @data-flow
  * - [this] → suggest-category-topics.action → build-category-grounding (อ่าน DB จริง) → AI เสนอหัวข้อ
  * - [this] → queue-category-articles.action → SeoArticleJob (QUEUED) → QStash → worker เขียนจริง
+ * @why A reloaded/shared later phase has no in-memory form or AI result. Recover without starting AI work.
+ * @why เข้าคิวแล้วไม่มีอะไรให้รอ ปิดไปเลย
  */
 export const SeoArticleCategoryGenerateDialog = () => {
   const { dialog, categoryPhase: step, setCategoryPhase: setStep, closeDialog } = useSeoArticleNavigation();
@@ -72,7 +74,6 @@ export const SeoArticleCategoryGenerateDialog = () => {
   const { mutate: queueManual, isPending: isQueueingManual } = useQueueSeoArticleJob();
   const isQueueing = isQueueingCategory || isQueueingManual;
 
-  // A reloaded/shared later phase has no in-memory form or AI result. Recover without starting AI work.
   useEffect(() => {
     if (!isOpen) return;
     if (step === "topics" && (!selectedCategoryCode || suggestions.length === 0)) {
@@ -157,7 +158,7 @@ export const SeoArticleCategoryGenerateDialog = () => {
             useSeoArticleCategoryGenerateStore.getState().reset();
           }
         },
-      } // เข้าคิวแล้วไม่มีอะไรให้รอ ปิดไปเลย
+      }
     );
   };
 

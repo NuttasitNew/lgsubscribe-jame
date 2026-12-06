@@ -47,6 +47,9 @@ const emptyToNull = (value: string | null | undefined): string | null => (value?
 /** สถานะที่ยังแก้ไขเนื้อหาได้ — PUBLISHED แก้ได้ และหน้าเว็บอัปเดตทันทีที่บันทึก */
 const EDITABLE_STATUSES: SeoArticleStatus[] = [SeoArticleStatus.DRAFT, SeoArticleStatus.PUBLISHED];
 
+/**
+ * @why meta EN — ว่าง = บทความไทยล้วน (/en/blog/<slug> จะ 404)
+ */
 export interface SaveSeoArticleParams {
   seoArticleId: number;
   title: string;
@@ -54,11 +57,11 @@ export interface SaveSeoArticleParams {
   metaDescription: string;
   keywords: string[];
   targetKeyword?: string | null;
-  titleEn?: string | null; // meta EN — ว่าง = บทความไทยล้วน (/en/blog/<slug> จะ 404)
+  titleEn?: string | null;
   metaDescriptionEn?: string | null;
   keywordsEn?: string[] | null;
-  contentJson: SeoArticleBlockContent; // โครง block v2 จาก editor
-  expectedUpdatedAt: Date | string; // updatedAt ที่ client ถืออยู่ (optimistic concurrency)
+  contentJson: SeoArticleBlockContent;
+  expectedUpdatedAt: Date | string;
 }
 
 /** ข้อความ error จาก zod แบบสั้น — เอา issue แรกพอ (UI แสดงทีละบรรทัด) */
@@ -88,6 +91,10 @@ const firstIssueMessage = (error: z.ZodError): string => {
  *    ถ้าเก็บ "" ไว้ บทความไทยล้วนจะถูกมองว่ามีฉบับ EN แล้วเปิดหน้า EN เปล่าออกมา
  * @used-by {@link save-seo-article.mutation.ts}
  * @related {@link ../constant/seo-article-block-schema.ts}, {@link publish-seo-article.action.ts}
+ * @why optimistic concurrency — โดน 0 แถว = มีคนบันทึกแซงหลังจาก client โหลดไป
+ * @why ร่างถูกย้ายขึ้นเป็นเนื้อจริงแล้ว ต้องล้างทิ้งในธุรกรรมเดียวกัน ไม่งั้นเปิดหน้าใหม่จะเจอร่างเดิมค้างอยู่ทั้งที่บันทึกไปแล้ว แล้วขึ้นป้าย "มีร่างค้าง" หลอก ๆ
+ * @invariant ประทับว่ารูปใบไหนถูกใช้จริงในฉบับที่เพิ่งบันทึก — แถบคลังรูปใช้แยกใบที่ "วาดทิ้งไว้เฉย ๆ" ออกมา ทำหลังบันทึกสำเร็จเท่านั้น และล้มเหลวแล้วกลืน: ป้ายกำกับพังไม่คุ้มกับการทำให้การบันทึกบทความล้ม
+ * @why หน้าเว็บอ่านจากฐานข้อมูล — บทความที่เผยแพร่แล้วจะเห็นเนื้อใหม่ทันทีหลัง revalidate
  */
 export const saveSeoArticle = async (params: SaveSeoArticleParams): Promise<ResponsePatternType<SeoArticle>> => {
   const cookieStore = await cookies();
@@ -170,7 +177,6 @@ export const saveSeoArticle = async (params: SaveSeoArticleParams): Promise<Resp
       );
     }
 
-    // optimistic concurrency — โดน 0 แถว = มีคนบันทึกแซงหลังจาก client โหลดไป
     const updated = await prisma.seoArticle.updateMany({
       where: { seoArticleId: params.seoArticleId, updatedAt: expectedUpdatedAt },
       data: {
@@ -184,8 +190,6 @@ export const saveSeoArticle = async (params: SaveSeoArticleParams): Promise<Resp
         keywordsEn: (enResult.data.keywordsEn ?? []).filter((keyword) => keyword.length > 0),
         contentJson: contentResult.data as object,
         contentUpdatedAt: new Date(),
-        // ร่างถูกย้ายขึ้นเป็นเนื้อจริงแล้ว ต้องล้างทิ้งในธุรกรรมเดียวกัน
-        // ไม่งั้นเปิดหน้าใหม่จะเจอร่างเดิมค้างอยู่ทั้งที่บันทึกไปแล้ว แล้วขึ้นป้าย "มีร่างค้าง" หลอก ๆ
         draftJson: Prisma.DbNull,
         draftSavedAt: null,
         draftSavedBy: null,
@@ -198,13 +202,10 @@ export const saveSeoArticle = async (params: SaveSeoArticleParams): Promise<Resp
       );
     }
 
-    // ประทับว่ารูปใบไหนถูกใช้จริงในฉบับที่เพิ่งบันทึก — แถบคลังรูปใช้แยกใบที่ "วาดทิ้งไว้เฉย ๆ" ออกมา
-    // ทำหลังบันทึกสำเร็จเท่านั้น และล้มเหลวแล้วกลืน: ป้ายกำกับพังไม่คุ้มกับการทำให้การบันทึกบทความล้ม
     await markUsedArticleImages(contentResult.data).catch(() => undefined);
 
     const result = await prisma.seoArticle.findUniqueOrThrow({ where: { seoArticleId: params.seoArticleId } });
 
-    // หน้าเว็บอ่านจากฐานข้อมูล — บทความที่เผยแพร่แล้วจะเห็นเนื้อใหม่ทันทีหลัง revalidate
     if (existing.status === SeoArticleStatus.PUBLISHED) revalidateBlog(existing.slug);
 
     log.end({ result: `SEO:${params.seoArticleId} blocks=${contentResult.data.blocks.length}` });

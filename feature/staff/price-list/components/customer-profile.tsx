@@ -41,7 +41,11 @@ export function CustomerBadge({ customer, onClick }: { customer: CustomerType | 
   );
 }
 
-/** First screen (and switcher): new or existing customer decides which combo rule applies. */
+/**
+ * First screen (and switcher): new or existing customer decides which combo rule applies.
+ * @why Until a type is chosen the dialog cannot be dismissed.
+ * @why Don't pre-focus an option: it looks already chosen.
+ */
 export function CustomerChooser({
   open,
   customer,
@@ -55,7 +59,6 @@ export function CustomerChooser({
   onOpenChange: (open: boolean) => void;
   accessCode?: string;
 }) {
-  // Until a type is chosen the dialog cannot be dismissed.
   const required = customer === null;
   return (
     <DialogPrimitive.Root
@@ -66,7 +69,6 @@ export function CustomerChooser({
         <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          // Don't pre-focus an option: it looks already chosen.
           onOpenAutoFocus={(e) => e.preventDefault()}
           className="fixed inset-x-3 top-1/2 z-[60] mx-auto max-w-md -translate-y-1/2 rounded-2xl bg-white p-5 shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 sm:p-6"
         >

@@ -40,6 +40,10 @@ export interface GenerateArticleImagesResult {
  * - {@link ./article-image-blocks.helper.ts}
  * - โทนภาพ/ล็อกแบรนด์ที่ใช้ร่วมกับ flow วาดทีละใบ: {@link ./article-image-style.constant.ts}
  * - ตัว gen+upload ที่ใช้ร่วมกัน: {@link ./generate-and-upload-article-image.helper.ts}
+ * @why ไม่มีรุ่นให้ยึด → บอกให้วาดสถานการณ์ของหัวข้อ แทนการเดาเครื่องสักชนิดมาตั้งกลางภาพ
+ * @why นับ "รูปที่มีอยู่แล้วเลยไม่ต้อง gen ซ้ำ" — ปก + รูปในเนื้อบทความ
+ * @why มีรูปครบแล้ว → ไม่ยิง API เลย (กันเผาค่า gpt-image-2.6-sunburst ทุกครั้งที่เรียก)
+ * @invariant alt ต้องมีทุกใบ — หัวข้อว่างเมื่อไหร่ใช้ชื่อบทความแทน ห้ามปล่อยว่าง
  */
 export const generateArticleImages = async (params: {
   slug: string;
@@ -52,15 +56,12 @@ export const generateArticleImages = async (params: {
 }): Promise<GenerateArticleImagesResult> => {
   const { slug, title, content, maxImages, createId } = params;
   const productImageUrls = params.productImageUrls?.filter(Boolean) ?? [];
-  // ไม่มีรุ่นให้ยึด → บอกให้วาดสถานการณ์ของหัวข้อ แทนการเดาเครื่องสักชนิดมาตั้งกลางภาพ
   const topicLock = productImageUrls.length ? "" : ` ${NO_PRODUCT_TOPIC_LOCK}`;
 
   const needCover = !content.coverImage || content.coverImage.trim().length === 0;
   const slots = planArticleImageSlots(content.blocks, { maxImages: maxImages ?? MAX_ARTICLE_IMAGE_BLOCKS });
-  // นับ "รูปที่มีอยู่แล้วเลยไม่ต้อง gen ซ้ำ" — ปก + รูปในเนื้อบทความ
   const skipped = (needCover ? 0 : 1) + countArticleImageBlocks(content.blocks);
 
-  // มีรูปครบแล้ว → ไม่ยิง API เลย (กันเผาค่า gpt-image-2.6-sunburst ทุกครั้งที่เรียก)
   if (!needCover && slots.length === 0) {
     return { content, generated: 0, skipped, errors: [] };
   }
@@ -94,7 +95,6 @@ export const generateArticleImages = async (params: {
       slotIndex: order,
       prompt: `Illustration photo for one section of a Thai LG Subscribe (monthly LG appliance subscription) blog article. Article title: "${title}". Section topic: "${slot.heading}". Read that Thai section topic and picture what it is actually describing — the photo must match THAT topic, not the article in general. ${SECTION_SHOTS[order % SECTION_SHOTS.length]} ${IMAGE_STYLE}${topicLock}`,
       filename: `${slug}-section-${order + 1}`,
-      // alt ต้องมีทุกใบ — หัวข้อว่างเมื่อไหร่ใช้ชื่อบทความแทน ห้ามปล่อยว่าง
       alt: slot.heading.trim().length > 0 ? slot.heading : title,
       referenceTopic: slot.heading,
     })),

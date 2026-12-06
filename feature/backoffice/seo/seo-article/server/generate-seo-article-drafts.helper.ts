@@ -22,6 +22,7 @@ import { SEO_ARTICLE_BLOCK_VERSION, type SeoArticleBlockContent } from "../type/
  * @returns บทความที่สร้าง
  * @used-by {@link ./generate-seo-article-now.action.ts}
  * @related {@link ./write-seo-article.helper.ts}
+ * @why หัวข้อตั้งต้นสำหรับโหมด MANUAL = โจทย์ที่ผู้ใช้พิมพ์ (count 0 = ไม่ได้มาจากแชท)
  */
 export const generateSeoArticleFromBrief = async (params: {
   brief: SeoArticleBriefInput;
@@ -33,7 +34,6 @@ export const generateSeoArticleFromBrief = async (params: {
 }): Promise<{ seoArticleId: number; slug: string; title: string }> => {
   const todayThai = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
 
-  // หัวข้อตั้งต้นสำหรับโหมด MANUAL = โจทย์ที่ผู้ใช้พิมพ์ (count 0 = ไม่ได้มาจากแชท)
   const topic: SeoSourceTopic = {
     topic: params.brief.promptBrief,
     count: 0,
@@ -64,6 +64,7 @@ export const generateSeoArticleFromBrief = async (params: {
  * @returns บทความที่สร้าง
  * @used-by {@link ./run-seo-article-job.helper.ts}
  * @related {@link ./build-category-grounding.helper.ts}, {@link ./write-seo-article.helper.ts}
+ * @why ไม่ได้มาจากแชท จึงไม่มียอดถามจากลูกค้า
  */
 export const generateSeoArticleFromCategory = async (params: {
   topic: string;
@@ -77,7 +78,7 @@ export const generateSeoArticleFromCategory = async (params: {
 
   const sourceTopic: SeoSourceTopic = {
     topic: params.topic,
-    count: 0, // ไม่ได้มาจากแชท จึงไม่มียอดถามจากลูกค้า
+    count: 0,
     keywords: params.targetKeyword ? [params.targetKeyword] : [],
     ...(params.targetKeyword ? { targetKeyword: params.targetKeyword } : {}),
   };
@@ -116,6 +117,7 @@ export const generateSeoArticleFromCategory = async (params: {
  * @returns บทความที่สร้าง
  * @used-by {@link ./generate-seo-article-drafts.helper.ts}
  * @related {@link ./enqueue-seo-article-job.helper.ts}
+ * @why งานหนักที่เหลือทำเบื้องหลัง — บทความอยู่ในฐานแล้ว ต่อให้คิวพังก็ไม่เสียเนื้อหาที่ AI เพิ่งเขียน รูปมาก่อนแล้วค่อยแปล (งานรูปเป็นคนต่อคิวงานแปลเอง) — ไม่ gen รูปก็แปลได้ทันที
  */
 const createSeoArticleDraft = async (params: {
   topic: SeoSourceTopic;
@@ -159,7 +161,6 @@ const createSeoArticleDraft = async (params: {
       title: article.title,
       metaDescription: article.metaDescription,
       keywords: article.keywords,
-      // primary keyword ที่ใช้วัดผล GSC
       targetKeyword: brief?.targetKeyword ?? topic.targetKeyword ?? article.keywords[0] ?? null,
       contentJson: contentJson as unknown as object,
       sourceDate,
@@ -169,8 +170,6 @@ const createSeoArticleDraft = async (params: {
     select: { seoArticleId: true, slug: true, title: true },
   });
 
-  // งานหนักที่เหลือทำเบื้องหลัง — บทความอยู่ในฐานแล้ว ต่อให้คิวพังก็ไม่เสียเนื้อหาที่ AI เพิ่งเขียน
-  // รูปมาก่อนแล้วค่อยแปล (งานรูปเป็นคนต่อคิวงานแปลเอง) — ไม่ gen รูปก็แปลได้ทันที
   const nextJob = withImages
     ? {
         jobType: SeoArticleJobType.GENERATE_IMAGES,

@@ -59,7 +59,6 @@ describe("official LG product specifications", () => {
     const bounceProduct = allProducts.find((product) => product.model === "BOUNCE");
     const stageProduct = allProducts.find((product) => product.model === "STAGE301");
 
-    // Grab and Bounce are absent from the December price list; their spec records stay for reuse.
     expect(grabProduct).toBeUndefined();
     expect(bounceProduct).toBeUndefined();
     expect(stageProduct?.monthlyPrice).toBe(199);

@@ -36,24 +36,33 @@ const SEO_ARTICLE_LIST_SELECT = {
 /** แถวในหน้ารายการ — เหมือน SeoArticle ทุกอย่างยกเว้นไม่มี contentJson */
 export type SeoArticleListItem = Prisma.SeoArticleGetPayload<{ select: typeof SEO_ARTICLE_LIST_SELECT }>;
 
-/** ผลลัพธ์แบบแบ่งหน้า */
+/**
+ * ผลลัพธ์แบบแบ่งหน้า
+ * @why จำนวนทั้งหมดที่ตรงเงื่อนไข (ไม่ใช่เฉพาะหน้านี้)
+ */
 export interface FindSeoArticlesResult {
   items: SeoArticleListItem[];
-  total: number; // จำนวนทั้งหมดที่ตรงเงื่อนไข (ไม่ใช่เฉพาะหน้านี้)
-  page: number; // หน้าปัจจุบัน (เริ่มที่ 1)
-  pageSize: number; // จำนวนต่อหน้าที่ใช้จริงหลัง clamp
-  pageCount: number; // จำนวนหน้าทั้งหมด (อย่างน้อย 1)
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
 }
 
 /** ค่าเริ่มต้น + ขอบเขตของ pageSize — กันหน้าเดียวลากทั้งตาราง */
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
 
+/**
+ * @why ไม่ส่ง = ทุกสถานะ
+ * @why เริ่มที่ 1 (ไม่ส่ง = 1)
+ * @why ไม่ส่ง = 20, สูงสุด 100
+ * @why ค้นจาก title / slug (ต้องค้นฝั่ง server เพราะข้อมูลถูกแบ่งหน้าแล้ว)
+ */
 interface FindSeoArticlesParams {
-  status?: SeoArticleStatus; // ไม่ส่ง = ทุกสถานะ
-  page?: number; // เริ่มที่ 1 (ไม่ส่ง = 1)
-  pageSize?: number; // ไม่ส่ง = 20, สูงสุด 100
-  search?: string; // ค้นจาก title / slug (ต้องค้นฝั่ง server เพราะข้อมูลถูกแบ่งหน้าแล้ว)
+  status?: SeoArticleStatus;
+  page?: number;
+  pageSize?: number;
+  search?: string;
 }
 
 /**
@@ -66,6 +75,7 @@ interface FindSeoArticlesParams {
  * - page/pageSize ถูก clamp เสมอ — ค่าพังจาก client ไม่ทำให้ query พัง
  * @used-by {@link find-seo-articles.query.ts}
  * @related {@link find-seo-article-detail.action.ts}, {@link find-seo-article-overview.action.ts}
+ * @invariant บทความที่ถูกลบ (soft delete) ต้องไม่โผล่ในหน้ารายการ — record ยังอยู่เพื่อจอง slug + กัน AI เสนอหัวข้อซ้ำ
  */
 export const findSeoArticles = async (
   params: FindSeoArticlesParams
@@ -97,7 +107,6 @@ export const findSeoArticles = async (
 
   try {
     const where: Prisma.SeoArticleWhereInput = {
-      // บทความที่ถูกลบ (soft delete) ต้องไม่โผล่ในหน้ารายการ — record ยังอยู่เพื่อจอง slug + กัน AI เสนอหัวข้อซ้ำ
       deletedAt: null,
       ...(params.status ? { status: params.status } : {}),
       ...(search

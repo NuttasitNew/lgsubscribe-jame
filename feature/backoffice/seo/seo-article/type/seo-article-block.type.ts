@@ -52,7 +52,7 @@ export interface SeoArticleListItem {
 /** หนึ่งช่องในตาราง */
 export interface SeoArticleTableCell {
   runs: SeoArticleTextRun[];
-  isHeader?: boolean; // true = <th> (แถวหัวตาราง)
+  isHeader?: boolean;
 }
 
 /** หนึ่งแถวในตาราง */
@@ -60,9 +60,12 @@ export interface SeoArticleTableRow {
   cells: SeoArticleTableCell[];
 }
 
-/** field ที่ทุก block ต้องมีเหมือนกัน */
+/**
+ * field ที่ทุก block ต้องมีเหมือนกัน
+ * @why id สุ่มไม่ซ้ำ ใช้เป็น key ตอน drag/reorder และอ้างอิงตอนแก้ทีละ block
+ */
 interface SeoArticleBlockBase {
-  id: string; // id สุ่มไม่ซ้ำ ใช้เป็น key ตอน drag/reorder และอ้างอิงตอนแก้ทีละ block
+  id: string;
 }
 
 /** ย่อหน้าปกติ */

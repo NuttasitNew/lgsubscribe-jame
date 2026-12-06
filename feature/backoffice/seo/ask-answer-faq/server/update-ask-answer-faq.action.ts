@@ -33,6 +33,7 @@ export interface UpdateAskAnswerFaqParams {
  * @returns เลขข้อที่แก้
  * @used-by {@link ../tanstack/update-ask-answer-faq.mutation.ts}
  * @related {@link ./publish-ask-answer-faqs.action.ts}
+ * @why updateMany + เช็ค count = ตรวจสถานะกับการเขียนอยู่ใน statement เดียว ไม่มีช่องให้ 2 คนแก้ชนกัน
  */
 export const updateAskAnswerFaq = async (
   params: UpdateAskAnswerFaqParams
@@ -77,7 +78,6 @@ export const updateAskAnswerFaq = async (
   });
 
   try {
-    // updateMany + เช็ค count = ตรวจสถานะกับการเขียนอยู่ใน statement เดียว ไม่มีช่องให้ 2 คนแก้ชนกัน
     const updated = await prisma.askAnswerFaq.updateMany({
       where: { askAnswerFaqId: params.askAnswerFaqId, status: AskAnswerFaqStatus.DRAFT },
       data: {

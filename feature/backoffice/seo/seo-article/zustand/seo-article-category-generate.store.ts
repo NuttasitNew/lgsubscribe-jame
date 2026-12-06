@@ -71,6 +71,9 @@ const initialState: SeoArticleCategoryGenerateState = {
  * - เปิดรอบใหม่/เข้าคิวสำเร็จ = reset; ปิดหรือ Back เก็บฟอร์มไว้ให้ Forward กลับมาได้
  * @related
  * - ไดอะล็อก: {@link ../components/seo-article-category-generate-dialog.tsx}
+ * @why เปลี่ยนหมวด = ข้อเสนอเดิมใช้ไม่ได้แล้ว
+ * @why เปลี่ยนขอบเขตย่อย = ข้อเสนอเดิมใช้ไม่ได้แล้ว
+ * @why clamp ที่นี่ด้วย ไม่ใช่ฝากไว้ที่ server อย่างเดียว — ปุ่มบวก/ลบบนหน้าจอต้องหยุดที่เพดานให้เห็น ไม่ใช่ปล่อยให้กดต่อได้แล้วค่อยเด้ง error ตอนกดสั่ง
  */
 export const useSeoArticleCategoryGenerateStore = create<
   SeoArticleCategoryGenerateState & SeoArticleCategoryGenerateActions
@@ -83,7 +86,6 @@ export const useSeoArticleCategoryGenerateStore = create<
         state.selectedCategoryCode = categoryCode;
         state.selectedCategoryName = categoryName;
         state.selectedSubcategoryNames = [];
-        // เปลี่ยนหมวด = ข้อเสนอเดิมใช้ไม่ได้แล้ว
         state.suggestions = [];
         state.selectedKeywords = [];
       }),
@@ -96,7 +98,6 @@ export const useSeoArticleCategoryGenerateStore = create<
         } else {
           state.selectedSubcategoryNames.splice(index, 1);
         }
-        // เปลี่ยนขอบเขตย่อย = ข้อเสนอเดิมใช้ไม่ได้แล้ว
         state.suggestions = [];
         state.selectedKeywords = [];
       }),
@@ -143,8 +144,6 @@ export const useSeoArticleCategoryGenerateStore = create<
         state.generateImages = generateImages;
       }),
 
-    // clamp ที่นี่ด้วย ไม่ใช่ฝากไว้ที่ server อย่างเดียว — ปุ่มบวก/ลบบนหน้าจอต้องหยุดที่เพดานให้เห็น
-    // ไม่ใช่ปล่อยให้กดต่อได้แล้วค่อยเด้ง error ตอนกดสั่ง
     setQuota: (tier, count) =>
       set((state) => {
         state.quota[tier] = Math.min(Math.max(count, 0), SEO_DEMAND_TIER_MAX_PER_TIER);

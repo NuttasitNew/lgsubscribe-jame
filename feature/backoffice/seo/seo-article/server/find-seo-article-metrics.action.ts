@@ -13,11 +13,11 @@ import prisma from "@/lib/seo/prisma";
 const METRIC_WINDOW_DAYS = 28;
 
 export interface SeoQueryMetric {
-  query: string; // คำค้นจริงที่ user พิมพ์
+  query: string;
   clicks: number;
   impressions: number;
-  avgPosition: number; // อันดับเฉลี่ยถ่วงน้ำหนักด้วย impressions
-  isTarget: boolean; // ตรงกับ targetKeyword ของบทความไหม
+  avgPosition: number;
+  isTarget: boolean;
 }
 
 export interface SeoArticleMetrics {
@@ -42,6 +42,7 @@ export interface SeoArticleMetrics {
  * - รวมต่อ query: clicks/impressions sum, position เฉลี่ยถ่วงน้ำหนัก impressions
  * - isTarget = query ตรง targetKeyword (ถ้าไม่มี targetKeyword ใช้ keywords[0] เดิม)
  * @used-by {@link find-seo-article-metrics.query.ts}
+ * @why รวมต่อ query — position เฉลี่ยถ่วงน้ำหนักด้วย impressions
  */
 export const findSeoArticleMetrics = async (params: {
   seoArticleId: number;
@@ -86,7 +87,6 @@ export const findSeoArticleMetrics = async (params: {
       select: { page: true, query: true, clicks: true, impressions: true, position: true },
     });
 
-    // รวมต่อ query — position เฉลี่ยถ่วงน้ำหนักด้วย impressions
     const byQuery = new Map<string, { clicks: number; impressions: number; positionWeight: number }>();
     for (const r of rows) {
       if (extractBlogSlug(r.page) !== article.slug) continue;

@@ -24,6 +24,8 @@ export const AI_TONE_THRESHOLDS = {
 /**
  * สำนวนที่เป็นลายเซ็นของ AI ในภาษาไทย + จำนวนครั้งที่ยอมให้ใช้ได้ทั้งบทความ
  * (บางคำใช้ครั้งเดียวไม่แปลก แต่โผล่ทุกย่อหน้าเมื่อไหร่คนอ่านออกทันที)
+ * @why ภาษาพูดที่ไม่เข้ากับเว็บบริการของแบรนด์ (เจ้าของเว็บติว่า "ไม่เป็นทางการ ดูแปลก")
+ * @why ข้อความชี้แจงตัวเว็บ — เจ้าของเว็บไม่ต้องการ ("ไม่รู้จะบอกทำไม")
  */
 export const AI_TONE_PHRASES: { phrase: string; maxCount: number }[] = [
   { phrase: "ไม่เพียงแต่", maxCount: 0 },
@@ -36,7 +38,6 @@ export const AI_TONE_PHRASES: { phrase: string; maxCount: number }[] = [
   { phrase: "นอกจากนี้", maxCount: 2 },
   { phrase: "โดยสรุป", maxCount: 1 },
   { phrase: "สรุปแล้ว", maxCount: 1 },
-  // ภาษาพูดที่ไม่เข้ากับเว็บบริการของแบรนด์ (เจ้าของเว็บติว่า "ไม่เป็นทางการ ดูแปลก")
   { phrase: "บอกกันตรง", maxCount: 0 },
   { phrase: "พูดกันตรง", maxCount: 0 },
   { phrase: "กันก่อน", maxCount: 0 },
@@ -44,7 +45,6 @@ export const AI_TONE_PHRASES: { phrase: string; maxCount: number }[] = [
   { phrase: "ก่อนนะ", maxCount: 0 },
   { phrase: "ได้เลย", maxCount: 1 },
   { phrase: "ไม่ต้องห่วง", maxCount: 0 },
-  // ข้อความชี้แจงตัวเว็บ — เจ้าของเว็บไม่ต้องการ ("ไม่รู้จะบอกทำไม")
   { phrase: "ไม่ใช่เว็บไซต์ทางการ", maxCount: 0 },
   { phrase: "บทความนี้จัดทำโดย", maxCount: 0 },
   { phrase: "ส่วนได้เสีย", maxCount: 0 },
@@ -118,7 +118,6 @@ export const detectAiToneSignals = (blocks: SeoArticleBlock[]): string[] => {
   const paragraphs = contentBlocks.filter((block) => block.type === "paragraph");
   const listCount = contentBlocks.filter((block) => LIST_BLOCK_TYPES.has(block.type)).length;
 
-  // 1. ความเรียงน้อยเกินไป
   const paragraphRatio = paragraphs.length / contentBlocks.length;
   if (paragraphRatio < AI_TONE_THRESHOLDS.minParagraphRatio) {
     warnings.push(
@@ -127,7 +126,6 @@ export const detectAiToneSignals = (blocks: SeoArticleBlock[]): string[] => {
     );
   }
 
-  // 2a. รายการเยอะเกินไป
   const listRatio = listCount / contentBlocks.length;
   if (listRatio > AI_TONE_THRESHOLDS.maxListRatio) {
     warnings.push(
@@ -136,7 +134,6 @@ export const detectAiToneSignals = (blocks: SeoArticleBlock[]): string[] => {
     );
   }
 
-  // 2b. รายการวางติดกัน — สัญญาณชัดที่สุดว่า AI ซอยความคิดเป็นข้อ ๆ รัว ๆ
   const adjacentListAt = contentBlocks.findIndex(
     (block, index) =>
       index > 0 && LIST_BLOCK_TYPES.has(block.type) && LIST_BLOCK_TYPES.has(contentBlocks[index - 1].type)
@@ -145,7 +142,6 @@ export const detectAiToneSignals = (blocks: SeoArticleBlock[]): string[] => {
     warnings.push(`[SEO-TONE-03] มีบล็อกรายการวางติดกันโดยไม่มีย่อหน้าคั่น (บล็อกเนื้อหาที่ ${adjacentListAt + 1})`);
   }
 
-  // 3. ย่อหน้ายาวเท่ากันหมด
   if (paragraphs.length >= AI_TONE_THRESHOLDS.minParagraphsForLengthCheck) {
     const lengths = paragraphs.map((block) => blockToText(block).trim().length);
     const mean = lengths.reduce((sum, value) => sum + value, 0) / lengths.length;
@@ -161,7 +157,6 @@ export const detectAiToneSignals = (blocks: SeoArticleBlock[]): string[] => {
     }
   }
 
-  // 4. สำนวนลายเซ็น AI
   const fullText = blocks.map(blockToText).join("\n");
   for (const { phrase, maxCount } of AI_TONE_PHRASES) {
     const count = countOccurrences(fullText, phrase);

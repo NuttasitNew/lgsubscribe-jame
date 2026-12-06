@@ -97,6 +97,7 @@ export const ASK_ANSWER_FAQ_SYSTEM_PROMPT = `คุณคือคนเขี�
  * @returns ข้อถาม-ตอบที่ผ่านการกรองแล้ว
  * @used-by {@link ./run-write-faq-job.helper.ts}
  * @related {@link ./build-ask-answer-grounding-message.helper.ts}
+ * @why ซ้ำกับของเดิมหรือซ้ำกันเองในรอบนี้
  */
 export const writeAskAnswerFaqs = async (params: {
   grounding: AskAnswerGrounding;
@@ -147,7 +148,7 @@ export const writeAskAnswerFaqs = async (params: {
       if (!item.question || !item.answer) return false;
       if (!isPublicFaqAnswerGrounded(item.answer, params.grounding)) return false;
       const key = normalizeQuestion(item.question);
-      if (seen.has(key)) return false; // ซ้ำกับของเดิมหรือซ้ำกันเองในรอบนี้
+      if (seen.has(key)) return false;
       seen.add(key);
       return true;
     })

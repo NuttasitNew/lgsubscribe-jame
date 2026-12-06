@@ -24,6 +24,9 @@ const EXPECTED_BLOCK_TYPES = [
   "callout",
 ];
 
+/**
+ * @why aiStyle เป็นคำใบ้จากเมนู "/" ว่าให้เปิดช่องสั่งวาดแบบอินโฟกราฟิกแล้ววาดทันที — **ไม่ใช่เนื้อหาบทความ** ตัวแปลงต้องทิ้งค่านี้เสมอ ถ้าวันไหนมันหลุดเข้า block ที่บันทึก แปลว่ามีคนไปเพิ่มให้ converter อ่าน props ตรง ๆ
+ */
 describe("seoArticleEditorSchema", () => {
   it("สร้าง schema ได้และมี block ครบตามสเปก ไม่มีเกิน", () => {
     expect(Object.keys(seoArticleEditorSchema.blockSchema).sort()).toEqual([...EXPECTED_BLOCK_TYPES].sort());
@@ -47,8 +50,6 @@ describe("seoArticleEditorSchema", () => {
     );
   });
 
-  // aiStyle เป็นคำใบ้จากเมนู "/" ว่าให้เปิดช่องสั่งวาดแบบอินโฟกราฟิกแล้ววาดทันที — **ไม่ใช่เนื้อหาบทความ**
-  // ตัวแปลงต้องทิ้งค่านี้เสมอ ถ้าวันไหนมันหลุดเข้า block ที่บันทึก แปลว่ามีคนไปเพิ่มให้ converter อ่าน props ตรง ๆ
   it("aiStyle ไม่หลุดเข้าบล็อกที่บันทึก (เป็นคำใบ้ของ editor เท่านั้น)", () => {
     const converted = convertEditorToSeoBlocks([
       {

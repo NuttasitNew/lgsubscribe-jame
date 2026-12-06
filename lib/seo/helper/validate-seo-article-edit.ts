@@ -32,6 +32,7 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * @returns รายการปัญหา (ว่าง = ผ่าน)
  * @used-by seo-article-editor-page.tsx
  * @related {@link is-seo-article-edit-equal.ts}
+ * @why meta EN — ไม่กรอกเลยคือกรณีปกติ (บทความไทยล้วน) แต่กรอกครึ่ง ๆ กลาง ๆ ปล่อยขึ้นเว็บไม่ได้
  */
 export function validateSeoArticleEdit(
   snapshot: SeoArticleEditSnapshot,
@@ -89,7 +90,6 @@ export function validateSeoArticleEdit(
     });
   }
 
-  // meta EN — ไม่กรอกเลยคือกรณีปกติ (บทความไทยล้วน) แต่กรอกครึ่ง ๆ กลาง ๆ ปล่อยขึ้นเว็บไม่ได้
   const titleEn = snapshot.titleEn?.trim() ?? "";
   const metaDescriptionEn = snapshot.metaDescriptionEn?.trim() ?? "";
   const keywordsEnCount = (snapshot.keywordsEn ?? []).filter((keyword) => keyword.trim()).length;

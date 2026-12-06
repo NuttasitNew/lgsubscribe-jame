@@ -11,12 +11,13 @@ const STALE_TIME = 30 * 60 * 1000;
  * @description ดึงหมวดหมู่บริการพร้อมตัวเลขจริง สำหรับให้เลือกในไดอะล็อกสั่งเขียนบทความ
  * @page /super-admin/hurry-web/seo-article
  * @related action: {@link ../server/find-service-categories.action.ts}
+ * @why ยิงเฉพาะตอนเปิดไดอะล็อก — ไม่ต้องโหลดตั้งแต่เข้าหน้า
  */
 export const useFindServiceCategories = (enabled: boolean) => {
   return useQuery({
     queryKey: seoArticleKeys.serviceCategories(),
     queryFn: async () => await findServiceCategories(),
-    enabled, // ยิงเฉพาะตอนเปิดไดอะล็อก — ไม่ต้องโหลดตั้งแต่เข้าหน้า
+    enabled,
     staleTime: STALE_TIME,
   });
 };

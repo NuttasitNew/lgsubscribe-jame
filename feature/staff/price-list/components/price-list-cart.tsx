@@ -37,7 +37,13 @@ const thaiDate = (iso: string) =>
     timeZone: "Asia/Bangkok",
   });
 
-/** Several products in one order: combined monthly payments plus the PDF combo discount. */
+/**
+ * Several products in one order: combined monthly payments plus the PDF combo discount.
+ * @why One card per contract option with its quantity, in the order first added; units split off by "แยกสัญญา" get a card each until their contract is picked. Cards of the same model stay next to each other (in the order models were first added), even when units were added in between other products and then split.
+ * @why "แยก 1/3": which of this model's cards this is, when one model sits on several contracts.
+ * @why One product's own schedule (eye button), with the same promos/combo as the total.
+ * @why Split view: products switched to their full price (regular fee every bill, no promo/combo/advance).
+ */
 export function PriceListCart({
   lines,
   combos,
@@ -89,15 +95,10 @@ export function PriceListCart({
   onMakeImage?: () => void;
 }) {
   const subs = lines.filter((l) => l.item.saleType !== "Outright" && buildInstallmentSchedule(l.item));
-  // One card per contract option with its quantity, in the order first added;
-  // units split off by "แยกสัญญา" get a card each until their contract is picked.
-  // Cards of the same model stay next to each other (in the order models were first added),
-  // even when units were added in between other products and then split.
   const modelOrder = [...new Set(lines.map((l) => l.item.model))];
   const groups = [...Map.groupBy(lines, (l) => (l.detached ? `unit:${l.key}` : l.item.id)).values()]
     .map((ls) => ({ line: ls[0], count: ls.length }))
     .sort((a, b) => modelOrder.indexOf(a.line.item.model) - modelOrder.indexOf(b.line.item.model));
-  // "แยก 1/3": which of this model's cards this is, when one model sits on several contracts.
   const splitTag = (model: string, card: (typeof groups)[number]) => {
     const same = groups.filter((g) => g.line.item.model === model);
     return same.length > 1 ? `แยก ${same.indexOf(card) + 1}/${same.length}` : null;
@@ -119,11 +120,8 @@ export function PriceListCart({
   const comboSavings = combined && withoutCombo ? withoutCombo.total - combined.total : 0;
   const regularFirst = priced.reduce((sum, p) => sum + p.line.item.regularPrice, 0);
   const outrightTotal = outright.reduce((sum, l) => sum + (l.item.promoPrice ?? l.item.regularPrice), 0);
-  // One product's own schedule (eye button), with the same promos/combo as the total.
   const [viewing, setViewing] = useState<string | null>(null);
-  // Right panel: one combined schedule, or each product's own schedule stacked.
   const [split, setSplit] = useState(false);
-  // Split view: products switched to their full price (regular fee every bill, no promo/combo/advance).
   const [fullPrice, setFullPrice] = useState<ReadonlySet<string>>(new Set());
   const toggleFullPrice = (id: string) =>
     setFullPrice((prev) => {
@@ -630,7 +628,6 @@ function ContractChips({
             key={o.id}
             option={o}
             active={o.id === item.id}
-            // A split-off unit keeping its current contract still joins the matching card.
             onClick={() => (o.id !== item.id || detached) && onPick(o)}
           />
         ))}

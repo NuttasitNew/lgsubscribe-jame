@@ -66,7 +66,6 @@ export const AskAnswerFaqCard = ({ faq, selected, onToggleSelect }: AskAnswerFaq
 
   return (
     <Card className="flex flex-col gap-3 p-4">
-      {/* ===== หัวการ์ด: checkbox + สถานะ + ปุ่ม ===== */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-2">
           {isDraft && mode === "read" && (
@@ -92,7 +91,6 @@ export const AskAnswerFaqCard = ({ faq, selected, onToggleSelect }: AskAnswerFaq
         </div>
       </div>
 
-      {/* ===== เนื้อคำตอบ ===== */}
       {mode === "edit" ? (
         <div className="flex flex-col gap-2">
           <Textarea
@@ -121,7 +119,6 @@ export const AskAnswerFaqCard = ({ faq, selected, onToggleSelect }: AskAnswerFaq
         <div className="whitespace-pre-line break-words text-sm text-muted-foreground">{faq.answer}</div>
       )}
 
-      {/* ===== ฉบับ EN (โหมดอ่าน) ===== */}
       {mode === "read" && faq.hasEn && (
         <details className="rounded-md border bg-muted/40 p-2">
           <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
@@ -133,7 +130,6 @@ export const AskAnswerFaqCard = ({ faq, selected, onToggleSelect }: AskAnswerFaq
         </details>
       )}
 
-      {/* ===== ข้อมูลประกอบการตัดสินใจ — ไม่ขึ้นเว็บ ===== */}
       {mode === "read" && (faq.reason || faq.proofNote || faq.targetKeyword || faq.relatedSlug) && (
         <div className="flex flex-col gap-1 rounded-md border border-dashed p-2 text-xs text-muted-foreground">
           {faq.reason && <p>เหตุผลที่ AI เสนอ: {faq.reason}</p>}
@@ -155,7 +151,6 @@ export const AskAnswerFaqCard = ({ faq, selected, onToggleSelect }: AskAnswerFaq
         </div>
       )}
 
-      {/* ===== แถบยืนยันปัดตก (แทนที่ปุ่มในที่เดิม ไม่เด้ง dialog ซ้อน) ===== */}
       {mode === "confirm-reject" ? (
         <div className="flex flex-col gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-2">
           <p className="text-xs font-medium">ปัดตกข้อนี้? (เก็บไว้ในระบบเพื่อกัน AI เสนอคำถามเดิมซ้ำ)</p>

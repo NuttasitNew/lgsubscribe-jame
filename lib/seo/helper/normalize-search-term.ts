@@ -27,7 +27,7 @@ export const normalizeSearchTerm = (term: string): string => {
   for (let i = 0; i < collapsed.length; i++) {
     const char = collapsed[i];
     if (char === " " && THAI_CHAR.test(collapsed[i - 1] ?? "") && THAI_CHAR.test(collapsed[i + 1] ?? "")) {
-      continue; // ช่องว่างที่ Google Ads แทรกกลางคำไทย — ทิ้ง
+      continue;
     }
     result += char;
   }

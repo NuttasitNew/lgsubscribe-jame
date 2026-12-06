@@ -19,6 +19,9 @@ import {
 } from "@/feature/backoffice/seo/seo-article/helper/to-safe-article-href.helper";
 import { seoArticleTextRunSchema } from "@/feature/backoffice/seo/seo-article/constant/seo-article-block-schema";
 
+/**
+ * @why relative ไม่ขึ้นต้น / — เว็บไม่รับ
+ */
 describe("toSafeArticleHref", () => {
   it("ผ่าน http/https และ path ภายใน พร้อม trim ช่องว่าง", () => {
     expect(toSafeArticleHref("https://hurrycleanthailand.com/blog/a")).toBe("https://hurrycleanthailand.com/blog/a");
@@ -37,7 +40,7 @@ describe("toSafeArticleHref", () => {
 
   it("ตัด protocol-relative และรูปแบบที่ไม่ใช่ลิงก์", () => {
     expect(toSafeArticleHref("//evil.com")).toBeNull();
-    expect(toSafeArticleHref("blog/a")).toBeNull(); // relative ไม่ขึ้นต้น / — เว็บไม่รับ
+    expect(toSafeArticleHref("blog/a")).toBeNull();
     expect(toSafeArticleHref("#faq")).toBeNull();
     expect(toSafeArticleHref("")).toBeNull();
     expect(toSafeArticleHref(undefined)).toBeNull();

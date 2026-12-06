@@ -37,6 +37,7 @@ async function processAcceptedEvents(events: webhook.Event[], processEvent: Proc
  * The raw body is authenticated before JSON parsing. Each event is persisted
  * before the endpoint responds, while heavier profile/message processing runs
  * in the request's background lifetime.
+ * @why Process before acknowledging LINE. Returning a non-2xx response on any failure lets LINE redeliver the callback; already processed events are skipped by the durable reservation record.
  */
 export function createLineWebhookHandler({
   channelSecret,
@@ -77,9 +78,6 @@ export function createLineWebhookHandler({
     const unresolvedEvents = reservations.filter(({ state }) => state === "pending").length;
 
     if (acceptedEvents.length > 0) {
-      // Process before acknowledging LINE. Returning a non-2xx response on any
-      // failure lets LINE redeliver the callback; already processed events are
-      // skipped by the durable reservation record.
       const failed = await processAcceptedEvents(acceptedEvents, processEvent);
 
       if (failed > 0) {

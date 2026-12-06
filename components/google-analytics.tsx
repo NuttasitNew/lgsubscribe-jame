@@ -12,6 +12,10 @@ type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknow
 let lastPage: string | null = null;
 let initializedId: string | null = null;
 
+/**
+ * @why Google expects the arguments object in its command queue.
+ * @invariant Only approved attribution parameters reach Google; private query values are dropped.
+ */
 export function GoogleAnalytics() {
   const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
   const path = usePathname();
@@ -35,7 +39,6 @@ export function GoogleAnalytics() {
     const firstInitialization = !analytics.gtag;
     if (!analytics.gtag) {
       analytics.gtag = function () {
-        // Google expects the arguments object in its command queue.
         // eslint-disable-next-line prefer-rest-params
         analytics.dataLayer!.push(arguments);
       };
@@ -54,7 +57,6 @@ export function GoogleAnalytics() {
       ad_user_data: ads,
       ad_personalization: "denied",
     });
-    // Only approved attribution parameters reach Google; private query values are dropped.
     const clean = new URL(location.origin + location.pathname);
     const params = new URLSearchParams(location.search);
     for (const key of [

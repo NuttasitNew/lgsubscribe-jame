@@ -77,13 +77,17 @@ export interface HurryWebBlogFileArticle {
   keywordsEn?: string[] | null;
 }
 
+/**
+ * @why โครง block ฉบับ EN ที่ผ่าน schema แล้ว (เฟสนี้ยัง null ทุกแถว)
+ * @why publishedAt จากไฟล์เดิมบน repo (ถ้ามี)
+ */
 export interface BuildHurryWebBlogFileParams {
   article: HurryWebBlogFileArticle;
-  content: SeoArticleBlockContent; // โครง block ที่ผ่าน schema แล้ว (แหล่งความจริงของ blocks/faq/coverImage)
-  sections: SeoArticleSection[]; // ผลจาก renderBlocksToSections(content.blocks)
-  contentEn?: SeoArticleBlockContent | null; // โครง block ฉบับ EN ที่ผ่าน schema แล้ว (เฟสนี้ยัง null ทุกแถว)
-  existingPublishedAt?: string; // publishedAt จากไฟล์เดิมบน repo (ถ้ามี)
-  today?: string; // inject เพื่อ test — ปกติใช้ thaiToday()
+  content: SeoArticleBlockContent;
+  sections: SeoArticleSection[];
+  contentEn?: SeoArticleBlockContent | null;
+  existingPublishedAt?: string;
+  today?: string;
 }
 
 /**
@@ -142,6 +146,8 @@ export type BuildHurryWebBlogFileResult =
  * @returns ไฟล์ที่ตรวจแล้วพร้อม push หรือเหตุผลที่ไม่ผ่าน
  * @used-by {@link publish-seo-article.action.ts}, {@link generate-seo-article-images.action.ts}
  * @related {@link render-blocks-to-sections.helper.ts}
+ * @invariant ⚠️ string เท่านั้น (ว่าง = ไม่ใส่ key)
+ * @why undefined = ไม่มีฉบับ EN → /en/blog/<slug> คง 404
  */
 export function buildHurryWebBlogFile(params: BuildHurryWebBlogFileParams): BuildHurryWebBlogFileResult {
   const { article, content, sections, contentEn, existingPublishedAt } = params;
@@ -160,13 +166,13 @@ export function buildHurryWebBlogFile(params: BuildHurryWebBlogFileParams): Buil
     publishedAt,
     updatedAt: today,
     category: content.category,
-    coverImage, // ⚠️ string เท่านั้น (ว่าง = ไม่ใส่ key)
+    coverImage,
     coverImageAlt: content.coverImageAlt,
     sections,
     version: SEO_ARTICLE_BLOCK_VERSION,
     blocks: content.blocks,
     faq: content.faq,
-    en: buildEnSection(article, contentEn), // undefined = ไม่มีฉบับ EN → /en/blog/<slug> คง 404
+    en: buildEnSection(article, contentEn),
   };
 
   const check = hurryWebBlogFileSchema.safeParse(blogFile);

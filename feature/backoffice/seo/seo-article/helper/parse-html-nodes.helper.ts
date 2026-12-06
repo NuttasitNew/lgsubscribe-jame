@@ -4,10 +4,13 @@ export interface HtmlTextNode {
   text: string;
 }
 
-/** node ที่เป็น tag */
+/**
+ * node ที่เป็น tag
+ * @why ชื่อ tag ตัวพิมพ์เล็กเสมอ
+ */
 export interface HtmlElementNode {
   kind: "element";
-  tag: string; // ชื่อ tag ตัวพิมพ์เล็กเสมอ
+  tag: string;
   attrs: Record<string, string>;
   children: HtmlNode[];
 }
@@ -90,6 +93,9 @@ function parseAttributes(raw: string): Record<string, string> {
  * @param html HTML fragment (ไม่ต้องมี html/body ครอบ)
  * @returns array ของ node ระดับบนสุด
  * @used-by {@link convert-legacy-article.helper.ts}
+ * @why `<` ลอย ๆ ที่ไม่ได้เปิด tag จริง — คืนเป็นข้อความ ไม่ทิ้ง
+ * @why ไม่ใช่ tag ที่ถูกต้อง — คืนเป็นข้อความดิบ ไม่ทิ้งเงียบ
+ * @why ปิด tag เดิมอัตโนมัติเมื่อเจอ tag ที่ซ้อนตัวเองไม่ได้
  */
 export function parseHtmlNodes(html: string): HtmlNode[] {
   const root: HtmlElementNode = { kind: "element", tag: "#root", attrs: {}, children: [] };
@@ -113,14 +119,12 @@ export function parseHtmlNodes(html: string): HtmlNode[] {
 
     pushText(html.slice(cursor, nextTagStart));
 
-    // comment
     if (html.startsWith("<!--", nextTagStart)) {
       const end = html.indexOf("-->", nextTagStart + 4);
       cursor = end === -1 ? html.length : end + 3;
       continue;
     }
 
-    // doctype / CDATA / อื่น ๆ ที่ขึ้นต้นด้วย <!
     if (html.startsWith("<!", nextTagStart)) {
       const end = html.indexOf(">", nextTagStart);
       cursor = end === -1 ? html.length : end + 1;
@@ -129,7 +133,6 @@ export function parseHtmlNodes(html: string): HtmlNode[] {
 
     const tagEnd = html.indexOf(">", nextTagStart);
     if (tagEnd === -1) {
-      // `<` ลอย ๆ ที่ไม่ได้เปิด tag จริง — คืนเป็นข้อความ ไม่ทิ้ง
       pushText(html.slice(nextTagStart));
       break;
     }
@@ -142,7 +145,6 @@ export function parseHtmlNodes(html: string): HtmlNode[] {
       continue;
     }
 
-    // closing tag
     if (rawTag.startsWith("/")) {
       const closingTag = rawTag.slice(1).trim().toLowerCase();
       const openIndex = stack.findLastIndex((node) => node.tag === closingTag);
@@ -157,7 +159,6 @@ export function parseHtmlNodes(html: string): HtmlNode[] {
     const nameMatch = /^([a-zA-Z][-a-zA-Z0-9:]*)/.exec(body);
 
     if (nameMatch === null) {
-      // ไม่ใช่ tag ที่ถูกต้อง — คืนเป็นข้อความดิบ ไม่ทิ้งเงียบ
       pushText(`<${rawTag}>`);
       continue;
     }
@@ -165,7 +166,6 @@ export function parseHtmlNodes(html: string): HtmlNode[] {
     const tag = nameMatch[1].toLowerCase();
     const attrs = parseAttributes(body.slice(nameMatch[1].length));
 
-    // ปิด tag เดิมอัตโนมัติเมื่อเจอ tag ที่ซ้อนตัวเองไม่ได้
     if (AUTO_CLOSE_SELF.has(tag)) {
       const sameIndex = stack.findLastIndex((node) => node.tag === tag);
       if (sameIndex > 0) stack.length = sameIndex;

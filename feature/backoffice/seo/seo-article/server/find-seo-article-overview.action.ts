@@ -19,11 +19,14 @@ export interface SeoArticleRecentTopic extends SeoSourceTopic {
   sourceDate: string;
 }
 
-/** ตัวเลขสรุปหน้าภาพรวม */
+/**
+ * ตัวเลขสรุปหน้าภาพรวม
+ * @why จำนวนบทความต่อสถานะ (ครบทุกสถานะเสมอ ไม่มีก็เป็น 0)
+ */
 export interface SeoArticleOverview {
-  counts: Record<SeoArticleStatus, number>; // จำนวนบทความต่อสถานะ (ครบทุกสถานะเสมอ ไม่มีก็เป็น 0)
-  total: number; // รวมทุกสถานะ
-  recentTopics: SeoArticleRecentTopic[]; // หัวข้อต้นเรื่องของบทความล่าสุด
+  counts: Record<SeoArticleStatus, number>;
+  total: number;
+  recentTopics: SeoArticleRecentTopic[];
 }
 
 /** อ่าน sourceTopics (Json) ให้เป็น array ที่ใช้ได้ — ข้อมูลเก่าอาจไม่ครบรูป */
@@ -43,6 +46,7 @@ const toSourceTopics = (raw: unknown): SeoSourceTopic[] => {
  * - groupBy กับ findMany ยิงพร้อมกัน
  * @used-by {@link find-seo-article-overview.query.ts}
  * @related {@link find-seo-articles.action.ts}
+ * @invariant ตัวเลขสรุปต้องไม่นับบทความที่ถูกลบ ไม่งั้นยอดจะไม่ตรงกับจำนวนการ์ดที่เห็นในหน้ารายการ
  */
 export const findSeoArticleOverview = async (): Promise<ResponsePatternType<SeoArticleOverview>> => {
   const cookieStore = await cookies();
@@ -68,7 +72,6 @@ export const findSeoArticleOverview = async (): Promise<ResponsePatternType<SeoA
 
   try {
     const [grouped, recentArticles] = await Promise.all([
-      // ตัวเลขสรุปต้องไม่นับบทความที่ถูกลบ ไม่งั้นยอดจะไม่ตรงกับจำนวนการ์ดที่เห็นในหน้ารายการ
       prisma.seoArticle.groupBy({ by: ["status"], where: { deletedAt: null }, _count: { _all: true } }),
       prisma.seoArticle.findMany({
         where: { deletedAt: null },

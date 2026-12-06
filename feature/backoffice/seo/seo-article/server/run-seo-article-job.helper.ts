@@ -52,9 +52,9 @@ const RUNNERS: Record<SeoArticleJobType, SeoArticleJobRunner> = {
  * @returns ผลลัพธ์ของ job ใบนั้น
  * @used-by app/api/qstash/seo-article-generate/route.ts, {@link ./queue-seo-article-job.action.ts}
  * @related {@link ./seo-article-job-runner.type.ts}
+ * @why claim: มีแค่ผู้ชนะรายเดียวที่ได้ count > 0 — กัน QStash retry ทำให้ทำงานซ้ำ
  */
 export const runSeoArticleJob = async (seoArticleJobId: number): Promise<RunSeoArticleJobResult> => {
-  // claim: มีแค่ผู้ชนะรายเดียวที่ได้ count > 0 — กัน QStash retry ทำให้ทำงานซ้ำ
   const claimed = await prisma.seoArticleJob.updateMany({
     where: { seoArticleJobId, status: SeoArticleJobStatus.QUEUED },
     data: { status: SeoArticleJobStatus.RUNNING, startedAt: new Date() },

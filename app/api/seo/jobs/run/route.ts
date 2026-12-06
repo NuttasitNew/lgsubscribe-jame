@@ -2,7 +2,9 @@ import { after } from "next/server";
 import { cronAuthorized } from "@/lib/analytics/cron-auth";
 import { runSeoArticleJob } from "@/feature/backoffice/seo/seo-article/server/run-seo-article-job.helper";
 
-// งาน AI ยาวสุดราว 9 นาที (เก็บข้อมูลตารางเทียบ) — Pro + Fluid Compute ให้ได้ถึง 800 วินาทีต่อการเรียก
+/**
+ * @why งาน AI ยาวสุดราว 9 นาที (เก็บข้อมูลตารางเทียบ) — Pro + Fluid Compute ให้ได้ถึง 800 วินาทีต่อการเรียก
+ */
 export const maxDuration = 800;
 
 /**

@@ -211,12 +211,14 @@ const COMPARE_USAGE_RULES = `กติกาบทความเปรียบ
   ถ้ายอดเช่ารวมสูงกว่าราคาซื้อ ให้บอกตรง ๆ แล้วอธิบายว่าส่วนต่างแลกกับอะไร (ไม่ต้องจ่ายก้อน, บริการดูแล, ประกัน ตามที่ข้อมูลยืนยัน)
   แล้วเน้นว่าการเช่ากับ LG Subscribe คุ้มกับใครและเพราะอะไร — ห้ามบิดตัวเลขให้การเช่าดูถูกกว่าความจริง`;
 
+/**
+ * @why ข้อสรุปจากขั้น research เป็นกลาง (มีข้อดีของเจ้าอื่น) — ไม่ส่งให้ตัวเขียน เพราะบทความเขียนจากมุม LG ฝั่งเดียว
+ */
 const buildCompareMessage = (dataset: CompareDataset): string =>
   [
     `[ข้อมูลตารางเทียบ ณ ${dataset.asOf} — ช่องแรกคือของเรา]`,
     `แบรนด์: ${dataset.brands.join(" | ")}`,
     ...dataset.rows.map((row) => `- ${row.criterion}: ${row.cells.map((c, i) => `${dataset.brands[i]} = ${c.value}`).join(" ; ")}`),
-    // ข้อสรุปจากขั้น research เป็นกลาง (มีข้อดีของเจ้าอื่น) — ไม่ส่งให้ตัวเขียน เพราะบทความเขียนจากมุม LG ฝั่งเดียว
     ...(dataset.buyVsRent ? buildBuyVsRentLines(dataset.buyVsRent) : []),
   ].join("\n");
 
@@ -248,6 +250,9 @@ const buildBuyVsRentLines = (data: BuyVsRentDataset): string[] => {
  * @used-by {@link ./generate-seo-article-drafts.helper.ts}
  * @related {@link ./normalize-ai-blocks.helper.ts}, {@link ./detect-ai-tone-signals.helper.ts},
  *          {@link ../type/seo-article-block.type.ts}
+ * @why ตาข่ายรับท้าย: ลิงก์ออกได้แค่ lg.com / เว็บเรา — ตัดลิงก์คู่แข่งที่หลุดมา (ข้อความยังอยู่) แล้วเตือนคนรีวิว
+ * @why ตาข่ายรับท้าย: prompt สั่งให้เขียนเป็นความเรียงแล้ว แต่ถ้าโมเดลยังซอยเป็นรายการอยู่ ต้องให้คนรีวิวเห็น (เตือนอย่างเดียว ไม่ปัดตกบทความ — คนรีวิวเป็นคนตัดสินว่าจะแก้หรือสั่งเขียนใหม่)
+ * @why brief บังคับหมวดได้ — ผู้ใช้เลือกมาเองแล้วไม่ต้องให้ AI เดา
  */
 export const writeSeoArticle = async (params: {
   topic: SeoSourceTopic;
@@ -301,7 +306,6 @@ export const writeSeoArticle = async (params: {
   const withCompare = brief?.compare
     ? insertCompareBlocks(normalizedRaw.blocks, brief.compare, createId ?? createBlockId)
     : normalizedRaw.blocks;
-  // ตาข่ายรับท้าย: ลิงก์ออกได้แค่ lg.com / เว็บเรา — ตัดลิงก์คู่แข่งที่หลุดมา (ข้อความยังอยู่) แล้วเตือนคนรีวิว
   const { value: safeBlocks, removedHosts } = stripDisallowedLinks(withCompare);
   const normalized = {
     blocks: safeBlocks,
@@ -310,8 +314,6 @@ export const writeSeoArticle = async (params: {
       ...(removedHosts.length ? [`ตัดลิงก์ไปเว็บที่ไม่ใช่ lg.com ออก: ${removedHosts.join(", ")} — ตรวจว่าเนื้อหาไม่ได้อ้างเว็บนั้น`] : []),
     ],
   };
-  // ตาข่ายรับท้าย: prompt สั่งให้เขียนเป็นความเรียงแล้ว แต่ถ้าโมเดลยังซอยเป็นรายการอยู่ ต้องให้คนรีวิวเห็น
-  // (เตือนอย่างเดียว ไม่ปัดตกบทความ — คนรีวิวเป็นคนตัดสินว่าจะแก้หรือสั่งเขียนใหม่)
   const toneWarnings = detectAiToneSignals(normalized.blocks);
 
   return {
@@ -319,7 +321,6 @@ export const writeSeoArticle = async (params: {
     title: object.title,
     metaDescription: object.metaDescription,
     keywords: object.keywords,
-    // brief บังคับหมวดได้ — ผู้ใช้เลือกมาเองแล้วไม่ต้องให้ AI เดา
     category: brief?.category ?? object.category,
     blocks: normalized.blocks,
     faq: object.faq,

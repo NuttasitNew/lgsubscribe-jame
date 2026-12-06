@@ -1,5 +1,6 @@
-// Vercel groups days at UTC midnight. Keep its aggregate dates intact rather than
-// shifting an already aggregated day into Bangkok or summing daily unique users.
+/**
+ * @why Vercel groups days at UTC midnight. Keep its aggregate dates intact rather than shifting an already aggregated day into Bangkok or summing daily unique users.
+ */
 export type VercelDay = { day: string; visitors: number; pageviews: number };
 export type VercelPeriod = { start: string; end: string; visitors: number; pageviews: number };
 export type VercelHistory = {
@@ -83,6 +84,9 @@ export function parseVercelPeriod(raw: unknown, start: string, end: string) {
     pageviews: metric(response.data[0].pageviews),
   };
 }
+/**
+ * @invariant Never replace missing unique-period counts with a sum or with another source.
+ */
 export function summarizeVercelDays(
   rows: VercelDay[],
   start: string,
@@ -90,7 +94,6 @@ export function summarizeVercelDays(
   periods: VercelHistory["periods"],
 ) {
   const selected = rows.filter((row) => row.day >= start && row.day <= end);
-  // Never replace missing unique-period counts with a sum or with another source.
   const effectiveEnd = selected.at(-1)?.day;
   const period = periods.find((p) => p.start === start && p.end === effectiveEnd);
   return {

@@ -38,6 +38,8 @@ const TABS: { value: AskAnswerFaqStatus; label: string }[] = [
  * @related
  * - การ์ดต่อข้อ: {@link ask-answer-faq-card.tsx}
  * - runner: {@link ../server/run-write-faq-job.helper.ts}
+ * @invariant ข้อที่ติ๊กไว้แต่หลุดจากรายการไปแล้ว (เพิ่งเผยแพร่/ปัดตก) ต้องไม่ค้างอยู่ในชุดที่จะส่ง
+ * @why ยืนยันก่อนแปลทั้งหน้า (งานนี้ push ขึ้นเว็บทันที ไม่มีขั้นรีวิว)
  */
 export const AskAnswerFaqSection = ({ jobs }: { jobs: SeoArticleJobItem[] }) => {
   const [tab, setTab] = useState<AskAnswerFaqStatus>(AskAnswerFaqStatus.DRAFT);
@@ -53,7 +55,6 @@ export const AskAnswerFaqSection = ({ jobs }: { jobs: SeoArticleJobItem[] }) => 
 
   const faqs = useMemo(() => faqsRes?.data ?? [], [faqsRes]);
 
-  // ข้อที่ติ๊กไว้แต่หลุดจากรายการไปแล้ว (เพิ่งเผยแพร่/ปัดตก) ต้องไม่ค้างอยู่ในชุดที่จะส่ง
   const selectableIds = useMemo(() => new Set(faqs.map((faq) => faq.askAnswerFaqId)), [faqs]);
   const activeSelection = useMemo(
     () => selectedIds.filter((id) => selectableIds.has(id)),
@@ -68,7 +69,6 @@ export const AskAnswerFaqSection = ({ jobs }: { jobs: SeoArticleJobItem[] }) => 
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ===== Section: หัวเรื่อง + ปุ่มสั่งงาน ===== */}
       <Card className="flex flex-wrap items-center justify-between gap-3 p-3 md:p-4">
         <div className="flex items-start gap-3">
           <div className="rounded-lg bg-primary/10 p-2">
@@ -113,7 +113,6 @@ export const AskAnswerFaqSection = ({ jobs }: { jobs: SeoArticleJobItem[] }) => 
         </div>
       </Card>
 
-      {/* ===== Section: ยืนยันก่อนแปลทั้งหน้า (งานนี้ push ขึ้นเว็บทันที ไม่มีขั้นรีวิว) ===== */}
       {confirmingTranslate && (
         <Card className="border-amber-300 bg-amber-50 p-3 md:p-4">
           <p className="text-sm font-medium">แปลหน้า ถาม-ตอบ เป็นอังกฤษทั้งหน้า?</p>
@@ -139,7 +138,6 @@ export const AskAnswerFaqSection = ({ jobs }: { jobs: SeoArticleJobItem[] }) => 
         </Card>
       )}
 
-      {/* ===== Section: แท็บสถานะ + แถบเผยแพร่ ===== */}
       <Card className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 p-3">
         <Tabs value={tab} onValueChange={(value) => setTab(value as AskAnswerFaqStatus)}>
           <TabsList>
@@ -169,7 +167,6 @@ export const AskAnswerFaqSection = ({ jobs }: { jobs: SeoArticleJobItem[] }) => 
         )}
       </Card>
 
-      {/* ===== Section: รายการข้อ ===== */}
       <Card className="p-3 md:p-4">
         {isLoading ? (
           <div className="flex justify-center py-12">

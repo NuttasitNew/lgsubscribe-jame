@@ -105,6 +105,7 @@ function Steps({ current }: { current: 1 | 2 }) {
 /**
  * Shown instead of the price list: staff sign in with their own Google account (when configured),
  * then enter a valid access code.
+ * @why A full navigation: the API route redirects off-site to Google.
  */
 export function PriceListGate({
   google = null,
@@ -147,7 +148,6 @@ export function PriceListGate({
 
   async function switchAccount() {
     await fetch("/api/price-list/logout/", { method: "POST" }).catch(() => undefined);
-    // A full navigation: the API route redirects off-site to Google.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = "/api/price-list/google/";
   }

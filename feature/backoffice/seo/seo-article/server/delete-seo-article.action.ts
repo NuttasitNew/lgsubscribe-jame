@@ -31,6 +31,7 @@ interface DeleteSeoArticleParams {
  * @returns บทความที่ถูกลบ (สถานะเดิม + deletedAt)
  * @used-by {@link ../tanstack/delete-seo-article.mutation.ts}
  * @related {@link ./publish-seo-article.action.ts} (ตัว push ไฟล์ขึ้นเว็บ)
+ * @why บทความที่ขึ้นเว็บอยู่จะหายจาก /blog ทันทีที่ deletedAt ถูกตั้ง (หน้าเว็บกรอง deletedAt: null)
  */
 export const deleteSeoArticle = async (
   params: DeleteSeoArticleParams
@@ -70,7 +71,6 @@ export const deleteSeoArticle = async (
       return ResponsePattern.badRequest("[SEO-DEL-03] บทความนี้ถูกลบไปแล้ว");
     }
 
-    // บทความที่ขึ้นเว็บอยู่จะหายจาก /blog ทันทีที่ deletedAt ถูกตั้ง (หน้าเว็บกรอง deletedAt: null)
     const hiddenOnWeb = article.status === SeoArticleStatus.PUBLISHED;
 
     await prisma.seoArticle.update({

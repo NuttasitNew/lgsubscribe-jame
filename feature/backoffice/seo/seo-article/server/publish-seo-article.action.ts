@@ -22,6 +22,7 @@ interface PublishSeoArticleParams {
  * 3. วันเผยแพร่ครั้งแรกไม่ขยับเมื่อเผยแพร่ซ้ำ
  * 4. สำเร็จแล้ว revalidate /blog, /blog/<slug> และ sitemap ให้หน้าเว็บเห็นทันที
  * @used-by {@link publish-seo-article.mutation.ts}
+ * @why เผยแพร่ซ้ำไม่ขยับวันเผยแพร่ครั้งแรก
  */
 export const publishSeoArticle = async (params: PublishSeoArticleParams): Promise<ResponsePatternType<SeoArticle>> => {
   const cookieStore = await cookies();
@@ -59,7 +60,7 @@ export const publishSeoArticle = async (params: PublishSeoArticleParams): Promis
       return ResponsePattern.badRequest("[SEO-ART-22] เผยแพร่ได้เฉพาะร่าง (DRAFT) หรือบทความที่เผยแพร่แล้ว");
     }
 
-    const publishedAt = article.publishedAt ?? new Date(); // เผยแพร่ซ้ำไม่ขยับวันเผยแพร่ครั้งแรก
+    const publishedAt = article.publishedAt ?? new Date();
     const pageCheck = buildPublicBlogArticle({ ...article, publishedAt });
     if (!pageCheck.success) {
       log.error(`หน้าเว็บไม่ผ่านการตรวจ: ${pageCheck.detail}`);

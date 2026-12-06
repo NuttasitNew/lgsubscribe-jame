@@ -2,8 +2,6 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { isSubscribeDayActive, subscribeDayCampaign } from "@/lib/subscribe-day";
 
-// Older ads and shared links use the previous promotions' paths (/subscribe-day/, /subscribe-anniversary/);
-// send them (with their query, e.g. `kw`) to the current promotion while it runs.
 export default async function LegacySubscribeDayPage({
   searchParams,
 }: {

@@ -58,6 +58,7 @@ export interface CenterCropBox {
  * @returns กรอบ crop ที่กึ่งกลางภาพ
  * @throws [IMG-CR-02] ขนาดต้นฉบับหรืออัตราส่วนไม่ถูกต้อง
  * @used-by {@link ./crop-to-ratio.ts} (cropBufferToRatio)
+ * @why ต้นฉบับแบนกว่าเป้าหมาย → ความสูงคือด้านที่ใช้ได้เต็ม แล้วตัดความกว้าง
  */
 export const computeCenterCropBox = (sourceWidth: number, sourceHeight: number, targetRatio: number): CenterCropBox => {
   if (
@@ -73,7 +74,6 @@ export const computeCenterCropBox = (sourceWidth: number, sourceHeight: number, 
 
   const sourceRatio = sourceWidth / sourceHeight;
 
-  // ต้นฉบับแบนกว่าเป้าหมาย → ความสูงคือด้านที่ใช้ได้เต็ม แล้วตัดความกว้าง
   const cropWidth = sourceRatio > targetRatio ? Math.round(sourceHeight * targetRatio) : sourceWidth;
   const cropHeight = sourceRatio > targetRatio ? sourceHeight : Math.round(sourceWidth / targetRatio);
 

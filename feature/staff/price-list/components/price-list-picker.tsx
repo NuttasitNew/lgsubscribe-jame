@@ -15,6 +15,7 @@ const ALL = "ทั้งหมด";
 /**
  * Product picker dialog: search bar on top, category chips on row 2, product list below.
  * Full screen on phones, a tall centred panel from 768px.
+ * @invariant Typing searches every category: a chip picked earlier must not hide the match.
  */
 export function PriceListPicker({
   open,
@@ -62,7 +63,6 @@ export function PriceListPicker({
         >
           <DialogPrimitive.Title className="sr-only">เลือกสินค้า</DialogPrimitive.Title>
 
-          {/* Row 1: search */}
           <div className="flex items-center gap-2 border-b border-border bg-white px-3 py-3 md:px-4">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
@@ -73,7 +73,6 @@ export function PriceListPicker({
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
-                  // Typing searches every category: a chip picked earlier must not hide the match.
                   if (e.target.value.trim()) setCategory(ALL);
                 }}
                 onKeyDown={(e) => {
@@ -108,7 +107,6 @@ export function PriceListPicker({
             className="border-b border-border bg-white px-3 py-2 md:px-4"
           />
 
-          {/* Row 2: categories */}
           <div className="flex gap-2 overflow-x-auto border-b border-border bg-white px-3 py-2.5 [scrollbar-width:none] md:px-4">
             {categories.map((c) => (
               <button
@@ -128,7 +126,6 @@ export function PriceListPicker({
             ))}
           </div>
 
-          {/* Row 3: products */}
           <div className="flex-1 overflow-y-auto px-3 pb-6 pt-2 md:px-4">
             <p className="pb-2 text-xs text-muted-foreground" aria-live="polite">
               {visible.length} รุ่น · แตะสินค้าเพื่อใส่รายการและดูราคารวม · ปุ่ม −/+ ใส่หลายเครื่อง
@@ -192,7 +189,6 @@ export function PriceListPicker({
             </ul>
           </div>
 
-          {/* Done: go straight to the combined price once products are chosen */}
           {lines.length > 0 && (
             <div className="border-t border-border bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:px-4">
               <button

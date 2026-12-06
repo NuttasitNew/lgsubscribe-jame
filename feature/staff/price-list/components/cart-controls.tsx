@@ -72,6 +72,7 @@ export function QuantityStepper({
 /**
  * What is in the order right now: one entry per contract option with its quantity (− n +).
  * "row" = horizontal chips (page header); "list" = one row per item, stacked (picker dialog).
+ * @why Collapsed by default so the picked list doesn't push the products down.
  */
 export function SelectedBar({
   lines,
@@ -94,7 +95,6 @@ export function SelectedBar({
 }) {
   const [open, setOpen] = useState(false);
   if (lines.length === 0) return null;
-  // Group units by contract option, keeping the order they were first added.
   const groups = new Map<string, { item: PriceListItem; count: number }>();
   for (const l of lines) {
     const g = groups.get(l.item.id);
@@ -133,7 +133,6 @@ export function SelectedBar({
     return (
       <div className={cn("flex flex-col gap-1.5", className)}>
         <div className="flex items-center gap-2">
-          {/* Collapsed by default so the picked list doesn't push the products down. */}
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}

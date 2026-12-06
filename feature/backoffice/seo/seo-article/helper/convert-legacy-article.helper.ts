@@ -159,7 +159,10 @@ function collectRuns(nodes: HtmlNode[], format: RunFormat, warnings: string[]): 
   return runs;
 }
 
-/** แปลง `<li>` เป็นรายการใน list — li ที่ซ้อน list ข้างในจะถูกคลี่ออกมาเป็นรายการระดับเดียวกัน */
+/**
+ * แปลง `<li>` เป็นรายการใน list — li ที่ซ้อน list ข้างในจะถูกคลี่ออกมาเป็นรายการระดับเดียวกัน
+ * @why เนื้อหาที่หลุดออกมานอก <li> — ไม่ทิ้ง ให้เป็นรายการหนึ่ง
+ */
 function collectListItems(node: HtmlElementNode, warnings: string[]): SeoArticleListItem[] {
   const items: SeoArticleListItem[] = [];
 
@@ -194,7 +197,6 @@ function collectListItems(node: HtmlElementNode, warnings: string[]): SeoArticle
       continue;
     }
 
-    // เนื้อหาที่หลุดออกมานอก <li> — ไม่ทิ้ง ให้เป็นรายการหนึ่ง
     const runs = normalizeRuns(collectRuns([child], {}, warnings));
     if (runs.length > 0) items.push({ runs });
   }
@@ -202,7 +204,10 @@ function collectListItems(node: HtmlElementNode, warnings: string[]): SeoArticle
   return items;
 }
 
-/** แปลง `<table>` เป็นแถว/ช่อง — รองรับทั้งที่มีและไม่มี thead/tbody */
+/**
+ * แปลง `<table>` เป็นแถว/ช่อง — รองรับทั้งที่มีและไม่มี thead/tbody
+ * @why caption หรืออย่างอื่นในตาราง — เก็บเป็นแถวช่องเดียว ไม่ทิ้ง
+ */
 function collectTableRows(node: HtmlElementNode, warnings: string[]): SeoArticleTableRow[] {
   const rows: SeoArticleTableRow[] = [];
 
@@ -228,7 +233,6 @@ function collectTableRows(node: HtmlElementNode, warnings: string[]): SeoArticle
         continue;
       }
 
-      // caption หรืออย่างอื่นในตาราง — เก็บเป็นแถวช่องเดียว ไม่ทิ้ง
       const runs = normalizeRuns(collectRuns([child], {}, warnings));
       if (runs.length > 0) rows.push({ cells: [{ runs }] });
     }
@@ -249,6 +253,8 @@ function collectTableRows(node: HtmlElementNode, warnings: string[]): SeoArticle
  * @param options inject createId เพื่อให้ test deterministic
  * @returns block ที่แปลงได้ + warnings
  * @used-by {@link convertLegacyArticle}
+ * @why <li> ที่หลุดออกมานอก list — ทำเป็น bulletList รายการเดียว ไม่ทิ้ง
+ * @invariant tag ที่ไม่รู้จักซึ่งไม่มี block ข้างใน = ใช้กลางประโยค → ต้องอยู่ในย่อหน้าเดิม ห้าม flush ไม่งั้น "ก่อน<weird>กลาง</weird>หลัง" จะถูกหั่นเป็น 3 ย่อหน้า
  */
 export function convertHtmlToBlocks(html: string, options: ConvertHtmlOptions = {}): ConvertHtmlResult {
   const createId = options.createId ?? createBlockId;
@@ -313,7 +319,6 @@ export function convertHtmlToBlocks(html: string, options: ConvertHtmlOptions = 
         }
 
         case "li": {
-          // <li> ที่หลุดออกมานอก list — ทำเป็น bulletList รายการเดียว ไม่ทิ้ง
           flushPending();
           warnings.push("พบ <li> นอก <ul>/<ol> — แปลงเป็นรายการเดี่ยว");
           const runs = normalizeRuns(collectRuns(node.children, {}, warnings));
@@ -368,8 +373,6 @@ export function convertHtmlToBlocks(html: string, options: ConvertHtmlOptions = 
             warnings.push(`tag <${node.tag}> ไม่รองรับ — degrade เป็นย่อหน้า`);
           }
 
-          // tag ที่ไม่รู้จักซึ่งไม่มี block ข้างใน = ใช้กลางประโยค → ต้องอยู่ในย่อหน้าเดิม
-          // ห้าม flush ไม่งั้น "ก่อน<weird>กลาง</weird>หลัง" จะถูกหั่นเป็น 3 ย่อหน้า
           if (!isContainer && !containsBlockLevel(node)) {
             pending.push(...collectRuns(node.children, {}, warnings));
             break;

@@ -23,6 +23,9 @@ export function bestCombo(
   return findCombo(combos, customer, 0, today).combo;
 }
 
+/**
+ * @invariant The combo switch is live only once this order meets the rule for this customer type.
+ */
 export function PromoBar({
   combos,
   today,
@@ -44,7 +47,6 @@ export function PromoBar({
   units: number;
   className?: string;
 }) {
-  // The combo switch is live only once this order meets the rule for this customer type.
   const { combo, qualifies, unitsNeeded } = findCombo(combos, customer, units, today);
   const rule = combo
     ? customer === "new"

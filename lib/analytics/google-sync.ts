@@ -119,10 +119,12 @@ export function parseGoogleSnapshot(input: unknown): GoogleSnapshot {
   };
 }
 
+/**
+ * @why One atomic upsert per complete day; retries replace rather than add metrics.
+ */
 export async function saveGoogleSnapshot(snapshot: GoogleSnapshot) {
   const day = new Date(`${snapshot.day}T00:00:00Z`);
   const asOf = new Date(snapshot.asOf);
-  // One atomic upsert per complete day; retries replace rather than add metrics.
   const result = await getPrisma().$executeRaw`
     INSERT INTO "GoogleDailySnapshot" (id, provider, "externalId", day, currency, "timeZone", quality, "asOf", "syncedAt", rows)
     VALUES (gen_random_uuid()::text, ${snapshot.provider}, ${snapshot.externalId}, ${day}, ${snapshot.currency}, ${snapshot.timeZone}, ${snapshot.quality}, ${asOf}, NOW(), ${JSON.stringify(snapshot.rows)}::jsonb)

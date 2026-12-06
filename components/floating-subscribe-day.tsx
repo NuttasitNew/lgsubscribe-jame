@@ -19,12 +19,15 @@ import {
 import { siteConfig } from "@/lib/site";
 import { useTrackingConsent } from "@/lib/analytics/consent";
 
+/**
+ * @invariant Cached/server HTML stays closed; only the browser's current time can open it.
+ * @why The modal makes the page inert, so it must wait until the cookie banner has been answered.
+ * @invariant The campaign page already shows this artwork, so the modal would only cover it.
+ * @why Live counters can keep background sections exposed by aria-hidden. Native inert also removes those sections from assistive technology and interaction.
+ */
 export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
-  // Cached/server HTML stays closed; only the browser's current time can open it.
   const [isOpen, setIsOpen] = useState(false);
-  // The modal makes the page inert, so it must wait until the cookie banner has been answered.
   const consent = useTrackingConsent();
-  // The campaign page already shows this artwork, so the modal would only cover it.
   const pathname = usePathname();
   const onCampaignPage = isSubscribeDayPath(pathname);
   const dismissed = useRef(false);
@@ -88,8 +91,6 @@ export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
             event.preventDefault();
             previousFocus.current =
               document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            // Live counters can keep background sections exposed by aria-hidden. Native
-            // inert also removes those sections from assistive technology and interaction.
             const content = closeButton.current?.closest('[role="dialog"]');
             if (content) {
               background.current = Array.from(document.body.children)

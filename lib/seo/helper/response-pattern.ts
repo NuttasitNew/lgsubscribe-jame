@@ -1,15 +1,16 @@
-// Define a TypeScript type for the response pattern
 export type ResponsePatternType<T = any> = {
   status: "ok" | "notFound" | "error" | "unauthorized" | "forbidden" | "validationError" | "Bad Request";
   message: string;
   data: T;
 };
 
-// ResponsePatternType utility functions
+/**
+ * @why Ensure data is not null
+ */
 export const ResponsePattern = {
   ok: <T = any>(message = "Success", data: T): ResponsePatternType<T> => {
     if (data === null) {
-      throw new Error("ResponsePattern.ok data must not be null"); // Ensure data is not null
+      throw new Error("ResponsePattern.ok data must not be null");
     }
     return {
       status: "ok",
@@ -54,9 +55,4 @@ export const ResponsePattern = {
     data,
   }),
 
-  // custom: <T = any>(status: string, message: string, data: any = null): ResponsePatternType<T> => ({
-  //   status,
-  //   message,
-  //   data,
-  // }),
 };

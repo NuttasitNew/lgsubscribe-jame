@@ -7,15 +7,21 @@ import { fileLogger } from "@/lib/seo/logger";
 import prisma from "@/lib/seo/prisma";
 import { SeoArticleImage, SeoArticleImagePlacement } from "@prisma/client";
 
-/** รูป 1 ใบในคลัง + ชื่อบทความต้นทาง (มีเฉพาะแท็บ "จากบทความอื่น") */
+/**
+ * รูป 1 ใบในคลัง + ชื่อบทความต้นทาง (มีเฉพาะแท็บ "จากบทความอื่น")
+ * @why ชื่อบทความที่วาดใบนี้ — บอกผู้ใช้ว่ารูปมาจากเรื่องไหน
+ */
 export interface SeoArticleImageItem extends SeoArticleImage {
-  articleTitle: string; // ชื่อบทความที่วาดใบนี้ — บอกผู้ใช้ว่ารูปมาจากเรื่องไหน
+  articleTitle: string;
 }
 
-/** คลังรูปแยก 2 กอง ตามที่หน้าแก้ไขต้องแสดงเป็นคนละแท็บ */
+/**
+ * คลังรูปแยก 2 กอง ตามที่หน้าแก้ไขต้องแสดงเป็นคนละแท็บ
+ * @why รูปจากบทความอื่น — หยิบมาใช้ซ้ำได้ ไม่ต้องเสียค่า gen ใหม่
+ */
 export interface SeoArticleImageLibrary {
-  ownImages: SeoArticleImageItem[]; // รูปที่วาดให้บทความนี้
-  otherImages: SeoArticleImageItem[]; // รูปจากบทความอื่น — หยิบมาใช้ซ้ำได้ ไม่ต้องเสียค่า gen ใหม่
+  ownImages: SeoArticleImageItem[];
+  otherImages: SeoArticleImageItem[];
 }
 
 interface FindSeoArticleImagesParams {
@@ -41,6 +47,7 @@ const OTHER_IMAGE_LIMIT = 60;
  * @returns คลังรูป 2 กอง (ownImages / otherImages)
  * @used-by {@link ../tanstack/find-seo-article-images.query.ts}
  * @related {@link ./record-article-image.helper.ts}
+ * @why 2 ชุดยิงพร้อมกัน — คนละเงื่อนไข ไม่มีอันไหนต้องรอผลอีกอัน
  */
 export const findSeoArticleImages = async (
   params: FindSeoArticleImagesParams
@@ -67,7 +74,6 @@ export const findSeoArticleImages = async (
   });
 
   try {
-    // 2 ชุดยิงพร้อมกัน — คนละเงื่อนไข ไม่มีอันไหนต้องรอผลอีกอัน
     const [own, others] = await Promise.all([
       prisma.seoArticleImage.findMany({
         where: { seoArticleId: params.seoArticleId, placement: params.placement },

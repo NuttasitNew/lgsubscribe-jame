@@ -8,7 +8,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
+/**
+ * @why Login is public. All internal pages live inside (protected) and verify sessions.
+ */
 export default function ProtectedBackofficeLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Login is public. All internal pages live inside (protected) and verify sessions.
   return <>{children}</>;
 }

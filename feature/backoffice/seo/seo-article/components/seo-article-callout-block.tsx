@@ -43,6 +43,7 @@ const CALLOUT_VARIANT_UI: Record<
  * @related
  * - สเปก block: {@link ../type/seo-article-block.type.ts}
  * - schema ของ editor: {@link seo-article-editor-schema.ts}
+ * @invariant contentEditable=false กันไม่ให้ ProseMirror มองปุ่มเป็นเนื้อหาที่พิมพ์ทับได้
  */
 export const seoArticleCalloutBlock = createReactBlockSpec(
   {
@@ -66,7 +67,6 @@ export const seoArticleCalloutBlock = createReactBlockSpec(
           <button
             type="button"
             title={`โทน: ${ui.label} (คลิกเพื่อเปลี่ยน)`}
-            // contentEditable=false กันไม่ให้ ProseMirror มองปุ่มเป็นเนื้อหาที่พิมพ์ทับได้
             contentEditable={false}
             className="h-fit shrink-0 rounded p-0.5 hover:bg-black/5"
             onClick={() => editor.updateBlock(block, { props: { variant: nextVariant } })}

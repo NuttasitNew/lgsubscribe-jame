@@ -7,8 +7,9 @@ import type { HurryWebBlogFileV2 } from "@/feature/backoffice/seo/seo-article/se
 import { formatThaiDate } from "@/feature/public/blog/lib/blog-dates";
 import { siteConfig } from "@/lib/site";
 
-// Section HTML comes from renderBlocksToSections: every text run is escaped and links pass
-// toSafeArticleHref, so it contains only the tags that renderer emits (p, h3, ul/ol, table, strong, em, a, hr, blockquote).
+/**
+ * @invariant Section HTML comes from renderBlocksToSections: every text run is escaped and links pass toSafeArticleHref, so it contains only the tags that renderer emits (p, h3, ul/ol, table, strong, em, a, hr, blockquote).
+ */
 const articleBody =
   "text-[1.0625rem] leading-8 text-neutral-700 [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-4 [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-neutral-900 [&_hr]:my-8 [&_li]:mt-2 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-4 [&_strong]:text-neutral-900 [&_table]:mt-5 [&_table]:w-full [&_table]:border-collapse [&_table]:text-sm [&_td]:border [&_td]:border-neutral-200 [&_td]:p-3 [&_th]:border [&_th]:border-neutral-200 [&_th]:bg-neutral-50 [&_th]:p-3 [&_th]:text-left [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6";
 

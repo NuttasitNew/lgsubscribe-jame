@@ -3,11 +3,14 @@ import { listPublishedBlogArticlesForCachedPage } from "@/feature/backoffice/seo
 import { allProducts } from "@/lib/catalog-products";
 import { siteConfig } from "@/lib/site";
 
-// Static pages + products are fixed per deploy; /blog articles come from the database and
-// publishing revalidates /sitemap.xml, so there is no timed regeneration.
+/**
+ * @why Static pages + products are fixed per deploy; /blog articles come from the database and publishing revalidates /sitemap.xml, so there is no timed regeneration.
+ */
 export const revalidate = false;
 
-// สำคัญ: sitemap นี้มีไว้สำหรับหน้า public เท่านั้น ห้ามเพิ่ม /backoffice หรือหน้าภายในทุกกรณี แม้เปิด Auth แล้ว
+/**
+ * @invariant สำคัญ: sitemap นี้มีไว้สำหรับหน้า public เท่านั้น ห้ามเพิ่ม /backoffice หรือหน้าภายในทุกกรณี แม้เปิด Auth แล้ว
+ */
 const staticPages = [
   "",
   "/products/",

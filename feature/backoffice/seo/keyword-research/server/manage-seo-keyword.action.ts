@@ -76,6 +76,7 @@ export const queueWriteFromKeyword = async (params: {
  * @description เปลี่ยนสถานะ/ชนิดบทความของคำค้น — เล่น (TRACKING) / ไม่เอา (DISMISSED) / กลับเป็นข้อเสนอ
  * @access seo.manage
  * @logic DISMISSED ไม่ลบแถว เพื่อให้ AI research รอบหน้าไม่เสนอคำเดิมวนกลับมา
+ * @why เปลี่ยนชนิดบทความ = ผล research เดิมใช้ไม่ได้ (SERP ล้วน vs ตารางเทียบ)
  */
 export const updateSeoKeyword = async (params: {
   seoKeywordId: number;
@@ -95,7 +96,6 @@ export const updateSeoKeyword = async (params: {
     where: { seoKeywordId: params.seoKeywordId },
     data: {
       ...(params.status ? { status: params.status } : {}),
-      // เปลี่ยนชนิดบทความ = ผล research เดิมใช้ไม่ได้ (SERP ล้วน vs ตารางเทียบ)
       ...(params.articleType ? { articleType: params.articleType, serpBrief: Prisma.DbNull, serpAnalyzedAt: null } : {}),
       ...(params.seoArticleId !== undefined ? { seoArticleId: params.seoArticleId } : {}),
     },

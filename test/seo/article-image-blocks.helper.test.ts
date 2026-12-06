@@ -64,6 +64,9 @@ describe("countArticleImageBlocks", () => {
   });
 });
 
+/**
+ * @why ของเดิมไม่ถูกแก้
+ */
 describe("removeArticleImageBlocks", () => {
   it("ลบบล็อกรูปออกหมดโดยไม่แตะบล็อกอื่นและไม่แก้ array เดิม", () => {
     const blocks = [...buildArticle(), image("i1", "https://cdn/a.webp")];
@@ -71,15 +74,18 @@ describe("removeArticleImageBlocks", () => {
 
     expect(result).toHaveLength(blocks.length - 1);
     expect(result.some((block) => block.type === "image")).toBe(false);
-    expect(blocks).toHaveLength(7); // ของเดิมไม่ถูกแก้
+    expect(blocks).toHaveLength(7);
   });
 });
 
+/**
+ * @why หัวข้อที่ใช้ได้คือ index 0 กับ 2 → แทรกที่ 1 กับ 3, หัวข้อ index 4 (CTA) ถูกเว้น
+ * @invariant โควตา 2 ใบ มีอยู่แล้ว 1 → เหลือ 1 และต้องเป็นหัวข้อสองเท่านั้น
+ */
 describe("planArticleImageSlots", () => {
   it("วางรูปใต้หัวข้อ level 2 และเว้นหัวข้อสุดท้ายที่เป็น CTA", () => {
     const slots = planArticleImageSlots(buildArticle());
 
-    // หัวข้อที่ใช้ได้คือ index 0 กับ 2 → แทรกที่ 1 กับ 3, หัวข้อ index 4 (CTA) ถูกเว้น
     expect(slots).toEqual([
       { insertAt: 1, heading: "คราบฉี่บนที่นอนกำจัดยากเพราะอะไร" },
       { insertAt: 3, heading: "ขั้นตอนทำความสะอาดด้วยตัวเอง" },
@@ -107,7 +113,6 @@ describe("planArticleImageSlots", () => {
       paragraph("p3", "CTA"),
     ];
 
-    // โควตา 2 ใบ มีอยู่แล้ว 1 → เหลือ 1 และต้องเป็นหัวข้อสองเท่านั้น
     expect(planArticleImageSlots(blocks)).toEqual([{ insertAt: 4, heading: "หัวข้อสอง" }]);
   });
 
