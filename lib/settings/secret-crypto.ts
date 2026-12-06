@@ -1,7 +1,8 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
-// Format: v1:<iv>:<auth tag>:<ciphertext>, base64url. The secret's name is bound as
-// additional authenticated data, so a ciphertext copied onto another key fails to decrypt.
+/**
+ * @why Format: v1:<iv>:<auth tag>:<ciphertext>, base64url. The secret's name is bound as additional authenticated data, so a ciphertext copied onto another key fails to decrypt.
+ */
 const VERSION = "v1";
 
 /** SETTINGS_ENCRYPTION_KEY: 32 random bytes as 64 hex chars or base64 (`openssl rand -base64 32`). */
@@ -29,12 +30,14 @@ export function encryptSecret(name: string, plaintext: string) {
     .join(":");
 }
 
+/**
+ * @why Refuse truncated tags: GCM would otherwise accept a shorter, forgeable tag.
+ */
 export function decryptSecret(name: string, stored: string) {
   const [version, iv, tag, ciphertext] = stored.split(":");
   if (version !== VERSION || !iv || !tag || ciphertext === undefined)
     throw new Error("Unknown secret format");
   const authTag = Buffer.from(tag, "base64url");
-  // Refuse truncated tags: GCM would otherwise accept a shorter, forgeable tag.
   if (authTag.length !== 16) throw new Error("Invalid secret tag");
   const decipher = createDecipheriv("aes-256-gcm", requireKey(), Buffer.from(iv, "base64url"), {
     authTagLength: 16,

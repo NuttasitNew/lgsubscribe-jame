@@ -85,6 +85,9 @@ describe("convertLegacyArticle - โครงสร้างผลลัพธ�
   });
 });
 
+/**
+ * @why run ที่ format เหมือนกันถูกรวมเป็นตัวเดียว
+ */
 describe("convertHtmlToBlocks - tag ที่ต้องรองรับ", () => {
   const convert = (html: string) => convertHtmlToBlocks(html, { createId: createSequentialId() });
 
@@ -100,7 +103,7 @@ describe("convertHtmlToBlocks - tag ที่ต้องรองรับ", ()
       type: "paragraph",
       runs: [
         { text: "ปกติ" },
-        { text: "หนาหนาอีก", bold: true }, // run ที่ format เหมือนกันถูกรวมเป็นตัวเดียว
+        { text: "หนาหนาอีก", bold: true },
       ],
     });
   });

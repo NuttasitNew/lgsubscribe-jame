@@ -11,12 +11,13 @@ vi.mock("@/feature/backoffice/seo/seo-article/server/public-blog-article.helper"
   listPublishedBlogArticlesForCachedPage: async () => [],
 }));
 
-// Absent from the December price list (withdrawn since November).
 const removedModels = ["100QNED86BS", "DFC335HM", "DFC533FV", "GRAB", "BOUNCE"];
 
-// Listed in December with December artwork (FX1414R2KA/S2KA new, GN-V389FQEF back).
 const keptModels = ["FX1414R2KA", "FX1414S2KA", "GN-V389FQEF", "B52APGAM", "FV1413S2BA", "75QNED86BSA", "27GX704A-B", "STAGE301", "STAGE501", "100MRGB96BS"];
 
+/**
+ * @invariant "GRAB" still finds the monitor bundle 32U889.GRAB, so check the exact model only.
+ */
 describe("December sales catalog", () => {
   it("publishes only the models still in the December price list", () => {
     expect(decSubscriptionCampaignProducts).toHaveLength(64);
@@ -30,7 +31,6 @@ describe("December sales catalog", () => {
 
   it.each(removedModels)("removes %s from listings, search, static detail routes and sitemap", async (model) => {
     expect(allProducts.some((product) => product.model === model)).toBe(false);
-    // "GRAB" still finds the monitor bundle 32U889.GRAB, so check the exact model only.
     expect(filterCatalogProducts(model).some((item) => item.model === model)).toBe(false);
     const slug = `lg-${model.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
     expect(generateStaticParams()).not.toContainEqual({ slug });

@@ -12,8 +12,8 @@ import { describeGoogleAdsError } from "./describe-google-ads-error";
 /** ผลรอบ sync คลังคำค้นจาก Keyword Planner */
 export interface SyncKeywordIdeasResult {
   status: "SUCCESS" | "PARTIAL" | "FAILED";
-  categories: number; // จำนวนหมวดที่ยิงสำเร็จ
-  keywords: number; // จำนวนคำที่ upsert ลงตาราง
+  categories: number;
+  keywords: number;
   failedCategories: { categoryCode: string; message: string }[];
 }
 
@@ -55,7 +55,7 @@ const enumName = (enumObj: Record<number, string>, v: unknown): string => {
 /** 1 เดือนของยอดค้นหาย้อนหลัง — เก็บลง monthlyVolumes (Json) */
 interface MonthlyVolume {
   year: number;
-  month: string; // ชื่อเดือนภาษาอังกฤษจาก enum ของ Google เช่น "JANUARY"
+  month: string;
   searches: number;
 }
 
@@ -154,6 +154,11 @@ const buildCategorySeeds = (category: CatalogCategory): string[] => {
   return seeds;
 };
 
+/**
+ * @why cast: type ของ request เป็น protobuf message ที่บังคับครบทุก field (page_token/toJSON ฯลฯ) ทั้งที่ API รับเฉพาะ field ที่ส่งไปจริง — ตามแนวเดียวกับ mutate.ts
+ * @why Prisma Json รับ InputJsonValue ซึ่ง interface ที่ประกาศเองเข้าไม่ได้ (ไม่มี index signature)
+ * @why Account-wide planning access cannot improve by retrying every category; avoid quota noise.
+ */
 export const syncKeywordIdeas = async (options?: { categoryCodes?: string[] }): Promise<SyncKeywordIdeasResult> => {
   const categories = listCatalogCategories().filter(
     (category) => !options?.categoryCodes?.length || options.categoryCodes.includes(category.categoryCode)
@@ -179,8 +184,6 @@ export const syncKeywordIdeas = async (options?: { categoryCodes?: string[] }): 
         continue;
       }
 
-      // cast: type ของ request เป็น protobuf message ที่บังคับครบทุก field (page_token/toJSON ฯลฯ)
-      // ทั้งที่ API รับเฉพาะ field ที่ส่งไปจริง — ตามแนวเดียวกับ mutate.ts
       const response = await customer.keywordPlanIdeas.generateKeywordIdeas({
         customer_id: customerId,
         language: LANGUAGE_THAI,
@@ -193,7 +196,6 @@ export const syncKeywordIdeas = async (options?: { categoryCodes?: string[] }): 
       const ideas = mapKeywordIdeas(response.results ?? []);
 
       for (const idea of ideas) {
-        // Prisma Json รับ InputJsonValue ซึ่ง interface ที่ประกาศเองเข้าไม่ได้ (ไม่มี index signature)
         const monthlyVolumes = idea.monthlyVolumes as unknown as Prisma.InputJsonValue;
 
         const existing = await prisma.seoKeywordIdea.findUnique({
@@ -237,7 +239,6 @@ export const syncKeywordIdeas = async (options?: { categoryCodes?: string[] }): 
       const message = describeGoogleAdsError(error);
       console.error(`[GADS-KWI-02] หมวด ${category.categoryCode} sync ไม่สำเร็จ:`, message);
       failedCategories.push({ categoryCode: category.categoryCode, message });
-      // Account-wide planning access cannot improve by retrying every category; avoid quota noise.
       if (/DEVELOPER_TOKEN_NOT_APPROVED|not allowed for use with explorer access/i.test(message)) break;
     }
   }

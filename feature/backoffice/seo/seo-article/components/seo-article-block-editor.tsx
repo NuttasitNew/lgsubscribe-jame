@@ -2,7 +2,6 @@
 
 import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
-// ต้อง import หลัง style.css ของ BlockNote เสมอ — ไฟล์นี้เขียนทับขนาดหัวข้อให้เท่าเว็บจริง
 import "./seo-article-document.css";
 
 import React, { useEffect, useState } from "react";
@@ -16,7 +15,10 @@ import type { SeoArticleBlock } from "../type/seo-article-block.type";
 import { seoArticleEditorSchema } from "./seo-article-editor-schema";
 import { getSeoArticleSlashMenuItems } from "./seo-article-slash-menu-items";
 
-/** ระยะห่างขอบจอที่เมนู "/" ต้องเหลือไว้ (ค่าเดียวกับที่ BlockNote ใช้) */
+/**
+ * ระยะห่างขอบจอที่เมนู "/" ต้องเหลือไว้ (ค่าเดียวกับที่ BlockNote ใช้)
+ * @why ต้อง import หลัง style.css ของ BlockNote เสมอ — ไฟล์นี้เขียนทับขนาดหัวข้อให้เท่าเว็บจริง
+ */
 const MENU_VIEWPORT_PADDING = 10;
 
 /**
@@ -64,6 +66,7 @@ interface SeoArticleBlockEditorProps {
  * @dependencies @blocknote/core, @blocknote/react, @blocknote/mantine
  * @related
  * - แปลงสองทาง: {@link @/lib/seo/helper/convert-seo-blocks-to-editor}, {@link @/lib/seo/helper/convert-editor-to-seo-blocks}
+ * @why รอให้กล่อง portal ถูกสร้างก่อน — ถ้าปล่อยเป็น null ระหว่างนั้น BlockNote จะแขวนเมนูที่ body เปล่าแล้วเมนูจะใส
  */
 const SeoArticleBlockEditor = ({ initialBlocks, onChangeAction }: SeoArticleBlockEditorProps) => {
   const editor = useCreateBlockNote({
@@ -103,7 +106,6 @@ const SeoArticleBlockEditor = ({ initialBlocks, onChangeAction }: SeoArticleBloc
       filePanel={false}
       onChange={() => onChangeAction(convertEditorToSeoBlocks(editor.document as unknown as EditorBlock[]))}
     >
-      {/* รอให้กล่อง portal ถูกสร้างก่อน — ถ้าปล่อยเป็น null ระหว่างนั้น BlockNote จะแขวนเมนูที่ body เปล่าแล้วเมนูจะใส */}
       {menuPortal && (
         <SuggestionMenuController
           triggerCharacter="/"

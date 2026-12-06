@@ -37,6 +37,7 @@ export interface SaveSeoArticleDraftResult {
  * @returns เวลาที่เซฟร่าง + updatedAt ใหม่ของแถว
  * @used-by {@link ../tanstack/save-seo-article-draft.mutation.ts}
  * @related {@link ./discard-seo-article-draft.action.ts}, {@link ../helper/read-seo-article-draft.helper.ts}
+ * @why autosave ยิงถี่มาก — ไม่เปิด log session ที่นี่ ไม่งั้น log ท่วมโดยไม่ได้ข้อมูลอะไรเพิ่ม
  */
 export const saveSeoArticleDraft = async (
   params: SaveSeoArticleDraftParams
@@ -56,7 +57,6 @@ export const saveSeoArticleDraft = async (
     return ResponsePattern.forbidden("[SEO-DRAFT-01] เฉพาะ super-admin เท่านั้น");
   }
 
-  // autosave ยิงถี่มาก — ไม่เปิด log session ที่นี่ ไม่งั้น log ท่วมโดยไม่ได้ข้อมูลอะไรเพิ่ม
   const parsed = seoArticleBlockContentSchema.safeParse(params.snapshot?.content);
   if (!parsed.success) {
     return ResponsePattern.badRequest(

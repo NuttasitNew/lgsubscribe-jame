@@ -81,6 +81,29 @@ interface SeoArticleEditorPageProps {
  * @related
  * - เทียบเนื้อหา: {@link @/lib/seo/helper/is-seo-article-edit-equal}
  * - ด่านตรวจก่อนบันทึก: {@link @/lib/seo/helper/validate-seo-article-edit}
+ * @why งาน gen รูปยกชุดอยู่ในคิว — ปุ่มจึงหมุนตามสถานะใน DB ไม่ใช่ isPending (สั่งแล้วกด back ออกไปหน้ารายการ เปิดกลับเข้ามาใหม่ ปุ่มก็ยังหมุนต่อจนงานจบจริง)
+ * @why โหลดบทความเข้า store ครั้งเดียวต่อบทความ — ถ้า sync ทุกครั้งที่ query refetch งานที่แก้ค้างไว้จะหาย
+ * @why meta EN อ่านแบบไม่ผูก type ของ Prisma — คอลัมน์ชุดนี้เพิ่งเพิ่ม แถวเก่าทั้งหมดยังเป็น null
+ * @why server แปลงบทความโครงเก่าเป็นบล็อกมาให้แล้ว (ฐานยังเก็บของเดิมจนกว่าจะกดบันทึก)
+ * @why ร่างค้างมาจากฐาน (ไม่ใช่ localStorage แล้ว) — ข้ามเครื่องได้ และไม่หายแม้ล้าง cache ร่างที่เก่ากว่าเนื้อจริงจะถูกพักไว้ให้ผู้ใช้เลือกเอง ไม่กู้ทับเงียบ ๆ (งาน AI gen รูปยกชุดเขียน contentJson ตรง ๆ ร่างเก่าทับ = รูปที่ gen ไปหายตอนกดบันทึก)
+ * @why ยังไม่มีร่างในฐาน = อาจเป็นเครื่องที่มีร่างเก่าค้างใน localStorage จากก่อนย้ายมาเก็บในฐาน อ่านขึ้นมาใช้แทนครั้งเดียว (helper ลบ key ให้แล้ว) — autosave รอบแรกจะดันขึ้นฐานเอง
+ * @why ล้าง store ตอนออกจากหน้า — ค่าที่ค้างไว้จะทำให้ปุ่ม "สร้างรูปใหม่" ของหน้ารายการถูกปิดค้าง
+ * @why บทความที่เผยแพร่แล้ว = บันทึกแล้วขึ้นเว็บทันที → ต้องผ่านหน้ายืนยันก่อนเสมอ
+ * @why meta EN — ว่าง = บทความไทยล้วน ส่ง null ให้ฐานเคลียร์ค่าเดิม (ไม่ใช่สตริงว่างที่เว็บจะเผลอเปิดหน้า /en ให้)
+ * @why เก็บ updatedAt ใหม่ไว้ใช้เซฟรอบถัดไป ไม่งั้นกดบันทึกครั้งที่ 2 จะเจอ "มีคนแก้แซง"
+ * @why บทความที่อยู่บนเว็บแล้ว: บันทึกลงฐานอย่างเดียวยังไม่ขึ้นเว็บ ต้อง push ทับไฟล์เดิมต่อ
+ * @why ปิดหน้าแก้ไขหลังลบสำเร็จ — ค้างอยู่ต่อไม่ได้ เพราะ query ของบทความนี้จะกลายเป็น 404 ทันที
+ * @why updatedAt ขยับจากการล้างร่าง — ไม่รับค่าใหม่ การกดบันทึกครั้งถัดไปจะถูกตีกลับว่าชนกับตัวเอง
+ * @why ตัวแก้ไขเป็น uncontrolled ต้อง remount ถึงจะรับเนื้อหาชุดใหม่
+ * @why แยกออกจากปุ่มบันทึกให้ชัด และไม่ใช่ปุ่มทึบสีแดง — ลบเป็นงานที่ไม่ควรกดโดนโดยบังเอิญ
+ * @why สร้างรูปทั้งบทความ — ปิดไว้ตอนมีร่างค้าง เพราะ action เขียน contentJson ในฐานทับทั้งก้อน
+ * @why ผืนเอกสารตรึงที่ max-w-4xl อยู่แล้ว จอยิ่งกว้างยิ่งเหลือที่ว่างสองข้าง → ยกให้คอลัมน์ SEO กว้างขึ้นตามจอ
+ * @why ผืนกระดาษบทความ — เรียงตามลำดับที่ผู้อ่านเห็นจริงบนเว็บ ไม่แยกเป็นการ์ดย่อย
+ * @invariant ห้ามใส่ overflow-hidden ที่การ์ดนี้ — จะตัดเมนู “/” และแถบจัดรูปแบบของโปรแกรมแก้ไขที่ลอยออกนอกขอบ
+ * @why คอลัมน์ขวา: ข้อมูลที่ผู้อ่านไม่เห็นบนหน้าเว็บ — จอเล็กกว่า lg จะไหลลงไปต่อท้ายเอกสาร ไม่บังเนื้อหา
+ * @why หน้าอังกฤษเป็นของเสริมรายบทความ — วางต่อจาก SEO ไทย และพับเก็บเองเมื่อยังไม่มีข้อมูล
+ * @why key เดียวกับตัวแก้ไขบล็อก — ตอน "ทิ้งที่แก้"/กู้ร่างเก่า draft ถูกสลับทั้งก้อน ช่องคำค้นที่เก็บข้อความดิบไว้ใน state ของตัวเองต้อง remount ตาม ไม่งั้นจะค้างค่าเก่า
+ * @why วิธีพิมพ์อยู่ล่างสุด — เป็นแผงอ้างอิงที่เปิดดูเป็นครั้งคราว ไม่ควรกินที่บนสุดเหนือของที่ต้องแก้ทุกวัน
  */
 export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditorPageProps) => {
   const { data: detailResponse, isLoading } = useFindSeoArticleDetail(seoArticleId);
@@ -91,8 +114,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
   const { mutate: saveDraft } = useSaveSeoArticleDraft();
   const { mutate: discardDraft } = useDiscardSeoArticleDraft();
 
-  // งาน gen รูปยกชุดอยู่ในคิว — ปุ่มจึงหมุนตามสถานะใน DB ไม่ใช่ isPending
-  // (สั่งแล้วกด back ออกไปหน้ารายการ เปิดกลับเข้ามาใหม่ ปุ่มก็ยังหมุนต่อจนงานจบจริง)
   const { data: jobResult } = useFindSeoArticleJobs();
   const jobs = useMemo(() => (jobResult?.status === "ok" ? (jobResult.data?.jobs ?? []) : []), [jobResult]);
   const isGeneratingImages =
@@ -138,12 +159,10 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
   const [editorVersion, setEditorVersion] = useState(0);
   const loadedArticleIdRef = useRef<number | null>(null);
 
-  // โหลดบทความเข้า store ครั้งเดียวต่อบทความ — ถ้า sync ทุกครั้งที่ query refetch งานที่แก้ค้างไว้จะหาย
   useEffect(() => {
     if (!article || !detail || loadedArticleIdRef.current === article.seoArticleId) return;
     loadedArticleIdRef.current = article.seoArticleId;
 
-    // meta EN อ่านแบบไม่ผูก type ของ Prisma — คอลัมน์ชุดนี้เพิ่งเพิ่ม แถวเก่าทั้งหมดยังเป็น null
     const enMeta = readSeoArticleEnMeta(article);
 
     const snapshot: SeoArticleEditSnapshot = {
@@ -152,7 +171,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
       metaDescription: article.metaDescription,
       keywords: article.keywords,
       targetKeyword: article.targetKeyword,
-      // server แปลงบทความโครงเก่าเป็นบล็อกมาให้แล้ว (ฐานยังเก็บของเดิมจนกว่าจะกดบันทึก)
       content: detail.content,
       titleEn: enMeta.titleEn,
       metaDescriptionEn: enMeta.metaDescriptionEn,
@@ -161,13 +179,8 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
 
     setExpectedUpdatedAt(article.updatedAt);
 
-    // ร่างค้างมาจากฐาน (ไม่ใช่ localStorage แล้ว) — ข้ามเครื่องได้ และไม่หายแม้ล้าง cache
-    // ร่างที่เก่ากว่าเนื้อจริงจะถูกพักไว้ให้ผู้ใช้เลือกเอง ไม่กู้ทับเงียบ ๆ
-    // (งาน AI gen รูปยกชุดเขียน contentJson ตรง ๆ ร่างเก่าทับ = รูปที่ gen ไปหายตอนกดบันทึก)
     const pending = readSeoArticleDraft(article);
 
-    // ยังไม่มีร่างในฐาน = อาจเป็นเครื่องที่มีร่างเก่าค้างใน localStorage จากก่อนย้ายมาเก็บในฐาน
-    // อ่านขึ้นมาใช้แทนครั้งเดียว (helper ลบ key ให้แล้ว) — autosave รอบแรกจะดันขึ้นฐานเอง
     const legacy = pending.snapshot ? null : readLegacyLocalDraft(article.seoArticleId);
     const restored = pending.snapshot
       ? { snapshot: pending.snapshot, savedAt: pending.savedAt!, isOutdated: pending.isOutdated }
@@ -183,7 +196,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
     setEditorVersion((version) => version + 1);
   }, [article, detail, openEditor]);
 
-  // ล้าง store ตอนออกจากหน้า — ค่าที่ค้างไว้จะทำให้ปุ่ม "สร้างรูปใหม่" ของหน้ารายการถูกปิดค้าง
   useEffect(() => () => closeEditor(), [closeEditor]);
 
   const isPublished = article?.status === SeoArticleStatus.PUBLISHED;
@@ -226,7 +238,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
       return;
     }
 
-    // บทความที่เผยแพร่แล้ว = บันทึกแล้วขึ้นเว็บทันที → ต้องผ่านหน้ายืนยันก่อนเสมอ
     if (isPublished && step !== "confirm-publish") {
       setStep("confirm-publish");
       return;
@@ -242,7 +253,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
         metaDescription: draft.metaDescription.trim(),
         targetKeyword: draft.targetKeyword === undefined ? undefined : draft.targetKeyword?.trim() || null,
         keywords: draft.keywords.map((keyword) => keyword.trim()).filter(Boolean),
-        // meta EN — ว่าง = บทความไทยล้วน ส่ง null ให้ฐานเคลียร์ค่าเดิม (ไม่ใช่สตริงว่างที่เว็บจะเผลอเปิดหน้า /en ให้)
         titleEn: draft.titleEn?.trim() || null,
         metaDescriptionEn: draft.metaDescriptionEn?.trim() || null,
         keywordsEn: (draft.keywordsEn ?? []).map((keyword) => keyword.trim()).filter(Boolean),
@@ -253,12 +263,10 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
         onSuccess: (result) => {
           if (result.status !== "ok" || !result.data) return;
 
-          // เก็บ updatedAt ใหม่ไว้ใช้เซฟรอบถัดไป ไม่งั้นกดบันทึกครั้งที่ 2 จะเจอ "มีคนแก้แซง"
           setExpectedUpdatedAt(result.data.updatedAt);
           markSaved();
           setStep("edit");
 
-          // บทความที่อยู่บนเว็บแล้ว: บันทึกลงฐานอย่างเดียวยังไม่ขึ้นเว็บ ต้อง push ทับไฟล์เดิมต่อ
           if (isPublished) publishArticle({ seoArticleId: article.seoArticleId });
         },
       }
@@ -280,7 +288,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
 
     deleteArticle(
       { seoArticleId: article.seoArticleId },
-      // ปิดหน้าแก้ไขหลังลบสำเร็จ — ค้างอยู่ต่อไม่ได้ เพราะ query ของบทความนี้จะกลายเป็น 404 ทันที
       { onSuccess: (result) => result.status === "ok" && onClose() }
     );
   };
@@ -336,7 +343,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
 
     discardDraft(article.seoArticleId, {
       onSuccess: (result) => {
-        // updatedAt ขยับจากการล้างร่าง — ไม่รับค่าใหม่ การกดบันทึกครั้งถัดไปจะถูกตีกลับว่าชนกับตัวเอง
         if (result.status === "ok" && result.data) setExpectedUpdatedAt(result.data.updatedAt);
       },
     });
@@ -346,7 +352,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
   const handleRestoreStaleDraft = () => {
     restoreStaleDraft();
     setIssues([]);
-    // ตัวแก้ไขเป็น uncontrolled ต้อง remount ถึงจะรับเนื้อหาชุดใหม่
     setEditorVersion((version) => version + 1);
   };
 
@@ -362,7 +367,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
 
   return (
     <div className="-m-2 flex h-[calc(100dvh-50px)] flex-col gap-3 overflow-hidden rounded-sm bg-muted p-2 md:p-4">
-      {/* ===== Section: Header + ปุ่มบันทึก ===== */}
       <Card className="flex shrink-0 flex-wrap items-center justify-between gap-3 p-3 md:p-4">
         <div className="flex min-w-0 items-center gap-3">
           <Button variant="ghost" size="icon" onClick={onClose} title="กลับไปหน้ารายการ">
@@ -383,7 +387,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
         </div>
 
         <div className="flex items-center gap-2">
-          {/* แยกออกจากปุ่มบันทึกให้ชัด และไม่ใช่ปุ่มทึบสีแดง — ลบเป็นงานที่ไม่ควรกดโดนโดยบังเอิญ */}
           <Button
             variant="ghost"
             size="icon"
@@ -395,7 +398,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
             {isDeleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
           </Button>
 
-          {/* สร้างรูปทั้งบทความ — ปิดไว้ตอนมีร่างค้าง เพราะ action เขียน contentJson ในฐานทับทั้งก้อน */}
           <Button
             variant="secondary"
             onClick={handleGenerateImages}
@@ -428,8 +430,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
         </div>
       </Card>
 
-      {/* ===== Section: ผืนเอกสาร (ซ้าย) + ข้อมูล SEO ที่ผู้อ่านไม่เห็น (ขวา) ===== */}
-      {/* ผืนเอกสารตรึงที่ max-w-4xl อยู่แล้ว จอยิ่งกว้างยิ่งเหลือที่ว่างสองข้าง → ยกให้คอลัมน์ SEO กว้างขึ้นตามจอ */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-4 lg:overflow-hidden xl:grid-cols-[minmax(0,1fr)_440px] 2xl:grid-cols-[minmax(0,1fr)_520px]">
         <div className="min-w-0 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
           <Dialog open={step === "confirm-delete"} onOpenChange={(open) => !open && void setStep("edit")}>
@@ -530,8 +530,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
                 </div>
               )}
 
-              {/* ผืนกระดาษบทความ — เรียงตามลำดับที่ผู้อ่านเห็นจริงบนเว็บ ไม่แยกเป็นการ์ดย่อย */}
-              {/* ห้ามใส่ overflow-hidden ที่การ์ดนี้ — จะตัดเมนู “/” และแถบจัดรูปแบบของโปรแกรมแก้ไขที่ลอยออกนอกขอบ */}
               <Card className="p-0 pb-10">
                 <SeoArticleCoverBanner />
 
@@ -555,7 +553,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
           )}
         </div>
 
-        {/* คอลัมน์ขวา: ข้อมูลที่ผู้อ่านไม่เห็นบนหน้าเว็บ — จอเล็กกว่า lg จะไหลลงไปต่อท้ายเอกสาร ไม่บังเนื้อหา */}
         {step !== "confirm-publish" && (
           <div className="flex min-w-0 flex-col gap-3 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
             <Card className="p-3 md:p-4">
@@ -563,10 +560,7 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
               <SeoArticleMetaForm isPublished={Boolean(isPublished)} />
             </Card>
 
-            {/* หน้าอังกฤษเป็นของเสริมรายบทความ — วางต่อจาก SEO ไทย และพับเก็บเองเมื่อยังไม่มีข้อมูล */}
             <Card className="p-3 md:p-4">
-              {/* key เดียวกับตัวแก้ไขบล็อก — ตอน "ทิ้งที่แก้"/กู้ร่างเก่า draft ถูกสลับทั้งก้อน
-                  ช่องคำค้นที่เก็บข้อความดิบไว้ใน state ของตัวเองต้อง remount ตาม ไม่งั้นจะค้างค่าเก่า */}
               <SeoArticleEnMetaForm
                 key={`en-${editorVersion}`}
                 seoArticleId={article.seoArticleId}
@@ -581,7 +575,6 @@ export const SeoArticleEditorPage = ({ seoArticleId, onClose }: SeoArticleEditor
               <SeoArticleMetricsPanel seoArticleId={seoArticleId} enabled={Boolean(isPublished)} />
             </Card>
 
-            {/* วิธีพิมพ์อยู่ล่างสุด — เป็นแผงอ้างอิงที่เปิดดูเป็นครั้งคราว ไม่ควรกินที่บนสุดเหนือของที่ต้องแก้ทุกวัน */}
             <Card className="p-3 md:p-4">
               <p className="mb-3 text-sm font-medium">วิธีพิมพ์</p>
               <SeoArticleShortcutHelp />

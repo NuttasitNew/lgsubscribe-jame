@@ -2,9 +2,9 @@ import Image from "next/image";
 
 type ReviewPhoto = { src: string; alt: string };
 
-// The WT1410NHEG code is readable on the carton in 3163901_0.jpg.
-// Photos 3163901–3163904 show the same delivery and installation.
-// The other albums have no readable model code, so color alone cannot assign them.
+/**
+ * @why The WT1410NHEG code is readable on the carton in 3163901_0.jpg. Photos 3163901–3163904 show the same delivery and installation. The other albums have no readable model code, so color alone cannot assign them.
+ */
 const reviewPhotosByModel: Record<string, ReviewPhoto[]> = {
   WT1410NHEG: [
     {
@@ -28,8 +28,9 @@ const reviewPhotosByModel: Record<string, ReviewPhoto[]> = {
 
 export const verifiedInstallPhotos = reviewPhotosByModel.WT1410NHEG;
 
-// The customer photo matches the navy/beige finish. The delivery photos show
-// WashTower cartons without a visible machine; none is assigned to an exact model.
+/**
+ * @why The customer photo matches the navy/beige finish. The delivery photos show WashTower cartons without a visible machine; none is assigned to an exact model.
+ */
 const navyBeigeModels = new Set(["WT1410NHEN", "WT2520NHEN"]);
 const navyBeigePhotos: ReviewPhoto[] = [
   {

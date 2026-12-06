@@ -30,11 +30,10 @@ export interface ClassifiedServiceDemand extends ServiceDemandInput {
  * @param sortedAscending ตัวเลขที่เรียงน้อย→มากแล้ว
  * @param ratio สัดส่วน 0-1
  * @returns ค่า ณ percentile นั้น (ชุดว่าง = null)
+ * @why floor ไม่ใช่ ceil: ต้องการ "ค่าแรกของกลุ่มบน" ไม่ใช่ค่าสุดท้ายของกลุ่มล่าง ([100,200,300,400] ที่ 0.75 → index 3 = 400 → ได้ 25% บนพอดี / ceil จะได้ index 2 = 300 = ครึ่งหมวด)
  */
 const percentile = (sortedAscending: number[], ratio: number): number | null => {
   if (sortedAscending.length === 0) return null;
-  // floor ไม่ใช่ ceil: ต้องการ "ค่าแรกของกลุ่มบน" ไม่ใช่ค่าสุดท้ายของกลุ่มล่าง
-  // ([100,200,300,400] ที่ 0.75 → index 3 = 400 → ได้ 25% บนพอดี / ceil จะได้ index 2 = 300 = ครึ่งหมวด)
   const index = Math.min(sortedAscending.length - 1, Math.floor(ratio * sortedAscending.length));
   return sortedAscending[Math.max(0, index)] ?? null;
 };
@@ -54,6 +53,10 @@ const percentile = (sortedAscending: number[], ratio: number): number | null => 
  * @returns บริการพร้อมระดับ เรียงจากงานเยอะ→น้อย แล้วจึงเป็นกลุ่มที่ยังไม่มีงาน
  * @used-by {@link ../server/build-category-grounding.helper.ts}
  * @related {@link ../constant/seo-demand-tier.ts}
+ * @why ราคาเดียวกันหมด (หรือมีราคาเดียว) = ไม่มีใครแพงกว่าใคร → ไม่ติดป้ายใครเลย ถ้าไม่กันไว้ หมวดที่ทุกชิ้นราคาเท่ากันจะถูกติดป้าย "งานราคาสูง" ทั้งหมวด ป้ายก็หมดความหมาย
+ * @why อันดับของค่าที่เท่ากันต้องเป็นตัวเดียวกัน — จำตำแหน่งแรกที่เจอยอดนั้น
+ * @why อันดับ 1 เป็น HIGH เสมอ แม้หมวดจะเล็กจน 20% แรกไม่ถึง 1 ตัว (หมวด 3 บริการ: 1/3 = 33% > 20% → ถ้าไม่ยกเว้นตรงนี้ หมวดเล็กจะไม่มี HIGH เลยสักตัว แล้วโควตาระดับ "ถามเยอะ" จะว่างทั้งที่หมวดนั้นมีตัวขายดีของมันอยู่จริง)
+ * @why ของแพงที่ยังไม่เคยขายขึ้นก่อน — เป็นช่องว่างที่มีมูลค่าต่อบทความสูงสุด
  */
 export const classifyServiceDemand = (services: ServiceDemandInput[]): ClassifiedServiceDemand[] => {
   const prices = services
@@ -61,8 +64,6 @@ export const classifyServiceDemand = (services: ServiceDemandInput[]): Classifie
     .filter((price): price is number => price != null)
     .sort((a, b) => a - b);
 
-  // ราคาเดียวกันหมด (หรือมีราคาเดียว) = ไม่มีใครแพงกว่าใคร → ไม่ติดป้ายใครเลย
-  // ถ้าไม่กันไว้ หมวดที่ทุกชิ้นราคาเท่ากันจะถูกติดป้าย "งานราคาสูง" ทั้งหมวด ป้ายก็หมดความหมาย
   const hasPriceSpread = new Set(prices).size > 1;
   const priceThreshold = hasPriceSpread ? percentile(prices, HIGH_TICKET_PERCENTILE) : null;
 
@@ -72,7 +73,6 @@ export const classifyServiceDemand = (services: ServiceDemandInput[]): Classifie
   const withOrders = services.filter((service) => service.orderCount > 0).sort((a, b) => b.orderCount - a.orderCount);
   const withoutOrders = services.filter((service) => service.orderCount <= 0);
 
-  // อันดับของค่าที่เท่ากันต้องเป็นตัวเดียวกัน — จำตำแหน่งแรกที่เจอยอดนั้น
   const firstIndexByCount = new Map<number, number>();
   withOrders.forEach((service, index) => {
     if (!firstIndexByCount.has(service.orderCount)) firstIndexByCount.set(service.orderCount, index);
@@ -82,9 +82,6 @@ export const classifyServiceDemand = (services: ServiceDemandInput[]): Classifie
   const classified = withOrders.map<ClassifiedServiceDemand>((service) => {
     const rank = firstIndexByCount.get(service.orderCount) ?? 0;
     const ratio = total > 0 ? (rank + 1) / total : 1;
-    // อันดับ 1 เป็น HIGH เสมอ แม้หมวดจะเล็กจน 20% แรกไม่ถึง 1 ตัว
-    // (หมวด 3 บริการ: 1/3 = 33% > 20% → ถ้าไม่ยกเว้นตรงนี้ หมวดเล็กจะไม่มี HIGH เลยสักตัว
-    //  แล้วโควตาระดับ "ถามเยอะ" จะว่างทั้งที่หมวดนั้นมีตัวขายดีของมันอยู่จริง)
     const tier: SeoDemandTier =
       rank === 0 || ratio <= HIGH_RANK_RATIO ? "HIGH" : ratio <= MEDIUM_RANK_RATIO ? "MEDIUM" : "LOW";
     return { ...service, tier, isHighTicket: isHighTicket(service.servicePrice) };
@@ -93,7 +90,6 @@ export const classifyServiceDemand = (services: ServiceDemandInput[]): Classifie
   return [
     ...classified,
     ...withoutOrders
-      // ของแพงที่ยังไม่เคยขายขึ้นก่อน — เป็นช่องว่างที่มีมูลค่าต่อบทความสูงสุด
       .sort((a, b) => (b.servicePrice ?? 0) - (a.servicePrice ?? 0))
       .map<ClassifiedServiceDemand>((service) => ({
         ...service,

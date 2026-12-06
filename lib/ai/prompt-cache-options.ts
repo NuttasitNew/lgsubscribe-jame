@@ -59,6 +59,7 @@ export function getPromptCacheOptions(provider: AiChatProvider): Pick<ModelMessa
  * @related
  * - {@link ./chat-model.ts}
  * - {@link getPromptCacheOptions}
+ * @why effort ของ Claude อยู่ใน output_config — Sonnet 5.5/Haiku 5.5 ไม่มีระดับ "none" จึงปัดเป็น low
  */
 export function getCallProviderOptions(
   provider: AiChatProvider,
@@ -69,7 +70,6 @@ export function getCallProviderOptions(
   }
 ): ProviderOptions {
   if (provider === "anthropic") {
-    // effort ของ Claude อยู่ใน output_config — Sonnet 5.5/Haiku 5.5 ไม่มีระดับ "none" จึงปัดเป็น low
     if (!opts?.reasoningEffort) return {};
     const effort = opts.reasoningEffort === "none" ? "low" : opts.reasoningEffort;
     return { anthropic: { effort } } as unknown as ProviderOptions;

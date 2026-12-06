@@ -9,7 +9,9 @@ export type HostDecision =
   | { action: "notFound" };
 
 const PRICE_PATHS = ["/price-list", "/api/price-list"];
-// Framework assets and public files the price page needs on its own host.
+/**
+ * @why Framework assets and public files the price page needs on its own host.
+ */
 const SHARED_PREFIXES = ["/_next/", "/images/", "/brand/"];
 
 export function priceListHosts(raw = process.env.PRICE_LIST_HOSTS): string[] {
@@ -23,8 +25,10 @@ function isPricePath(pathname: string) {
   return PRICE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+/**
+ * @why Not configured (local dev): everything stays on one host.
+ */
 export function decideHost(host: string | null, pathname: string, hosts: string[]): HostDecision {
-  // Not configured (local dev): everything stays on one host.
   if (hosts.length === 0) return { action: "next" };
   const name = (host ?? "").toLowerCase().replace(/:\d+$/, "");
   if (!hosts.includes(name)) return isPricePath(pathname) ? { action: "notFound" } : { action: "next" };

@@ -25,6 +25,9 @@ const dataset: CompareDataset = {
 const heading = (id: string, text: string): SeoArticleBlock => ({ id, type: "heading", level: 2, runs: [{ text }] });
 const paragraph = (id: string): SeoArticleBlock => ({ id, type: "paragraph", runs: [{ text: id }] });
 
+/**
+ * @why ตารางที่ AI พิมพ์เองถูกทิ้ง — เหลือเฉพาะตารางจากข้อมูลที่ตรวจแล้ว
+ */
 describe("compare table blocks", () => {
   it("puts the verified table at the end of the first section and sources before the closing section", () => {
     let n = 0;
@@ -55,7 +58,6 @@ describe("compare table blocks", () => {
       "สมัครกับเรา",
       "paragraph",
     ]);
-    // ตารางที่ AI พิมพ์เองถูกทิ้ง — เหลือเฉพาะตารางจากข้อมูลที่ตรวจแล้ว
     expect(blocks.filter((b) => b.type === "table")).toHaveLength(1);
   });
 
@@ -90,7 +92,6 @@ describe("buy vs rent table", () => {
     );
     const tables = blocks.flatMap((b, i) => (b.type === "table" ? [i] : []));
     expect(tables).toHaveLength(2);
-    // ตารางที่สองอยู่หลังย่อหน้าของหัวข้อเช่า vs ซื้อ
     expect(blocks[tables[1] - 1]).toMatchObject({ id: "p2" });
     const table = blocks[tables[1]];
     if (table.type !== "table") throw new Error("no table");

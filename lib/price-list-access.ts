@@ -82,7 +82,6 @@ export function requestPlace(headers: Headers) {
   try {
     city = city ? decodeURIComponent(city) : null;
   } catch {
-    /* keep the raw value */
   }
   return {
     ip: ip?.slice(0, 64) ?? null,
@@ -120,7 +119,10 @@ export async function logAccess(
   });
 }
 
-/** "Android 15 · Chrome 131 · SM-A546E" from a user agent (+ the model the form reported). */
+/**
+ * "Android 15 · Chrome 131 · SM-A546E" from a user agent (+ the model the form reported).
+ * @why Android puts the model after the version ("Android 15; SM-A546E Build/…"); "K" means hidden.
+ */
 export function describeDevice(userAgent: string | null, model?: unknown) {
   const ua = userAgent ?? "";
   const first = (...patterns: [RegExp, (m: RegExpMatchArray) => string][]) => {
@@ -149,7 +151,6 @@ export function describeDevice(userAgent: string | null, model?: unknown) {
     [/Firefox\/(\d+)/, (m) => `Firefox ${m[1]}`],
     [/Version\/(\d+)[\d.]* .*Safari/, (m) => `Safari ${m[1]}`],
   );
-  // Android puts the model after the version ("Android 15; SM-A546E Build/…"); "K" means hidden.
   const uaModel = ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/)?.[1];
   const phone =
     (typeof model === "string" && model) ||

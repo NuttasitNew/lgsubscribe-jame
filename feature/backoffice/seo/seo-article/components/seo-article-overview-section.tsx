@@ -21,6 +21,7 @@ import type { SeoArticleSectionKey } from "../type/seo-article-section.type";
  * @dependencies
  * - useFindSeoArticleOverview: ยิงครั้งเดียว ได้ทั้งจำนวนต่อสถานะ (นับด้วย groupBy ฝั่ง DB) และหัวข้อล่าสุด
  *   (ตั้งแต่ list แบ่งหน้าฝั่ง server แล้ว จะนับจำนวนจาก array ที่ได้มาไม่ได้อีก)
+ * @why หัวข้อเรียงตามบทความใหม่→เก่ามาจาก server แล้ว — ตัวแรกคือร่างล่าสุด
  */
 export const SeoArticleOverviewSection = ({
   onGoToSection,
@@ -38,7 +39,6 @@ export const SeoArticleOverviewSection = ({
       published: overview?.counts[SeoArticleStatus.PUBLISHED] ?? 0,
       rejected: overview?.counts[SeoArticleStatus.REJECTED] ?? 0,
       total: overview?.total ?? 0,
-      // หัวข้อเรียงตามบทความใหม่→เก่ามาจาก server แล้ว — ตัวแรกคือร่างล่าสุด
       latestSourceDate: recentTopics[0]?.sourceDate ?? null,
     }),
     [overview, recentTopics]
@@ -61,7 +61,6 @@ export const SeoArticleOverviewSection = ({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ===== การ์ดสรุปจำนวนตามสถานะ ===== */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {summaryCards.map((card) => (
           <Card key={card.key} className="p-0">
@@ -77,7 +76,6 @@ export const SeoArticleOverviewSection = ({
         ))}
       </div>
 
-      {/* ===== สถานะ pipeline ร่างอัตโนมัติ ===== */}
       <Card className="p-4">
         <p className="text-sm text-muted-foreground">
           กด “สร้างบทความ” เพื่อให้ AI เขียนจากหมวดสินค้าหรือโจทย์ที่พิมพ์เอง —{" "}
@@ -91,7 +89,6 @@ export const SeoArticleOverviewSection = ({
         </p>
       </Card>
 
-      {/* ===== หัวข้อที่ลูกค้าถามจากแชท (กาง sourceTopics ทั้งชุด) ===== */}
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex items-center gap-2">
           <MessagesSquare className="h-4 w-4 text-primary" />

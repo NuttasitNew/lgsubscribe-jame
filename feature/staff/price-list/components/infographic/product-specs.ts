@@ -18,7 +18,6 @@ function capacity(category: string, model: string, lines: string[]): string | un
   }
   const wash = lines.find((l) => /ซัก\s*:?\s*\d/.test(l));
   if (wash) return clean(wash.replace(/ซัก\s*:\s*/, "ซัก "));
-  // "11,942 Btu" (the PDF sometimes repeats it as "11.942 Btu" or "9200 Btu Btu").
   const btu = lines.map((l) => l.match(/([\d][\d,.]*)\s*Btu/i)?.[1]).find(Boolean);
   if (btu) return `${Number(btu.replace(/[,.]/g, "")).toLocaleString("en-US")} BTU`;
   if (/โทรทัศน์/.test(category)) {
@@ -36,19 +35,20 @@ function capacity(category: string, model: string, lines: string[]): string | un
   return undefined;
 }
 
+/**
+ * @why Colour / variant names ("Calming Beige", "S1 Refresh") are not a type.
+ */
 export function productSpecs(item: { category: string; model: string; details: string[] }): ProductSpecs {
   const lines = item.details.map(clean).filter((l) => l && l !== "Subscription");
   const specs: ProductSpecs = {};
 
-  // "(Side by Side) (InstaView)", "แอร์แบบ 4 ทิศทาง", "LG DUALCOOL AI".
   const type =
     lines.find((l) => /^\((?!.*(มม|mm|x\s*\d|กว้าง))[^)]*\)/i.test(l) && !/^\(\w+-\w+\+/.test(l)) ??
     lines.find((l) => /^แอร์แบบ|^LG (ARTCOOL|DUALCOOL)/i.test(l));
-  // Colour / variant names ("Calming Beige", "S1 Refresh") are not a type.
   if (type && !/beige|refresh|^สี/i.test(type))
     specs["ประเภท"] = type
       .replace(/[()]/g, "")
-      .replace("ทิ ศทำง", "ทิศทาง") // PDF text-extraction typo
+      .replace("ทิ ศทำง", "ทิศทาง")
       .replace(/\s+/g, " ")
       .trim();
 

@@ -75,7 +75,6 @@ describe("resolveSeoArticleSlug", () => {
     await expect(resolveSeoArticleSlug({ baseSlug: "sofa-cleaning", isTaken, maxAttempts: 5 })).rejects.toThrow(
       /\[SEO-SLUG-01\]/
     );
-    // เรียก 5 ครั้ง: base + suffix 2,3,4,5
     expect(isTaken).toHaveBeenCalledTimes(5);
   });
 });

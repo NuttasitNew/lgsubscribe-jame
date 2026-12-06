@@ -52,6 +52,8 @@ export const removeArticleImageBlocks = (blocks: SeoArticleBlock[]): SeoArticleB
  * @param options maxImages = เพดานรูปในเนื้อบทความ (default MAX_ARTICLE_IMAGE_BLOCKS)
  * @returns ตำแหน่งที่ควรแทรกรูป เรียงจากบนลงล่าง (ว่าง = ไม่ต้อง gen เพิ่ม)
  * @used-by {@link ./generate-article-images.helper.ts}
+ * @why หัวข้อสุดท้าย = section ปิดท้ายที่เชื่อมเข้าบริการ — ไม่แทรกรูป
+ * @why ข้ามหัวข้อที่มีรูปอยู่ใต้หัวข้ออยู่แล้ว (กัน gen ซ้ำที่เดิม)
  */
 export const planArticleImageSlots = (
   blocks: SeoArticleBlock[],
@@ -66,10 +68,8 @@ export const planArticleImageSlots = (
     return acc;
   }, []);
 
-  // หัวข้อสุดท้าย = section ปิดท้ายที่เชื่อมเข้าบริการ — ไม่แทรกรูป
   const candidates = headingIndexes.length > 1 ? headingIndexes.slice(0, -1) : headingIndexes;
 
-  // ข้ามหัวข้อที่มีรูปอยู่ใต้หัวข้ออยู่แล้ว (กัน gen ซ้ำที่เดิม)
   const usable = candidates.filter((index) => blocks[index + 1]?.type !== "image");
   if (usable.length === 0) return [];
 

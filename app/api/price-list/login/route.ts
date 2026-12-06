@@ -26,7 +26,11 @@ function sameHost(request: Request) {
   }
 }
 
-/** Staff enters one of the backoffice access codes to open /price-list/. Each sign-in is logged. */
+/**
+ * Staff enters one of the backoffice access codes to open /price-list/. Each sign-in is logged.
+ * @why Google first (when configured), so every sign-in has a name.
+ * @invariant Page opens read the device id from this cookie (the form sends it only at sign-in).
+ */
 export async function POST(request: Request) {
   if (!sameHost(request)) return new Response(null, { status: 403 });
   if (Number(request.headers.get("content-length")) > 4096) return new Response(null, { status: 413 });
@@ -45,7 +49,6 @@ export async function POST(request: Request) {
     if (attempt.attempts > 20)
       return Response.json({ error: "ใส่สังกัดทีมผิดหลายครั้งเกินไป กรุณารอ 15 นาที" }, { status: 429 });
 
-    // Google first (when configured), so every sign-in has a name.
     const identity = parseIdentityToken(
       request.headers.get("cookie")?.match(new RegExp(`(?:^|; )${googleCookie}=([^;]+)`))?.[1],
     );
@@ -67,7 +70,6 @@ export async function POST(request: Request) {
       path: "/",
     };
     response.cookies.set(accessCookie, createAccessToken(code), { ...cookie, maxAge: accessMaxAge });
-    // Page opens read the device id from this cookie (the form sends it only at sign-in).
     if (deviceId) response.cookies.set(deviceCookie, deviceId, { ...cookie, maxAge: deviceMaxAge });
     return response;
   } catch (reason) {

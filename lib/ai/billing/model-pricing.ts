@@ -15,6 +15,7 @@ export interface ModelPrice {
 /**
  * ราคา OpenAI (เพิ่ม GPT-6 Luna จากเอกสารรุ่น วันที่ 2026-09-23)
  * ที่มา: https://developers.openai.com/api/docs/pricing
+ * @why embedding (RAG ของบอทตอบแชท) — คิดเฉพาะ input
  */
 const OPENAI_PRICES: Record<string, ModelPrice> = {
   "gpt-6-luna": { input: 0.1, cachedInput: 0.01, output: 0.5 },
@@ -27,7 +28,6 @@ const OPENAI_PRICES: Record<string, ModelPrice> = {
   "gpt-5.4": { input: 2.5, cachedInput: 0.25, output: 15.0 },
   "gpt-4o-mini": { input: 0.15, cachedInput: 0.075, output: 0.6 },
   "gpt-4o": { input: 2.5, cachedInput: 1.25, output: 10.0 },
-  // embedding (RAG ของบอทตอบแชท) — คิดเฉพาะ input
   "text-embedding-3-small": { input: 0.02, cachedInput: 0.02, output: 0 },
 };
 
@@ -47,7 +47,7 @@ const ANTHROPIC_PRICES: Record<string, ModelPrice> = {
   "claude-sonnet-5": { input: 2.0, cachedInput: 0.2, output: 10.0 },
   "claude-sonnet-4-6": { input: 3.0, cachedInput: 0.3, output: 15.0 },
   "claude-sonnet-4-5": { input: 3.0, cachedInput: 0.3, output: 15.0 },
-  "claude-haiku-5-5": { input: 0.1, cachedInput: 0.01, output: 0.5 }, // ราคา prompt ≤100k token
+  "claude-haiku-5-5": { input: 0.1, cachedInput: 0.01, output: 0.5 },
   "claude-haiku-4-5": { input: 1.0, cachedInput: 0.1, output: 5.0 },
 };
 

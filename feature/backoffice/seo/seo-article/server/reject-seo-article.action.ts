@@ -9,7 +9,7 @@ import { SeoArticle, SeoArticleStatus } from "@prisma/client";
 
 interface RejectSeoArticleParams {
   seoArticleId: number;
-  reason?: string; // เหตุผล (optional)
+  reason?: string;
 }
 
 /**

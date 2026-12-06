@@ -58,6 +58,9 @@ const truncateAtWord = (value: string, maxLength: number): string => {
  * @returns { ok: true, prompt, alt } หรือ { ok: false, code, message } เมื่อคำอธิบายไม่ผ่าน
  * @used-by {@link ./generate-single-article-image.action.ts}
  * @related {@link ./article-image-style.constant.ts}
+ * @why อินโฟกราฟิกไม่มี "มุมกล้อง" — บรีฟตำแหน่งจึงต้องพูดถึงหน้าที่ของแผนภาพแทน ไม่งั้นโมเดลจะเผลอวาดเป็นรูปถ่าย
+ * @invariant ⚠️ ต่อท้ายได้ทีละสไตล์เท่านั้น — IMAGE_STYLE ห้ามมีตัวหนังสือ ส่วน INFOGRAPHIC_STYLE บังคับให้มี ถ้าใส่ทั้งคู่ คำสั่งจะขัดกันเองและได้ภาพที่เดาผลไม่ได้
+ * @why อินโฟกราฟิกเป็นแผนภาพ ไม่มีคนและไม่มีเครื่อง — ล็อกยูนิฟอร์ม/เครื่องจึงไม่มีความหมายและรังแต่จะกวนโมเดล
  */
 export const buildSingleImagePrompt = (params: BuildSingleImagePromptParams): BuildSingleImagePromptResult => {
   const description = collapseWhitespace(params.description ?? "");
@@ -77,7 +80,6 @@ export const buildSingleImagePrompt = (params: BuildSingleImagePromptParams): Bu
 
   const isInfographic = params.style === "infographic";
 
-  // อินโฟกราฟิกไม่มี "มุมกล้อง" — บรีฟตำแหน่งจึงต้องพูดถึงหน้าที่ของแผนภาพแทน ไม่งั้นโมเดลจะเผลอวาดเป็นรูปถ่าย
   const placementBrief = isInfographic
     ? params.placement === "cover"
       ? "This infographic is the cover of the article: it must summarise the whole article at a glance."
@@ -97,11 +99,8 @@ export const buildSingleImagePrompt = (params: BuildSingleImagePromptParams): Bu
     `A Thai editor asked for exactly this picture: "${description}". ` +
     "That request is the priority — follow it literally, and use the article context only to keep the scene consistent with the article.";
 
-  // ⚠️ ต่อท้ายได้ทีละสไตล์เท่านั้น — IMAGE_STYLE ห้ามมีตัวหนังสือ ส่วน INFOGRAPHIC_STYLE บังคับให้มี
-  //    ถ้าใส่ทั้งคู่ คำสั่งจะขัดกันเองและได้ภาพที่เดาผลไม่ได้
   const styleBlock = isInfographic ? INFOGRAPHIC_STYLE : "";
 
-  // อินโฟกราฟิกเป็นแผนภาพ ไม่มีคนและไม่มีเครื่อง — ล็อกยูนิฟอร์ม/เครื่องจึงไม่มีความหมายและรังแต่จะกวนโมเดล
   const prompt = [placementBrief, context, intent, styleBlock].filter(Boolean).join(" ");
 
   return { ok: true, prompt, alt: truncateAtWord(description, MAX_SUGGESTED_ALT_LENGTH) };

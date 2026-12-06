@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe("resolvePullRange", () => {
-  const now = new Date("2026-10-12T20:00:00Z"); // 03:00 on 13 Oct in Bangkok
+  const now = new Date("2026-10-12T20:00:00Z");
   it("defaults to the last 7 completed Bangkok days", () => {
     expect(resolvePullRange(null, null, now)).toEqual({ start: "2026-10-06", end: "2026-10-12" });
   });

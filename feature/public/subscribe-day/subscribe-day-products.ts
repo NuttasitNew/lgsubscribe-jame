@@ -10,7 +10,6 @@ type ProductGroup = {
   slugs?: readonly string[];
 };
 
-// Ordered by Google Ads search-term clicks, 1–30 Oct 2026.
 const productGroups: readonly ProductGroup[] = [
   {
     label: "เครื่องซักผ้าและอบผ้า",

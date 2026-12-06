@@ -12,6 +12,9 @@ loadEnv({ path: ".env.local", quiet: true });
 
 const runDatabaseIntegration = process.env.RUN_DATABASE_INTEGRATION === "true";
 
+/**
+ * @why Deliberately process the newer callback first to model LINE redelivery order.
+ */
 describe.skipIf(!runDatabaseIntegration)("LINE webhook Neon persistence", () => {
   it("persists a user, raw event, message, thread and daily activity exactly once", async () => {
     const suffix = randomUUID().replaceAll("-", "");
@@ -112,7 +115,6 @@ describe.skipIf(!runDatabaseIntegration)("LINE webhook Neon persistence", () => 
     const prisma = getPrisma();
 
     try {
-      // Deliberately process the newer callback first to model LINE redelivery order.
       for (const event of [newerEvent, olderEvent]) {
         await reserveLineWebhookEvent("Udestination", event);
         await processLineWebhookEvent(event);

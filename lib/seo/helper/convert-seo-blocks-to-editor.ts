@@ -59,6 +59,7 @@ export interface EditorBlock {
  * @param runs run จากบทความ (โครง v2)
  * @returns inline content ที่ส่งเข้า BlockNote ได้ตรง ๆ
  * @used-by {@link convert-seo-blocks-to-editor.ts} เอง และ seo-article-block-editor.tsx
+ * @why run ที่ลิงก์เดียวกันติดกัน → รวมไว้ใน node link เดียว ให้ editor แสดงเป็นลิงก์ก้อนเดียว
  */
 export function convertRunsToInlineContent(runs: SeoArticleTextRun[]): EditorInlineContent[] {
   const result: EditorInlineContent[] = [];
@@ -74,7 +75,6 @@ export function convertRunsToInlineContent(runs: SeoArticleTextRun[]): EditorInl
 
     if (run.link) {
       const previous = result[result.length - 1];
-      // run ที่ลิงก์เดียวกันติดกัน → รวมไว้ใน node link เดียว ให้ editor แสดงเป็นลิงก์ก้อนเดียว
       if (previous && previous.type === "link" && previous.href === run.link) {
         previous.content.push(styledText);
       } else {
@@ -101,12 +101,13 @@ function buildListItemBlocks(
   }));
 }
 
-/** สร้าง block ตารางของ editor จากแถว/ช่องของบทความ */
+/**
+ * สร้าง block ตารางของ editor จากแถว/ช่องของบทความ
+ * @why BlockNote เก็บ "แถวหัวตาราง" เป็นจำนวนแถวจากบนสุด ไม่ได้เก็บ flag รายช่อง → นับเฉพาะแถวบนสุดที่ทุกช่องเป็น header ติดต่อกัน
+ */
 function buildTableBlock(block: Extract<SeoArticleBlock, { type: "table" }>): EditorBlock {
   const columnCount = block.rows.reduce((max, row) => Math.max(max, row.cells.length), 0);
 
-  // BlockNote เก็บ "แถวหัวตาราง" เป็นจำนวนแถวจากบนสุด ไม่ได้เก็บ flag รายช่อง
-  // → นับเฉพาะแถวบนสุดที่ทุกช่องเป็น header ติดต่อกัน
   let headerRows = 0;
   for (const row of block.rows) {
     if (row.cells.length > 0 && row.cells.every((cell) => cell.isHeader)) headerRows += 1;
@@ -141,6 +142,7 @@ function buildTableBlock(block: Extract<SeoArticleBlock, { type: "table" }>): Ed
  * @returns document ที่ส่งเข้า useCreateBlockNote({ initialContent }) ได้
  * @used-by seo-article-block-editor.tsx
  * @related {@link convert-editor-to-seo-blocks.ts} (ขากลับ ต้องแปลงกลับได้ตรงเป๊ะ)
+ * @why ก้อน list ว่าง (ไม่มี item) ไม่มีอะไรให้แสดง — ข้ามไปเลย ไม่งั้นจะได้ block ค้างที่ลบไม่ออก
  */
 export function convertSeoBlocksToEditor(blocks: SeoArticleBlock[]): EditorBlock[] {
   const result: EditorBlock[] = [];
@@ -166,7 +168,6 @@ export function convertSeoBlocksToEditor(blocks: SeoArticleBlock[]): EditorBlock
           block.type === "bulletList" ? "bulletListItem" : "numberedListItem",
           block.items
         );
-        // ก้อน list ว่าง (ไม่มี item) ไม่มีอะไรให้แสดง — ข้ามไปเลย ไม่งั้นจะได้ block ค้างที่ลบไม่ออก
         if (itemBlocks.length === 0) break;
         itemBlocks[0].id = block.id;
         result.push(...itemBlocks);

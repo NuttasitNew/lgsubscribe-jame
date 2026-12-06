@@ -4,7 +4,10 @@ import Swal from "sweetalert2";
 import { saveBrandProfile } from "../server/save-brand-profile.action";
 import type { BrandProfile } from "../type/brand-profile.type";
 import { brandProfileKeys } from "./query-key";
-/** @description บันทึกชุดอ้างอิงและ refresh cache @page /super-admin/hurry-web/brand-profile @invalidates brandProfileKeys.detail */
+/**
+ * @description บันทึกชุดอ้างอิงและ refresh cache @page /super-admin/hurry-web/brand-profile @invalidates brandProfileKeys.detail
+ * @why dialog แสดง error ใน phase เดิมเพื่อรักษาฟอร์ม
+ */
 export const useSaveBrandProfile = () => {
   const client = useQueryClient();
   return useMutation({
@@ -25,7 +28,6 @@ export const useSaveBrandProfile = () => {
       });
     },
     onError: () => {
-      /* dialog แสดง error ใน phase เดิมเพื่อรักษาฟอร์ม */
     },
   });
 };

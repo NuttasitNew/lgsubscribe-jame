@@ -1,16 +1,16 @@
 /** Step-by-step log of what staff do on the price page (kept per browser tab "session"). */
 export const activityKinds = [
-  "customer", // chose new / existing customer
-  "model", // opened a product
-  "add", // added one unit
-  "remove", // removed one unit
-  "contract", // switched a cart card to another contract
-  "cart", // opened the order total
-  "schedule", // opened one unit's schedule
-  "promo", // switched item promo / combo
-  "clear", // emptied the order (detail keeps what was in it)
-  "reset", // "ล้างทั้งหมด": ends this customer's round (detail keeps customer + order)
-  "export", // downloaded the order as an infographic (PDF / PNG)
+  "customer",
+  "model",
+  "add",
+  "remove",
+  "contract",
+  "cart",
+  "schedule",
+  "promo",
+  "clear",
+  "reset",
+  "export",
 ] as const;
 export type ActivityKind = (typeof activityKinds)[number];
 export type ActivityEvent = { kind: ActivityKind; detail?: Record<string, unknown>; at: number };

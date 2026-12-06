@@ -19,6 +19,7 @@ const positionClass = (position: number): string => {
  * @props { seoArticleId: number, enabled: boolean } — enabled เฉพาะบทความ PUBLISHED
  * @dependencies
  * - useFindSeoArticleMetrics: ดึงผลจาก SeoSearchQueryDaily
+ * @invariant ยังไม่มีข้อมูล GSC (ยังไม่ sync / บทความเพิ่งขึ้น) — ต้องบอกผู้ใช้ ห้ามหายเงียบเป็นช่องว่าง
  */
 export const SeoArticleMetricsPanel = ({ seoArticleId, enabled }: { seoArticleId: number; enabled: boolean }) => {
   const { data: metricsRes, isLoading } = useFindSeoArticleMetrics(seoArticleId, enabled);
@@ -33,7 +34,6 @@ export const SeoArticleMetricsPanel = ({ seoArticleId, enabled }: { seoArticleId
   }
 
   const metrics = metricsRes?.status === "ok" ? metricsRes.data : null;
-  // ยังไม่มีข้อมูล GSC (ยังไม่ sync / บทความเพิ่งขึ้น) — ต้องบอกผู้ใช้ ห้ามหายเงียบเป็นช่องว่าง
   if (!metrics) {
     return (
       <div className="rounded-md border border-dashed border-gray-200 p-3 text-sm text-gray-500">

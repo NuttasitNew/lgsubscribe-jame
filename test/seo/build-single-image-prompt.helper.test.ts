@@ -61,6 +61,9 @@ describe("buildSingleImagePrompt - Negative Cases", () => {
   });
 });
 
+/**
+ * @why 400 ตัวอักษรจริง แต่คั่นด้วยช่องว่างซ้อนกันเป็นร้อยตัว → ยุบแล้วต้องยังไม่เกิน
+ */
 describe("buildSingleImagePrompt - Boundary Values", () => {
   it("ยาวเท่าเพดานพอดี → ผ่าน (ไม่ใช่ off-by-one)", () => {
     const result = buildSingleImagePrompt({
@@ -80,11 +83,10 @@ describe("buildSingleImagePrompt - Boundary Values", () => {
   });
 
   it("นับความยาวหลังยุบช่องว่างแล้ว — เว้นบรรทัดเยอะ ๆ ต้องไม่ทำให้เกินเพดาน", () => {
-    // 400 ตัวอักษรจริง แต่คั่นด้วยช่องว่างซ้อนกันเป็นร้อยตัว → ยุบแล้วต้องยังไม่เกิน
     const description = `${"ก".repeat(200)}${" ".repeat(300)}${"ข".repeat(199)}`;
     const result = buildSingleImagePrompt({ ...BASE, description });
 
-    expect(result.ok).toBe(true); // 200 + 1(ช่องว่างที่ยุบเหลือ 1) + 199 = 400 พอดี
+    expect(result.ok).toBe(true);
   });
 });
 
@@ -102,8 +104,8 @@ describe("buildSingleImagePrompt - Happy Path", () => {
     expect(result.prompt).toContain("ภาพใกล้ ๆ ของคราบเหลืองบนที่นอน");
     expect(result.prompt).toContain("วิธีซักที่นอนให้สะอาดหมดจด");
     expect(result.prompt).toContain("คราบเหลืองเกิดจากอะไร");
-    expect(result.prompt).not.toContain(BRAND_LOCK); // live brand context is attached by the generation service
-    expect(result.prompt).not.toContain(IMAGE_STYLE); // photo style comes from the saved profile
+    expect(result.prompt).not.toContain(BRAND_LOCK);
+    expect(result.prompt).not.toContain(IMAGE_STYLE);
   });
 
   it("ไม่ส่งหัวข้อใกล้เคียงมา → prompt ยังใช้ได้ ไม่มีคำว่า section ค้างเปล่า ๆ", () => {
@@ -134,6 +136,9 @@ describe("buildSingleImagePrompt - Happy Path", () => {
   });
 });
 
+/**
+ * @why ตัดที่ขอบคำ → คำสุดท้ายต้องเป็นคำเต็ม
+ */
 describe("buildSingleImagePrompt - alt ที่เสนอ", () => {
   it("ยุบช่องว่างซ้ำ/ขึ้นบรรทัดใหม่ให้เหลือเว้นวรรคเดียว", () => {
     const result = buildSingleImagePrompt({ ...BASE, description: "  ที่นอน   สะอาด \n\n มาก  " });
@@ -143,14 +148,12 @@ describe("buildSingleImagePrompt - alt ที่เสนอ", () => {
   });
 
   it("คำอธิบายยาวกว่าเพดาน alt → ตัดที่ท้ายคำ ไม่ตัดกลางคำ และไม่เกินเพดาน", () => {
-    // 30 คำ คำละ 5 ตัวอักษร + เว้นวรรค = ยาวเกิน 120 แน่นอน
     const description = Array.from({ length: 30 }, () => "คำคำคำคำคำ").join(" ");
     const result = buildSingleImagePrompt({ ...BASE, description });
 
     if (!result.ok) throw new Error("ต้องผ่าน");
     expect(result.alt.length).toBeLessThanOrEqual(MAX_SUGGESTED_ALT_LENGTH);
     expect(result.alt.endsWith(" ")).toBe(false);
-    // ตัดที่ขอบคำ → คำสุดท้ายต้องเป็นคำเต็ม
     expect(result.alt.split(" ").pop()).toBe("คำคำคำคำคำ");
   });
 

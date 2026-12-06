@@ -1,9 +1,12 @@
-// Decorative year-end shapes for the Subscribe Day page. All are aria-hidden SVGs drawn here,
-// so the page keeps its own look instead of reusing LG's artwork or logo.
 
+/**
+ * @why Decorative year-end shapes for the Subscribe Day page. All are aria-hidden SVGs drawn here, so the page keeps its own look instead of reusing LG's artwork or logo.
+ */
 type DecorProps = { className?: string };
 
-// Fixed positions keep server and client markup identical.
+/**
+ * @why Fixed positions keep server and client markup identical.
+ */
 const flakes = [
   [6, 12, 3], [18, 70, 2], [27, 28, 4], [38, 84, 2.5], [46, 10, 2], [55, 52, 3.5],
   [63, 22, 2], [71, 76, 3], [80, 38, 2.5], [88, 8, 3], [94, 62, 2], [12, 44, 2],

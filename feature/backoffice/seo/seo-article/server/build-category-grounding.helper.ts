@@ -33,6 +33,10 @@ const MAX_SEARCH_DEMAND = 60;
  * - รุ่น/ราคาเช่ารายเดือน/จุดเด่น/วิธีเลือก มาจากแคตตาล็อก (lib/product-knowledge.ts, lib/catalog-products.ts)
  * - คำค้นจริงมาจาก Search Console (SeoSearchQueryDaily) + Keyword Planner (SeoKeywordIdea)
  * - ไม่มีข้อมูลออเดอร์/เขต/คำค้นโฆษณาใน lg-jame — ช่องเหล่านั้นเป็น array ว่าง
+ * @invariant ทุกสถานะรวม REJECTED — หัวข้อที่เคยปัดตกก็ไม่ควรถูกเสนอซ้ำ
+ * @invariant ช่วงราคาเช่ารายเดือน (null = ไม่มีราคาเริ่มต้นที่ยืนยันได้ ห้ามให้ AI พูดถึงราคา)
+ * @why lg-jame ยังไม่มีตารางคำค้นจาก Google Ads — ใช้เฉพาะสัญญาณออร์แกนิกจาก Search Console
+ * @why ไม่มียอดขายต่อรุ่น — ทุกรุ่นเป็น UNTAPPED แล้วเรียงตามราคา (รุ่นแพงขึ้นก่อน)
  */
 export const buildCategoryGrounding = async (
   categoryCode: string,
@@ -63,7 +67,6 @@ export const buildCategoryGrounding = async (
       where: { date: { gte: gscWindow.start, lte: gscWindow.end } },
       select: { query: true, impressions: true, position: true },
     }),
-    // ทุกสถานะรวม REJECTED — หัวข้อที่เคยปัดตกก็ไม่ควรถูกเสนอซ้ำ
     prisma.seoArticle.findMany({ select: { title: true, targetKeyword: true, keywords: true, deletedAt: true } }),
     prisma.seoKeywordIdea.findMany({
       where: {
@@ -76,7 +79,6 @@ export const buildCategoryGrounding = async (
     }),
   ]);
 
-  // --- ช่วงราคาเช่ารายเดือน (null = ไม่มีราคาเริ่มต้นที่ยืนยันได้ ห้ามให้ AI พูดถึงราคา) ---
   const prices = products.map((product) => product.monthlyPrice).filter((price): price is number => price != null);
   const priceRange = prices.length > 0 ? { min: Math.min(...prices), max: Math.max(...prices) } : null;
 
@@ -87,7 +89,6 @@ export const buildCategoryGrounding = async (
       .filter(Boolean) as string[]
   );
 
-  // lg-jame ยังไม่มีตารางคำค้นจาก Google Ads — ใช้เฉพาะสัญญาณออร์แกนิกจาก Search Console
   const demandRows = aggregateSeoSearchDemand([], gscRows, takenKeywords);
   const nearMissQueries = demandRows
     .filter(
@@ -100,7 +101,6 @@ export const buildCategoryGrounding = async (
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, MAX_NEAR_MISS);
 
-  // ไม่มียอดขายต่อรุ่น — ทุกรุ่นเป็น UNTAPPED แล้วเรียงตามราคา (รุ่นแพงขึ้นก่อน)
   const serviceDemand = classifyServiceDemand(
     products.map((product) => ({
       serviceName: catalogProductLabel(product),

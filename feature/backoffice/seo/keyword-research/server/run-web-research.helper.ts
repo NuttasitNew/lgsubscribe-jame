@@ -62,24 +62,27 @@ export interface WebResearchResult<T> {
  *    กับ server tool ที่วนหลายรอบรวมกันแล้วเสี่ยงได้ JSON ครึ่งเดียวตอน pause)
  * 4. คืน URL ที่ tool เจอจริง ให้ผู้เรียกกรองแหล่งอ้างอิงที่ AI อาจแต่งขึ้นทิ้ง
  * - เนื้อหาเว็บภายนอกเป็นข้อมูล ไม่ใช่คำสั่ง — system prompt ของทุกงานต้องย้ำเรื่องนี้
+ * @why โควตาค้น/เปิดหน้าเป็นงบรวมทั้งงาน — maxUses ของ Claude นับต่อ request ถ้าไม่หักยอดที่ใช้ไปแล้ว งานที่ต่อรอบ pause_turn จะได้โควตาใหม่ทุกรอบ (เคยเปิดไป 60+ หน้า ค่า token ~$3.5 ต่อครั้ง)
+ * @why OpenAI รวมค้น/เปิดหน้า/หาในหน้าไว้ใน web_search ตัวเดียว — งบรวมคุมผ่าน maxToolCalls ด้านล่าง
+ * @why ไม่ตั้ง userLocation: web_search ของ Anthropic ไม่รองรับ country "TH" (ตอบ 400) — ใช้คำค้นภาษาไทยแทน
+ * @why OpenAI: web_search 1 call = ค้น 1 ครั้ง หรือ เปิดหน้า/หาในหน้า 1 ครั้ง — คิดค่าเครื่องมือทุก call
+ * @why หมดงบเวลา/โควตา → ไม่ต่อรอบ ไปสรุปจากที่อ่านแล้ว (งานทั้งก้อนต้องจบใน 800 วินาทีของ Vercel)
+ * @invariant ค้นจนหมดรอบ/โดนตัดก่อนเขียนสรุป (เจอบ่อยในงานเทียบแบรนด์ที่เปิดหลายหน้า) → สั่งให้สรุปจากที่อ่านแล้ว ห้ามค้นเพิ่ม
  */
 export const runWebResearch = async <T>(params: WebResearchParams<T>): Promise<WebResearchResult<T>> => {
   const ai = getSeoArticleAi(params.task);
   const isOpenAi = ai.provider === "openai";
 
-  // โควตาค้น/เปิดหน้าเป็นงบรวมทั้งงาน — maxUses ของ Claude นับต่อ request ถ้าไม่หักยอดที่ใช้ไปแล้ว
-  // งานที่ต่อรอบ pause_turn จะได้โควตาใหม่ทุกรอบ (เคยเปิดไป 60+ หน้า ค่า token ~$3.5 ต่อครั้ง)
   const searchBudget = params.maxSearches ?? 8;
   const fetchBudget = params.maxFetches ?? 6;
   let usedSearches = 0;
   let usedFetches = 0;
   const buildTools = (): ToolSet =>
     isOpenAi
-      ? // OpenAI รวมค้น/เปิดหน้า/หาในหน้าไว้ใน web_search ตัวเดียว — งบรวมคุมผ่าน maxToolCalls ด้านล่าง
+      ?
         { web_search: openai.tools.webSearch({ searchContextSize: "medium", userLocation: { type: "approximate", country: "TH" } }) }
       : {
           web_search: anthropic.tools.webSearch_20260209({
-            // ไม่ตั้ง userLocation: web_search ของ Anthropic ไม่รองรับ country "TH" (ตอบ 400) — ใช้คำค้นภาษาไทยแทน
             maxUses: Math.max(1, searchBudget - usedSearches),
           }),
           web_fetch: anthropic.tools.webFetch_20260209({
@@ -116,7 +119,6 @@ export const runWebResearch = async <T>(params: WebResearchParams<T>): Promise<W
       maxOutputTokens: 16000,
     });
     const toolCalls = result.steps.flatMap((step) => step.content).filter((part) => part.type === "tool-call");
-    // OpenAI: web_search 1 call = ค้น 1 ครั้ง หรือ เปิดหน้า/หาในหน้า 1 ครั้ง — คิดค่าเครื่องมือทุก call
     const searches = toolCalls.filter((part) => part.toolName === "web_search").length;
     usedSearches += searches;
     usedFetches += toolCalls.filter((part) => part.toolName === "web_fetch").length;
@@ -140,12 +142,10 @@ export const runWebResearch = async <T>(params: WebResearchParams<T>): Promise<W
     messages.push(...result.response.messages);
     endedCleanly = result.rawFinishReason !== "pause_turn" && result.finishReason !== "length";
     if (result.rawFinishReason !== "pause_turn") break;
-    // หมดงบเวลา/โควตา → ไม่ต่อรอบ ไปสรุปจากที่อ่านแล้ว (งานทั้งก้อนต้องจบใน 800 วินาทีของ Vercel)
     if (Date.now() > deadline || (usedSearches >= searchBudget && usedFetches >= fetchBudget)) break;
     tools = buildTools();
   }
 
-  // ค้นจนหมดรอบ/โดนตัดก่อนเขียนสรุป (เจอบ่อยในงานเทียบแบรนด์ที่เปิดหลายหน้า) → สั่งให้สรุปจากที่อ่านแล้ว ห้ามค้นเพิ่ม
   if (!endedCleanly || notes.join("").length < MIN_NOTES_LENGTH) {
     const wrapUp = await generateText({
       model: ai.model,

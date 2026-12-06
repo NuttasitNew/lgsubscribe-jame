@@ -51,6 +51,10 @@ interface SeoArticleEnMetaFormProps {
  * @related
  * - ฟอร์ม SEO ไทย: {@link seo-article-meta-form.tsx}
  * - ตัวเทียบว่ามีอะไรเปลี่ยน: {@link @/lib/seo/helper/is-seo-article-edit-equal}
+ * @why งานแปลอยู่ในคิว — ปุ่มหมุนตามสถานะใน DB ไม่ใช่ isPending จึงหมุนต่อได้แม้ปิดหน้าไปแล้วเปิดกลับมา
+ * @why เก็บข้อความดิบไว้ที่นี่ แล้วค่อยตัดเป็น array ตอน blur — ถ้าตัดทุกตัวอักษร ผู้ใช้จะพิมพ์ ", " ไม่ได้
+ * @why แถวแปลด้วย AI — อยู่บนสุดเพราะเป็นทางหลักแล้ว การกรอกมือกลายเป็นทางเสริม
+ * @invariant ยืนยันในที่ (เปลี่ยนแถวปุ่มเป็นคำถาม) ตามกฎห้ามใช้ Swal เป็น confirm
  */
 export const SeoArticleEnMetaForm = ({
   seoArticleId,
@@ -65,13 +69,11 @@ export const SeoArticleEnMetaForm = ({
   const patchDraft = useSeoArticleEditorStore((state) => state.patchDraft);
   const { mutate: queueJob } = useQueueSeoArticleJob();
 
-  // งานแปลอยู่ในคิว — ปุ่มหมุนตามสถานะใน DB ไม่ใช่ isPending จึงหมุนต่อได้แม้ปิดหน้าไปแล้วเปิดกลับมา
   const { data: jobResult } = useFindSeoArticleJobs();
   const jobs = useMemo(() => (jobResult?.status === "ok" ? (jobResult.data?.jobs ?? []) : []), [jobResult]);
   const isTranslating =
     findActiveSeoArticleJob(jobs, { jobType: SeoArticleJobType.TRANSLATE_EN, seoArticleId }) != null;
 
-  // เก็บข้อความดิบไว้ที่นี่ แล้วค่อยตัดเป็น array ตอน blur — ถ้าตัดทุกตัวอักษร ผู้ใช้จะพิมพ์ ", " ไม่ได้
   const [keywordText, setKeywordText] = useState(() => (keywordsEn ?? []).join(", "));
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [isOpen, setIsOpen] = useState(() => Boolean(titleEn.trim() || metaDescriptionEn.trim()));
@@ -125,7 +127,6 @@ export const SeoArticleEnMetaForm = ({
       </CollapsibleTrigger>
 
       <CollapsibleContent className="mt-3 flex flex-col gap-3">
-        {/* แถวแปลด้วย AI — อยู่บนสุดเพราะเป็นทางหลักแล้ว การกรอกมือกลายเป็นทางเสริม */}
         <div
           className={cn(
             "flex flex-col gap-2 rounded-md border p-2.5",
@@ -244,7 +245,6 @@ export const SeoArticleEnMetaForm = ({
         )}
 
         {hasAnyEnInput &&
-          // ยืนยันในที่ (เปลี่ยนแถวปุ่มเป็นคำถาม) ตามกฎห้ามใช้ Swal เป็น confirm
           (confirmingClear ? (
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-2.5">
               <p className="text-xs">

@@ -72,6 +72,12 @@ export interface QueueSeoArticleJobResult {
  * @returns เลข job ที่เข้าคิว
  * @used-by {@link ../tanstack/queue-seo-article-job.mutation.ts}
  * @related {@link ./run-seo-article-job.helper.ts}, {@link ./queue-category-articles.action.ts}
+ * @why งานของหน้า /ask-and-answer — ทั้งเว็บมีหน้าเดียว จึงไม่มี seoArticleId และกันซ้ำแบบ "ทั้งระบบทีละใบ" (ไม่ใช่ทีละบทความเหมือนงานอื่น) ไม่งั้น 2 งานที่วิ่งพร้อมกันจะ push ทับไฟล์เดียวกันจนคำแปลหาย
+ * @why เขียนบทความใหม่ทีละใบพอ — กดรัวก่อนปุ่มทันอัปเดต = ได้บทความซ้ำ 2 เรื่อง + จ่ายค่า AI 2 เท่า
+ * @why งานที่เหลือผูกกับบทความที่มีอยู่แล้วทั้งหมด — ต้องมี seoArticleId เสมอ
+ * @why กันกดรัว — ดูจากคิวในฐานข้อมูลแทน Redis: คนเดิมเพิ่งสั่งวาดในไม่กี่วินาทีที่ผ่านมา = ปัดตก
+ * @why gen รูปยกชุด / แปล EN เขียนทับผลของกันเองได้ถ้ามี 2 ใบวิ่งพร้อมกัน → อนุญาตทีละใบต่อบทความ
+ * @why ตรรกะ "สร้างแถวงาน + publish + จัดการตอน publish ล้ม/ไม่มีคิว" อยู่ที่ helper กลางที่เดียว (cron และ runner ที่ต่อคิวงานต่อก็เรียกตัวเดียวกัน — ไม่มีทางที่สองเส้นทางจะเพี้ยนจากกัน)
  */
 export const queueSeoArticleJob = async (
   params: QueueSeoArticleJobParams
@@ -94,15 +100,12 @@ export const queueSeoArticleJob = async (
   const requestedBy = decoded.name || "unknown";
   const { jobType } = params;
 
-  // ── ตรวจ input ต่อชนิดงาน + ประกอบป้ายชื่อที่จะโชว์บนแถบสถานะ ─────────────────────
   let label: string;
   let tone: string | null = null;
   let generateImages = false;
   let payload: SeoArticleWriteNowPayload | SeoArticleSingleImagePayload | AskAnswerFaqWritePayload | null = null;
 
   if (PAGE_LEVEL_JOB_TYPES.includes(jobType)) {
-    // งานของหน้า /ask-and-answer — ทั้งเว็บมีหน้าเดียว จึงไม่มี seoArticleId และกันซ้ำแบบ "ทั้งระบบทีละใบ"
-    // (ไม่ใช่ทีละบทความเหมือนงานอื่น) ไม่งั้น 2 งานที่วิ่งพร้อมกันจะ push ทับไฟล์เดียวกันจนคำแปลหาย
     const running = await prisma.seoArticleJob.findFirst({
       where: { jobType, status: { in: [SeoArticleJobStatus.QUEUED, SeoArticleJobStatus.RUNNING] } },
       select: { seoArticleJobId: true },
@@ -143,7 +146,6 @@ export const queueSeoArticleJob = async (
       return ResponsePattern.badRequest("[SEO-JOBQ-05] โทนการเขียนไม่ถูกต้อง");
     }
 
-    // เขียนบทความใหม่ทีละใบพอ — กดรัวก่อนปุ่มทันอัปเดต = ได้บทความซ้ำ 2 เรื่อง + จ่ายค่า AI 2 เท่า
     const running = await prisma.seoArticleJob.findFirst({
       where: {
         jobType: SeoArticleJobType.WRITE_NOW,
@@ -164,7 +166,6 @@ export const queueSeoArticleJob = async (
       ...(writeNow.category ? { category: writeNow.category } : {}),
     };
   } else {
-    // งานที่เหลือผูกกับบทความที่มีอยู่แล้วทั้งหมด — ต้องมี seoArticleId เสมอ
     if (!params.seoArticleId) {
       return ResponsePattern.badRequest("[SEO-JOBQ-06] ไม่ได้ระบุบทความ");
     }
@@ -183,7 +184,6 @@ export const queueSeoArticleJob = async (
         return ResponsePattern.badRequest("[SEO-JOBQ-08] ตำแหน่งรูปไม่ถูกต้อง");
       }
 
-      // กันกดรัว — ดูจากคิวในฐานข้อมูลแทน Redis: คนเดิมเพิ่งสั่งวาดในไม่กี่วินาทีที่ผ่านมา = ปัดตก
       const recentImageJob = await prisma.seoArticleJob.findFirst({
         where: {
           jobType: SeoArticleJobType.SINGLE_IMAGE,
@@ -206,7 +206,6 @@ export const queueSeoArticleJob = async (
         ...(image.style ? { style: image.style } : {}),
       };
     } else {
-      // gen รูปยกชุด / แปล EN เขียนทับผลของกันเองได้ถ้ามี 2 ใบวิ่งพร้อมกัน → อนุญาตทีละใบต่อบทความ
       const running = await prisma.seoArticleJob.findFirst({
         where: {
           jobType,
@@ -228,8 +227,6 @@ export const queueSeoArticleJob = async (
   });
 
   try {
-    // ตรรกะ "สร้างแถวงาน + publish + จัดการตอน publish ล้ม/ไม่มีคิว" อยู่ที่ helper กลางที่เดียว
-    // (cron และ runner ที่ต่อคิวงานต่อก็เรียกตัวเดียวกัน — ไม่มีทางที่สองเส้นทางจะเพี้ยนจากกัน)
     const queued = await enqueueSeoArticleJob({
       jobType,
       label,

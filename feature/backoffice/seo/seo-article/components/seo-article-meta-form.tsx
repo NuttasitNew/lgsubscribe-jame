@@ -35,6 +35,8 @@ interface SeoArticleMetaFormProps {
  * - คำค้นกรอกเป็นข้อความคั่นจุลภาค แต่เก็บลง state ตอนออกจากช่อง (ไม่ตัดคำระหว่างพิมพ์)
  *   แยกคำเป้าหมายหลักออกจากคำที่เกี่ยวข้อง เพื่อไม่ให้การจัดลำดับคำเปลี่ยนเป้าหมายบทความ
  * @dependencies useSeoArticleEditorStore (selector ทีละ field ตามกฎ ห้าม destructure ทั้ง store)
+ * @why เก็บข้อความดิบไว้ที่นี่ แล้วค่อยตัดเป็น array ตอน blur — ถ้าตัดทุกตัวอักษร ผู้ใช้จะพิมพ์ ", " ไม่ได้
+ * @why 4 บรรทัดพอดีกับความยาวเต็มโควตา (155 ตัวอักษร) — จะได้เห็นข้อความครบโดยไม่ต้องสกรอลล์ในช่อง
  */
 export const SeoArticleMetaForm = ({ isPublished }: SeoArticleMetaFormProps) => {
   const slug = useSeoArticleEditorStore((state) => state.draft?.slug ?? "");
@@ -45,7 +47,6 @@ export const SeoArticleMetaForm = ({ isPublished }: SeoArticleMetaFormProps) => 
   const patchDraft = useSeoArticleEditorStore((state) => state.patchDraft);
   const patchContent = useSeoArticleEditorStore((state) => state.patchContent);
 
-  // เก็บข้อความดิบไว้ที่นี่ แล้วค่อยตัดเป็น array ตอน blur — ถ้าตัดทุกตัวอักษร ผู้ใช้จะพิมพ์ ", " ไม่ได้
   const [keywordText, setKeywordText] = useState(() => (keywords ?? []).join(", "));
 
   const isSlugValid = SLUG_PATTERN.test(slug.trim());
@@ -82,7 +83,6 @@ export const SeoArticleMetaForm = ({ isPublished }: SeoArticleMetaFormProps) => 
 
       <div className="flex flex-col gap-1">
         <label className="text-sm font-medium">คำอธิบายใต้ชื่อบนหน้า Google (meta description)</label>
-        {/* 4 บรรทัดพอดีกับความยาวเต็มโควตา (155 ตัวอักษร) — จะได้เห็นข้อความครบโดยไม่ต้องสกรอลล์ในช่อง */}
         <Textarea
           value={metaDescription}
           rows={4}

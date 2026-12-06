@@ -1,10 +1,13 @@
 import type { SeoArticleBlockContent } from "../type/seo-article-block.type";
 
-/** ผลการกู้ปกหลัง gen รูปใหม่ */
+/**
+ * ผลการกู้ปกหลัง gen รูปใหม่
+ * @why true = job ปกไม่สำเร็จรอบนี้
+ */
 export interface RestoreArticleCoverImageResult {
-  content: SeoArticleBlockContent; // content ที่พร้อมเขียนลง DB / push ขึ้นเว็บ
-  coverFailed: boolean; // true = job ปกไม่สำเร็จรอบนี้
-  coverRestored: boolean; // true = คืนปกเดิมกลับมาแล้ว
+  content: SeoArticleBlockContent;
+  coverFailed: boolean;
+  coverRestored: boolean;
 }
 
 /**

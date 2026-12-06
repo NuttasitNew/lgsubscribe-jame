@@ -62,7 +62,7 @@ const getAccessToken = async (): Promise<string> => {
 };
 
 export interface GscQueryRow {
-  keys: string[]; // ค่าตาม dimensions ที่ขอ เช่น [page, query]
+  keys: string[];
   clicks: number;
   impressions: number;
   ctr: number;
@@ -70,14 +70,14 @@ export interface GscQueryRow {
 }
 
 interface GscSearchAnalyticsParams {
-  startDate: string; // "yyyy-MM-dd"
-  endDate: string; // "yyyy-MM-dd"
+  startDate: string;
+  endDate: string;
   dimensions: ("page" | "query" | "date" | "country" | "device")[];
   /** filter เช่น page contains "/blog/" */
   dimensionFilterGroups?: {
     filters: { dimension: string; operator: "contains" | "equals" | "includingRegex"; expression: string }[];
   }[];
-  rowLimit?: number; // 1-25000 (default 25000)
+  rowLimit?: number;
   startRow?: number;
 }
 

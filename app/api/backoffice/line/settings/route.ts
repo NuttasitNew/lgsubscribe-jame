@@ -7,7 +7,9 @@ import {
   SecretInputError,
 } from "@/lib/settings/integration-secrets";
 
-// Confirms a new access token with LINE before it replaces the working one.
+/**
+ * @why Confirms a new access token with LINE before it replaces the working one.
+ */
 async function verifyLineAccessToken(token: string) {
   const response = await fetch("https://api.line.me/v2/bot/info", {
     headers: { authorization: `Bearer ${token}` },

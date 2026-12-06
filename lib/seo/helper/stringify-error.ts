@@ -24,7 +24,10 @@ function safeJson(v: unknown): string {
   }
 }
 
-/** Stringify error ให้ได้ message ที่ debug ได้เสมอ — รองรับ Prisma error ที่ .message ว่าง */
+/**
+ * Stringify error ให้ได้ message ที่ debug ได้เสมอ — รองรับ Prisma error ที่ .message ว่าง
+ * @why .message + .code + .meta ว่างหมด → ใช้ name + first stack line (กัน "" ที่ debug ไม่ได้)
+ */
 export function stringifyError(err: unknown): string {
   if (err === null || err === undefined) return "null/undefined";
   if (typeof err === "string") return err;
@@ -40,7 +43,6 @@ export function stringifyError(err: unknown): string {
 
     if (parts.length > 0) return parts.join(" ");
 
-    // .message + .code + .meta ว่างหมด → ใช้ name + first stack line (กัน "" ที่ debug ไม่ได้)
     const firstStack = err.stack?.split("\n")[0];
     return firstStack && firstStack !== `${err.name}: ` ? firstStack : err.name || "EmptyError";
   }

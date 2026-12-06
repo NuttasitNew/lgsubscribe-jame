@@ -104,7 +104,9 @@ function liveProductOrders(model: string) {
   return getProductOrdersAt(model, liveNow());
 }
 
-// The server and hydration snapshot must not depend on each process clock.
+/**
+ * @invariant The server and hydration snapshot must not depend on each process clock.
+ */
 const initialViewSnapshot: ViewSnapshot = { total: 0, current: 0 };
 const getInitialViewSnapshot = () => initialViewSnapshot;
 const getInitialOrders = () => 0;
@@ -182,11 +184,13 @@ function readStoredVisit(storageKey: string) {
   return false;
 }
 
+/**
+ * @why Private mode or a full store should not break the page.
+ */
 function writeStoredVisit(storageKey: string) {
   try {
     localStorage.setItem(storageKey, "1");
   } catch {
-    // Private mode or a full store should not break the page.
   }
 }
 

@@ -273,9 +273,10 @@ async function priceComposites(price) {
   };
 }
 
+/**
+ * @why Keep every line inside the 510px text column. Thai glyphs are wider than Latin glyphs, so the conservative unit limit prevents right-edge clipping.
+ */
 function backgroundSvg(product, source, badge) {
-  // Keep every line inside the 510px text column. Thai glyphs are wider than
-  // Latin glyphs, so the conservative unit limit prevents right-edge clipping.
   const descriptionLines = wrapText(source.description, 29, 4);
   const details = cleanText(product.details).split("|").map(cleanText).filter(Boolean);
   const specLines = details

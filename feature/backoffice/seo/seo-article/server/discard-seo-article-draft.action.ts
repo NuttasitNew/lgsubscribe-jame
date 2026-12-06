@@ -24,6 +24,7 @@ export interface DiscardSeoArticleDraftResult {
  * @returns updatedAt ใหม่ของแถว
  * @used-by {@link ../tanstack/discard-seo-article-draft.mutation.ts}
  * @related {@link ./save-seo-article-draft.action.ts}
+ * @why Prisma.DbNull = เขียน NULL จริงลงคอลัมน์ Json (ต่างจาก JsonNull ที่เก็บค่า JSON `null` ไว้ในช่อง)
  */
 export const discardSeoArticleDraft = async (
   seoArticleId: number
@@ -52,7 +53,6 @@ export const discardSeoArticleDraft = async (
   try {
     const updated = await prisma.seoArticle.update({
       where: { seoArticleId },
-      // Prisma.DbNull = เขียน NULL จริงลงคอลัมน์ Json (ต่างจาก JsonNull ที่เก็บค่า JSON `null` ไว้ในช่อง)
       data: { draftJson: Prisma.DbNull, draftSavedAt: null, draftSavedBy: null },
       select: { updatedAt: true },
     });

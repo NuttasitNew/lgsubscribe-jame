@@ -21,6 +21,8 @@ import type { AskAnswerFaqWritePayload } from "../type/ask-answer-faq-job-payloa
  * @returns ป้ายชื่อสรุปจำนวนข้อที่ได้
  * @used-by {@link ../../seo-article/server/run-seo-article-job.helper.ts}
  * @related {@link ./write-ask-answer-faqs.helper.ts}, {@link ./publish-ask-answer-faqs.action.ts}
+ * @why แปลพังไม่ล้มงาน — ข้อไทยต้องได้เก็บเสมอ ไม่งั้นเสียค่า AI รอบเขียนไปฟรี ๆ
+ * @invariant id ต้องไม่ชนกับข้อไหนเลย — ทั้งข้อเดิมบนเว็บ (ไม่ได้อยู่ในฐาน) และทุกแถวในฐาน
  */
 export const runWriteFaqJob: SeoArticleJobRunner = async (job) => {
   const payload = (job.payload ?? {}) as AskAnswerFaqWritePayload;
@@ -35,7 +37,6 @@ export const runWriteFaqJob: SeoArticleJobRunner = async (job) => {
     return { title: "ไม่มีคำถามใหม่ที่คุ้มพอจะเสนอ" };
   }
 
-  // แปลพังไม่ล้มงาน — ข้อไทยต้องได้เก็บเสมอ ไม่งั้นเสียค่า AI รอบเขียนไปฟรี ๆ
   const translated = await translateAskAnswerFaqs(
     written.map((faq) => ({ question: faq.question, answer: faq.answer }))
   ).catch((error: unknown) => {
@@ -46,7 +47,6 @@ export const runWriteFaqJob: SeoArticleJobRunner = async (job) => {
     return null;
   });
 
-  // id ต้องไม่ชนกับข้อไหนเลย — ทั้งข้อเดิมบนเว็บ (ไม่ได้อยู่ในฐาน) และทุกแถวในฐาน
   const existingKeys = new Set([
     ...grounding.liveFaqKeys,
     ...(await prisma.askAnswerFaq.findMany({ select: { faqKey: true } })).map((row) => row.faqKey),

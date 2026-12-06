@@ -52,6 +52,9 @@ export function createUserSession(user: SessionUser, now = Date.now()) {
   const payload = `v2.${user.id}.${expires}.${user.sessionVersion}`;
   return `${payload}.${digest(`${payload}:${user.passwordHash}`)}`;
 }
+/**
+ * @invariant Existing owner sessions survive migration, but never bypass database status/password.
+ */
 export async function readBackofficeSession(
   token: string | undefined,
   now = Date.now(),
@@ -82,7 +85,6 @@ export async function readBackofficeSession(
     )
       return null;
   } else {
-    // Existing owner sessions survive migration, but never bypass database status/password.
     if (!validSession(token, now)) return null;
     user = await prisma.backofficeUser.findUnique({
       where: { username: process.env.BACKOFFICE_USERNAME ?? "admin" },

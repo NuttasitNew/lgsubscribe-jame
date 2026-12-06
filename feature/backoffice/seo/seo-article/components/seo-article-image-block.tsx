@@ -27,7 +27,10 @@ const LIBRARY_IMAGE_SIZE = { width: 1536, height: 1024 } as const;
 /** จำนวนบล็อกข้อความเหนือรูปที่ส่งไปเป็นบริบทให้ AI — มากกว่านี้ไม่ได้ช่วยให้ภาพตรงขึ้นแต่เปลืองโทเคน */
 const NEARBY_TEXT_BLOCK_LIMIT = 4;
 
-/** อ่านขนาดจริงของไฟล์รูปเพื่อเก็บลง block (ให้เว็บจองพื้นที่รูปได้ ลด layout shift) */
+/**
+ * อ่านขนาดจริงของไฟล์รูปเพื่อเก็บลง block (ให้เว็บจองพื้นที่รูปได้ ลด layout shift)
+ * @why เบราว์เซอร์เก่าไม่มี createImageBitmap → ปล่อยเป็น 0 (สเปกให้ width/height เป็น optional)
+ */
 const readImageSize = async (file: File): Promise<{ width: number; height: number }> => {
   try {
     const bitmap = await createImageBitmap(file);
@@ -35,7 +38,6 @@ const readImageSize = async (file: File): Promise<{ width: number; height: numbe
     bitmap.close();
     return size;
   } catch {
-    // เบราว์เซอร์เก่าไม่มี createImageBitmap → ปล่อยเป็น 0 (สเปกให้ width/height เป็น optional)
     return { width: 0, height: 0 };
   }
 };
@@ -77,6 +79,12 @@ interface SeoImageBlockViewProps {
 /**
  * ตัวแสดงผลของ block รูป — แยกเป็น component ชื่อขึ้นต้นตัวใหญ่จริง ๆ
  * (ถ้าเขียน hook ไว้ใน callback ชื่อ `render` ตรง ๆ จะผิดกฎ rules-of-hooks และเครื่องมือตรวจ hook จะมองไม่เห็น)
+ * @why สเปก v2 เก็บ "ทั้งรายการ" เป็นบล็อกเดียวที่มี items[] ไม่ใช่บล็อกละข้อแบบใน editor
+ * @invariant งานพัง/หายไปจากคิว — เลิกรอเฉย ๆ (Swal แจ้งเหตุโดย useWatchSeoArticleJobs ไปแล้ว ห้ามแจ้งซ้ำ)
+ * @invariant ตั้งใจผูกกับ url/สถานะเท่านั้น — ต้องวางรูปครั้งเดียวตอนงานจบ ไม่ใช่ทุกครั้งที่บล็อก re-render
+ * @why contentEditable=false ทั้งกล่อง — ไม่งั้น ProseMirror จะพยายามรับ keystroke ในช่อง input ของเรา
+ * @why ปุ่มเปลี่ยนรูปซ่อนไว้ โผล่ตอนชี้เมาส์/โฟกัส — จอสัมผัสแสดงตลอดเพราะ hover ไม่มี
+ * @invariant alt ยังว่าง = ต้องเห็นคำเตือนตลอด ห้ามซ่อน; กรอกครบแล้วค่อยจางหายไปตอนไม่ได้ชี้เมาส์
  */
 const SeoImageBlockView = ({ block, editor }: SeoImageBlockViewProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -129,7 +137,6 @@ const SeoImageBlockView = ({ block, editor }: SeoImageBlockViewProps) => {
       const candidate = blocks[cursor];
       if (candidate.type === "heading") break;
 
-      // สเปก v2 เก็บ "ทั้งรายการ" เป็นบล็อกเดียวที่มี items[] ไม่ใช่บล็อกละข้อแบบใน editor
       if (candidate.type === "paragraph") collected.unshift(serializeRunsToText(candidate.runs));
       else if (candidate.type === "bulletList" || candidate.type === "numberedList")
         collected.unshift(candidate.items.map((item) => serializeRunsToText(item.runs)).join(" "));
@@ -204,7 +211,6 @@ const SeoImageBlockView = ({ block, editor }: SeoImageBlockViewProps) => {
 
   useEffect(() => {
     if (isSettledWithoutImage) {
-      // งานพัง/หายไปจากคิว — เลิกรอเฉย ๆ (Swal แจ้งเหตุโดย useWatchSeoArticleJobs ไปแล้ว ห้ามแจ้งซ้ำ)
       clearPendingImageJob(block.id);
       return;
     }
@@ -222,12 +228,10 @@ const SeoImageBlockView = ({ block, editor }: SeoImageBlockViewProps) => {
       },
     });
     setIsAiOpen(false);
-    // ตั้งใจผูกกับ url/สถานะเท่านั้น — ต้องวางรูปครั้งเดียวตอนงานจบ ไม่ใช่ทุกครั้งที่บล็อก re-render
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneImage?.url, isSettledWithoutImage]);
 
   return (
-    // contentEditable=false ทั้งกล่อง — ไม่งั้น ProseMirror จะพยายามรับ keystroke ในช่อง input ของเรา
     <div contentEditable={false} className="group/image my-1 w-full">
       <input
         ref={fileInputRef}
@@ -298,7 +302,6 @@ const SeoImageBlockView = ({ block, editor }: SeoImageBlockViewProps) => {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt={alt} className="w-full rounded-lg object-cover" />
 
-            {/* ปุ่มเปลี่ยนรูปซ่อนไว้ โผล่ตอนชี้เมาส์/โฟกัส — จอสัมผัสแสดงตลอดเพราะ hover ไม่มี */}
             <div className="absolute right-2 top-2 flex gap-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover/image:opacity-100 max-md:opacity-100">
               <Button
                 type="button"
@@ -342,7 +345,6 @@ const SeoImageBlockView = ({ block, editor }: SeoImageBlockViewProps) => {
             onSelectAction={handlePickFromLibrary}
           />
 
-          {/* alt ยังว่าง = ต้องเห็นคำเตือนตลอด ห้ามซ่อน; กรอกครบแล้วค่อยจางหายไปตอนไม่ได้ชี้เมาส์ */}
           <div
             className={cn(
               "flex flex-col gap-1.5 rounded-md bg-muted/50 p-2 transition-opacity",
@@ -389,6 +391,9 @@ const SeoImageBlockView = ({ block, editor }: SeoImageBlockViewProps) => {
   );
 };
 
+/**
+ * @why cast จุดเดียวตรงรอยต่อ — generic ของ BlockNote กว้างกว่าที่ component ต้องใช้จริง
+ */
 export const seoArticleImageBlock = createReactBlockSpec(
   {
     type: "seoImage",
@@ -408,7 +413,6 @@ export const seoArticleImageBlock = createReactBlockSpec(
     },
   },
   {
-    // cast จุดเดียวตรงรอยต่อ — generic ของ BlockNote กว้างกว่าที่ component ต้องใช้จริง
     render: (props) => <SeoImageBlockView {...(props as unknown as SeoImageBlockViewProps)} />,
   }
 );

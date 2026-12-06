@@ -75,6 +75,9 @@ describe("collectArticleTextUnits", () => {
   });
 });
 
+/**
+ * @why โครงสร้างต้องเหมือนเดิมเป๊ะ
+ */
 describe("applyArticleTextUnits", () => {
   it("แทนข้อความครบทุกช่องโดยโครงสร้าง/รูป/ลิงก์/ตัวหนา ไม่เปลี่ยน", () => {
     const content = buildContent();
@@ -83,7 +86,6 @@ describe("applyArticleTextUnits", () => {
     const result = applyArticleTextUnits(content, translated);
 
     expect(collectArticleTextUnits(result)).toEqual(translated);
-    // โครงสร้างต้องเหมือนเดิมเป๊ะ
     expect(result.blocks.map((block) => block.type)).toEqual(content.blocks.map((block) => block.type));
     const image = result.blocks.find((block) => block.type === "image");
     expect(image).toMatchObject({ url: "https://cdn.example.com/a.webp" });

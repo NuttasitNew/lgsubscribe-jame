@@ -81,6 +81,9 @@ const trustItems = [
   [ShieldCheck, "มั่นใจ ปลอดภัย", "ตรวจสอบราคาและรายละเอียดกับเจ้าหน้าที่ก่อนยืนยัน"],
 ] as const;
 
+/**
+ * @why Critical mobile artwork is inline; desktop keeps a full-resolution cached image.
+ */
 export function HomePage() {
   const faqSchema = {
     "@context": "https://schema.org",
@@ -147,7 +150,6 @@ export function HomePage() {
           <div className="relative z-10 mt-10 aspect-[1.75/1] w-full overflow-hidden rounded-2xl bg-[#f5f1ec] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto lg:w-full lg:rounded-none">
             <picture>
               <source media="(min-width: 1024px)" srcSet={heroImage.desktopSrc} />
-              {/* Critical mobile artwork is inline; desktop keeps a full-resolution cached image. */}
               <img
                 src={heroImage.mobileSrc}
                 alt="กลุ่มสินค้า LG Subscribe ได้แก่ ตู้เย็น WashTower เครื่องดูดฝุ่น เครื่องกรองน้ำ เครื่องฟอกอากาศ และเครื่องปรับอากาศ"

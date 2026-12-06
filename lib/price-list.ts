@@ -137,6 +137,8 @@ export function getPriceList(): PriceList {
  * promotional bill ranges first, any gap or remainder at the regular monthly fee.
  * Advance payment (TV/monitor/speaker) is paid on top and paid back by lower bills
  * ("partial deduction"), per the PDF worked example (p.59).
+ * @why Round the bill down; the pay-back absorbs the satang so bill + pay-back stays the gross fee.
+ * @why promo: false → regular fee everywhere, but the advance is still paid back.
  */
 export function buildInstallmentSchedule(
   item: PriceListItem,
@@ -149,7 +151,6 @@ export function buildInstallmentSchedule(
   const push = (from: number, to: number, amount: number, advanceDeduction = 0) => {
     if (to < from) return;
     const count = to - from + 1;
-    // Round the bill down; the pay-back absorbs the satang so bill + pay-back stays the gross fee.
     const floored = floorBaht(amount);
     if (advanceDeduction) advanceDeduction = round2(advanceDeduction + amount - floored);
     amount = floored;
@@ -170,7 +171,6 @@ export function buildInstallmentSchedule(
   for (const [index, bill] of bills.entries()) {
     if (bill.from > months || bill.to < next) continue;
     const deduction = deductions.get(index) ?? 0;
-    // promo: false → regular fee everywhere, but the advance is still paid back.
     if (!promo && !deduction) continue;
     push(next, Math.min(bill.from, months + 1) - 1, item.regularPrice);
     const from = Math.max(bill.from, next);
@@ -293,7 +293,11 @@ function billsBetween(rows: ScheduleRow[], from: number, to: number): number {
   }, 0);
 }
 
-/** Month-by-month sum of several contracts (different lengths allowed), regrouped into rows. */
+/**
+ * Month-by-month sum of several contracts (different lengths allowed), regrouped into rows.
+ * @why Each unit still running averages its own bills in this stretch (its advance in the first), rounded down per unit, e.g. months 1–60 589 + 336. Not the whole-contract average: a 7-year unit's promo bills would be spread over months it has not reached.
+ * @why Each contract's own first bill: its advance if it has one, else its bill 1.
+ */
 
 export function combineSchedules(
   parts: { schedule: InstallmentSchedule; regularPrice: number }[],
@@ -336,9 +340,6 @@ export function combineSchedules(
             to,
             months: count,
             total,
-            // Each unit still running averages its own bills in this stretch (its advance in the
-            // first), rounded down per unit, e.g. months 1–60 589 + 336. Not the whole-contract
-            // average: a 7-year unit's promo bills would be spread over months it has not reached.
             average: running.reduce(
               (sum, p) =>
                 sum +
@@ -358,7 +359,6 @@ export function combineSchedules(
       advancePayment,
       parts.reduce((sum, p) => sum + p.schedule.regularTotal, 0),
     ),
-    // Each contract's own first bill: its advance if it has one, else its bill 1.
     firstBill: round2(parts.reduce((sum, p) => sum + p.schedule.firstBill, 0)),
     ...(periods ? { periods } : {}),
     salePoint: parts.reduce((sum, p) => sum + floorBaht(p.schedule.averageMonthly), 0),
@@ -368,6 +368,7 @@ export function combineSchedules(
 /**
  * Combo rule for this customer type on this date, and whether the order qualifies.
  * Only Subscription units count (PDF p.63: combo is not for Outright).
+ * @why Several may overlap (PDF combo + LG campaign): the larger discount wins, as LG does not stack them.
  */
 export function findCombo(
   combos: ComboPromotion[],
@@ -375,7 +376,6 @@ export function findCombo(
   subscriptionUnits: number,
   date: string,
 ): { combo: ComboPromotion | null; qualifies: boolean; unitsNeeded: number } {
-  // Several may overlap (PDF combo + LG campaign): the larger discount wins, as LG does not stack them.
   const combo =
     activeCombos(combos, date)
       .filter((c) => c.customer === customer)
@@ -428,6 +428,9 @@ export function buildYearlySummary(schedule: InstallmentSchedule): YearSummary[]
   return years;
 }
 
+/**
+ * @invariant Rows of one model can carry different detail lines (Dec: WD516AN colours only on the Subscription row).
+ */
 export function groupByModel(items: PriceListItem[]): PriceListModel[] {
   const models = new Map<string, PriceListModel>();
   for (const item of items) {
@@ -445,7 +448,6 @@ export function groupByModel(items: PriceListItem[]): PriceListModel[] {
       models.set(item.model, entry);
     }
     entry.options.push(item);
-    // Rows of one model can carry different detail lines (Dec: WD516AN colours only on the Subscription row).
     for (const line of item.details) if (!entry.details.includes(line)) entry.details.push(line);
     entry.controlStock ||= item.controlStock;
     entry.image ??= item.image;
@@ -484,7 +486,9 @@ export function formatBaht(value: number): string {
   return value.toLocaleString("th-TH", { maximumFractionDigits: 2 });
 }
 
-// Everyday words staff type → words used in the PDF categories/details.
+/**
+ * @why Everyday words staff type → words used in the PDF categories/details.
+ */
 const SEARCH_SYNONYMS: Record<string, string[]> = {
   แอร์: ["เครื่องปรับอากาศ"],
   air: ["เครื่องปรับอากาศ"],

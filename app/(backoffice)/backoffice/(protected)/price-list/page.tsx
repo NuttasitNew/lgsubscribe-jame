@@ -20,6 +20,9 @@ const dateTime = (value: Date) =>
     timeZone: "Asia/Bangkok",
   }).format(value);
 
+/**
+ * @why The price list lives on its own hostname (PRICE_LIST_HOSTS); fall back to the path in local dev.
+ */
 export default async function PriceListAccessPage() {
   await requireBackofficeSession("pricelist.manage");
   const prisma = getPrisma();
@@ -43,9 +46,7 @@ export default async function PriceListAccessPage() {
       _count: { _all: true },
     }),
     prisma.priceListAccessLog.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
-    // Enough recent steps to replay the latest visits.
     prisma.priceListActivity.findMany({ orderBy: { createdAt: "desc" }, take: 1000 }),
-    // Sign-ins and page opens per code for the details dialog.
     prisma.priceListAccessLog.findMany({ orderBy: { createdAt: "desc" }, take: 1000 }),
   ]);
   const count = (code: string, kind: string) =>
@@ -71,7 +72,6 @@ export default async function PriceListAccessPage() {
     }))
     .sort((a, b) => (b.lastUsed?.getTime() ?? 0) - (a.lastUsed?.getTime() ?? 0));
 
-  // The price list lives on its own hostname (PRICE_LIST_HOSTS); fall back to the path in local dev.
   const host = priceListHosts()[0];
   const pageUrl = host ? `https://${host}/` : "/price-list/";
 

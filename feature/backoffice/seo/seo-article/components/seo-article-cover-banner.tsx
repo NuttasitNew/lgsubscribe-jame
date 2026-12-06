@@ -38,6 +38,9 @@ const MAX_COVER_DIMENSION = 1920;
  * - ไม่มีรูปก็บันทึกได้ (เว็บมีรูป fallback ให้) — กรณีนั้นแสดงพื้นเทาให้กดเลือกรูป
  * @dependencies uploadHurryWebImage, compressImageFile, useSeoArticleEditorStore
  * @related หน้าจริงบนเว็บ: hurry-web `app/[locale]/blog/_components/image-header-blog.tsx`
+ * @invariant งานพัง/หายไปจากคิว — เลิกรอเฉย ๆ (Swal แจ้งเหตุโดย useWatchSeoArticleJobs ไปแล้ว ห้ามแจ้งซ้ำ)
+ * @invariant ตั้งใจผูกกับ url/สถานะเท่านั้น — ต้องวางปกครั้งเดียวตอนงานจบ ไม่ใช่ทุกครั้งที่ re-render
+ * @invariant rounded-t-lg อยู่ที่ตัวแถบเอง ไม่ใช่ที่การ์ดแม่ — การ์ดแม่ห้าม overflow-hidden เพราะจะตัดเมนูของโปรแกรมแก้ไข
  */
 export const SeoArticleCoverBanner = () => {
   const coverImage = useSeoArticleEditorStore((state) => state.draft?.content.coverImage ?? "");
@@ -62,7 +65,6 @@ export const SeoArticleCoverBanner = () => {
 
   useEffect(() => {
     if (isSettledWithoutImage) {
-      // งานพัง/หายไปจากคิว — เลิกรอเฉย ๆ (Swal แจ้งเหตุโดย useWatchSeoArticleJobs ไปแล้ว ห้ามแจ้งซ้ำ)
       clearPendingImageJob(COVER_SLOT_ID);
       return;
     }
@@ -76,7 +78,6 @@ export const SeoArticleCoverBanner = () => {
       ...(coverImageAlt.trim().length === 0 ? { coverImageAlt: doneImage.alt } : {}),
     });
     setIsAiOpen(false);
-    // ตั้งใจผูกกับ url/สถานะเท่านั้น — ต้องวางปกครั้งเดียวตอนงานจบ ไม่ใช่ทุกครั้งที่ re-render
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneImage?.url, isSettledWithoutImage]);
 
@@ -136,7 +137,6 @@ export const SeoArticleCoverBanner = () => {
         }}
       />
 
-      {/* rounded-t-lg อยู่ที่ตัวแถบเอง ไม่ใช่ที่การ์ดแม่ — การ์ดแม่ห้าม overflow-hidden เพราะจะตัดเมนูของโปรแกรมแก้ไข */}
       <div className="group relative flex h-[220px] w-full items-center overflow-hidden rounded-t-lg bg-gray-800 md:h-[280px] lg:h-[320px]">
         {coverImage && (
           <>

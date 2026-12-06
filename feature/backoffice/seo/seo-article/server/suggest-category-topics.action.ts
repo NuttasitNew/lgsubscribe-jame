@@ -31,6 +31,9 @@ export interface SuggestCategoryTopicsParams {
   quota?: Partial<Record<SeoDemandTier, number>>;
 }
 
+/**
+ * @why โควตาต้องถูกตรวจที่นี่ — ค่าจากหน้าจอเป็น input ที่ผู้ใช้แก้ได้ ปล่อยเข้า prompt ตรง ๆ แล้วสั่ง "เสนอ 500 หัวข้อ" จะได้ค่า AI ที่แพงโดยไม่มีใครกั้น
+ */
 export const suggestCategoryTopicsAction = async (
   params: SuggestCategoryTopicsParams
 ): Promise<ResponsePatternType<SeoCategoryTopicSuggestion[]>> => {
@@ -58,8 +61,6 @@ export const suggestCategoryTopicsAction = async (
     return ResponsePattern.badRequest("[SEO-TOPIC-02] ไม่ได้ระบุหมวดหมู่บริการ");
   }
 
-  // โควตาต้องถูกตรวจที่นี่ — ค่าจากหน้าจอเป็น input ที่ผู้ใช้แก้ได้ ปล่อยเข้า prompt ตรง ๆ
-  // แล้วสั่ง "เสนอ 500 หัวข้อ" จะได้ค่า AI ที่แพงโดยไม่มีใครกั้น
   const quota = params.quota ?? {};
   for (const tier of SEO_DEMAND_TIERS) {
     const value = quota[tier];

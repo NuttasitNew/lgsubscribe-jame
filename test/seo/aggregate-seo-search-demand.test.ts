@@ -12,7 +12,7 @@ describe("aggregateSeoSearchDemand", () => {
         ],
         new Set(["ซักโซฟา"])
       )
-    ).toEqual([{ keyword: "ซักโซฟา", impressions: 100, adImpressions: 1000, organicPosition: 7, hasArticle: true }]); // (90*5 + 10*25)/100 = 7
+    ).toEqual([{ keyword: "ซักโซฟา", impressions: 100, adImpressions: 1000, organicPosition: 7, hasArticle: true }]);
   });
   it("zero impressions cannot manufacture a position", () => {
     expect(

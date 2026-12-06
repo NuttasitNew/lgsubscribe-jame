@@ -16,13 +16,12 @@ import {
  * @related
  * - type: {@link ../type/seo-article-block.type.ts}
  * - ใช้โดย: {@link ../helper/convert-legacy-article.helper.ts}
+ * @invariant ⚠️ กรอง scheme ตั้งแต่ต้นทาง — `javascript:` / `data:` ห้ามเข้า contentJson เด็ดขาด (renderer ฝั่งเว็บใส่ค่านี้ลง href ตรง ๆ ห้ามพึ่ง safeguard ของ React เป็นด่านเดียว)
  */
 export const seoArticleTextRunSchema = z.object({
   text: z.string().describe("ข้อความ plain text ห้ามมี HTML tag"),
   bold: z.boolean().optional().describe("ตัวหนา ใส่เฉพาะตอนเป็น true"),
   italic: z.boolean().optional().describe("ตัวเอียง ใส่เฉพาะตอนเป็น true"),
-  // ⚠️ กรอง scheme ตั้งแต่ต้นทาง — `javascript:` / `data:` ห้ามเข้า contentJson เด็ดขาด
-  // (renderer ฝั่งเว็บใส่ค่านี้ลง href ตรง ๆ ห้ามพึ่ง safeguard ของ React เป็นด่านเดียว)
   link: z
     .string()
     .optional()

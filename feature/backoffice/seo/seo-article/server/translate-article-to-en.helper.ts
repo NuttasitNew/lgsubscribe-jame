@@ -61,6 +61,7 @@ Rules:
  * @returns meta EN + contentEn + warnings
  * @used-by {@link ./translate-seo-article-en.action.ts}, {@link ./write-seo-article.helper.ts}
  * @related {@link ../helper/article-text-units.helper.ts}
+ * @invariant จำนวนชิ้นไม่เท่ากัน = AI รวบ/แตก/ข้ามชิ้น → การประกอบกลับเป็นแบบ "ตำแหน่งต่อตำแหน่ง" จะเลื่อนทั้งบทความตั้งแต่จุดที่เพี้ยน (ย่อหน้าไปโผล่ผิดที่ หัวข้อกลายเป็นเนื้อ) ไม่ใช่แค่ "ขาดบางช่อง" → แปลไม่ครบ = ห้ามส่งค่าออก ให้ผู้เรียกตัดสินใจ (สร้างบทความ = ข้าม EN, ปุ่มอัปเดต EN = ไม่เขียนทับของเดิม)
  */
 export const translateArticleToEn = async (params: {
   title: string;
@@ -97,9 +98,6 @@ export const translateArticleToEn = async (params: {
     startedAt: aiStartedAt,
   });
 
-  // จำนวนชิ้นไม่เท่ากัน = AI รวบ/แตก/ข้ามชิ้น → การประกอบกลับเป็นแบบ "ตำแหน่งต่อตำแหน่ง"
-  // จะเลื่อนทั้งบทความตั้งแต่จุดที่เพี้ยน (ย่อหน้าไปโผล่ผิดที่ หัวข้อกลายเป็นเนื้อ) ไม่ใช่แค่ "ขาดบางช่อง"
-  // → แปลไม่ครบ = ห้ามส่งค่าออก ให้ผู้เรียกตัดสินใจ (สร้างบทความ = ข้าม EN, ปุ่มอัปเดต EN = ไม่เขียนทับของเดิม)
   if (object.texts.length !== units.length) {
     throw new Error(
       `[SEO-EN-TR-01] AI คืนข้อความ ${object.texts.length} ชิ้น แต่ส่งไป ${units.length} ชิ้น — ไม่บันทึกคำแปลที่ตำแหน่งเลื่อน ลองกดแปลใหม่อีกครั้ง`

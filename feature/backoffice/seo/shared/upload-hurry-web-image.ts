@@ -12,6 +12,7 @@ interface UploadHurryWebImageResult {
  * @description อัปรูป (เช่น รูปอ้างอิงแบรนด์ / รูปในบทความ) ขึ้น R2 ผ่าน /api/backoffice/seo/upload/
  * @logic บีบเป็น WebP ไม่เกิน 2048px ในเบราว์เซอร์ก่อนส่ง; แปลงไม่ได้จะคืน error โดยไม่อัปต้นฉบับ
  * @param formData field `file` (File) + `pathname` (เช่น "brand-reference/uniform.webp")
+ * @invariant บีบก่อนส่งทั้ง Blob และ R2; ถ้าแปลงไม่ได้ต้องไม่อัปไฟล์ดิบในชื่อ .webp
  */
 export const uploadHurryWebImage = async (
   formData: FormData
@@ -23,7 +24,6 @@ export const uploadHurryWebImage = async (
     if (!(file instanceof File)) return ResponsePattern.badRequest("ไม่พบไฟล์");
     if (typeof pathname !== "string" || !pathname) return ResponsePattern.badRequest("ขาด pathname");
 
-    // บีบก่อนส่งทั้ง Blob และ R2; ถ้าแปลงไม่ได้ต้องไม่อัปไฟล์ดิบในชื่อ .webp
     const compressed = await imageCompression(file, {
       maxSizeMB: 0.5,
       maxWidthOrHeight: 2048,

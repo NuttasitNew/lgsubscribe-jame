@@ -13,6 +13,7 @@ import { saveSeoArticle, type SaveSeoArticleParams } from "../server/save-seo-ar
  *   → ที่นี่ invalidate detail ให้อัตโนมัติ เพื่อให้ผู้ใช้กดดูฉบับล่าสุดได้ทันที
  * - สำเร็จแล้ว invalidate detail (ได้ updatedAt ใหม่ไปใช้เซฟรอบถัดไป) + list + overview
  * @invalidates seo-article/detail, seo-article/list, seo-article/overview
+ * @why ชนกับคนอื่น (หรือข้อมูลเก่า) → ดึงฉบับล่าสุดมาไว้ให้พร้อมเทียบ
  */
 export const useSaveSeoArticle = () => {
   const queryClient = useQueryClient();
@@ -44,7 +45,6 @@ export const useSaveSeoArticle = () => {
           timerProgressBar: true,
           showConfirmButton: false,
         });
-        // ชนกับคนอื่น (หรือข้อมูลเก่า) → ดึงฉบับล่าสุดมาไว้ให้พร้อมเทียบ
         await queryClient.invalidateQueries({ queryKey: seoArticleKeys.detail(variables.seoArticleId) });
       }
     },

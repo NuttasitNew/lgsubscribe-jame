@@ -32,13 +32,17 @@ import type { SeoArticleSingleImagePayload } from "../type/seo-article-job-paylo
  * @returns รูปที่วาดได้ (หน้าแก้ไขจับคู่กับคำสั่งของตัวเองด้วยเลข job ไม่ใช่ค่าใน result)
  * @used-by {@link ./run-seo-article-job.helper.ts}
  * @related {@link ./build-single-image-prompt.helper.ts}
+ * @why payload เป็น Json ในฐาน — ตัว action ตอนเข้าคิวเป็นคนตรวจรูปร่างให้แล้ว (placement ผ่านด่านมาแน่)
+ * @why ภาพถ่ายที่พูดถึงเครื่องใช้ไฟฟ้า → แนบรูปสินค้าจริงรุ่นที่บทความพูดถึง ให้วาดเครื่องรุ่นที่เราขายจริง ภาพฉาก/เอกสาร/อินโฟกราฟิก ไม่แนบ (กติการูปสินค้าบังคับให้มีเครื่องในฉาก)
+ * @invariant อินโฟกราฟิกห้ามแนบรูปอ้างอิงแบรนด์ (เป็นภาพถ่าย จะดึงผลให้ออกมาเป็นภาพเหมือนจริง)
+ * @why เข้าคลังรูปทันทีที่วาดเสร็จ — ใบนี้เสียเงินไปแล้ว ต้องกลับมาหยิบได้แม้ผู้ใช้จะปิดหน้าไป
+ * @why ส่งคำสั่งที่ใช้วาดจริงกลับไปด้วย เพื่อให้หน้าแก้ไขเติมลงช่องแล้วกด "วาดใหม่" ต่อได้ ไม่งั้นทางอัตโนมัติจะกลายเป็นกล่องดำ วาดออกมาไม่ถูกใจแล้วแก้ต่อไม่ได้เลย
  */
 export const runSingleImageJob: SeoArticleJobRunner = async (job) => {
   if (!job.seoArticleId) {
     throw new Error(`[SEO-IMG-GEN-10] งานวาดรูปไม่มี seoArticleId job=${job.seoArticleJobId}`);
   }
   const seoArticleId = job.seoArticleId;
-  // payload เป็น Json ในฐาน — ตัว action ตอนเข้าคิวเป็นคนตรวจรูปร่างให้แล้ว (placement ผ่านด่านมาแน่)
   const payload = (job.payload ?? {}) as unknown as SeoArticleSingleImagePayload;
 
   const article = await prisma.seoArticle.findUnique({
@@ -84,8 +88,6 @@ export const runSingleImageJob: SeoArticleJobRunner = async (job) => {
   });
   if (!built.ok) throw new Error(built.message);
 
-  // ภาพถ่ายที่พูดถึงเครื่องใช้ไฟฟ้า → แนบรูปสินค้าจริงรุ่นที่บทความพูดถึง ให้วาดเครื่องรุ่นที่เราขายจริง
-  // ภาพฉาก/เอกสาร/อินโฟกราฟิก ไม่แนบ (กติการูปสินค้าบังคับให้มีเครื่องในฉาก)
   const productReferenceUrls =
     style === "photo" && selectBrandReferenceKinds(description).includes("equipment")
       ? findArticleProductImageUrls({ title: article.title, content: article.contentJson })
@@ -94,7 +96,6 @@ export const runSingleImageJob: SeoArticleJobRunner = async (job) => {
   let url: string;
   try {
     url = await generateAndUploadArticleImage(built.prompt, `${article.slug}-${placement}-${style}`, {
-      // อินโฟกราฟิกห้ามแนบรูปอ้างอิงแบรนด์ (เป็นภาพถ่าย จะดึงผลให้ออกมาเป็นภาพเหมือนจริง)
       withBrandReference: style !== "infographic",
       referenceDescription: withTechnicianReferenceHint(description),
       ...(productReferenceUrls.length ? { productReferenceUrls } : {}),
@@ -105,7 +106,6 @@ export const runSingleImageJob: SeoArticleJobRunner = async (job) => {
 
   const alt = suggestedAlt || built.alt;
 
-  // เข้าคลังรูปทันทีที่วาดเสร็จ — ใบนี้เสียเงินไปแล้ว ต้องกลับมาหยิบได้แม้ผู้ใช้จะปิดหน้าไป
   await recordArticleImage({
     seoArticleId,
     url,
@@ -124,8 +124,6 @@ export const runSingleImageJob: SeoArticleJobRunner = async (job) => {
       width: ARTICLE_IMAGE_SIZE.width,
       height: ARTICLE_IMAGE_SIZE.height,
       alt,
-      // ส่งคำสั่งที่ใช้วาดจริงกลับไปด้วย เพื่อให้หน้าแก้ไขเติมลงช่องแล้วกด "วาดใหม่" ต่อได้
-      // ไม่งั้นทางอัตโนมัติจะกลายเป็นกล่องดำ วาดออกมาไม่ถูกใจแล้วแก้ต่อไม่ได้เลย
       description,
     },
   };

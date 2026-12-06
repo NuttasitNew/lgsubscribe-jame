@@ -11,12 +11,17 @@ import { convertLegacyArticle } from "../helper/convert-legacy-article.helper";
 import { isBlockArticleContent, isLegacyArticleContent } from "../helper/is-legacy-article-content.helper";
 import type { SeoArticleBlockContent } from "../type/seo-article-block.type";
 
-/** บทความ 1 เรื่องพร้อมเนื้อหาที่แปลงเป็นโครง block แล้ว — editor ใช้ก้อนนี้ก้อนเดียว */
+/**
+ * บทความ 1 เรื่องพร้อมเนื้อหาที่แปลงเป็นโครง block แล้ว — editor ใช้ก้อนนี้ก้อนเดียว
+ * @why แถวดิบจาก DB (contentJson ยังเป็นของเดิมในฐาน) — ใช้ updatedAt เป็นตัวชนกันตอนเซฟ
+ * @why เนื้อหาโครง block v2 เสมอ (แถวเก่าแปลงให้แล้วในหน่วยความจำ)
+ * @why true = แถวนี้ยังเก็บโครง v1 ในฐาน จะกลายเป็น v2 เมื่อ super-admin กดบันทึกครั้งแรก
+ */
 export interface SeoArticleDetail {
-  article: SeoArticle; // แถวดิบจาก DB (contentJson ยังเป็นของเดิมในฐาน) — ใช้ updatedAt เป็นตัวชนกันตอนเซฟ
-  content: SeoArticleBlockContent; // เนื้อหาโครง block v2 เสมอ (แถวเก่าแปลงให้แล้วในหน่วยความจำ)
-  isLegacy: boolean; // true = แถวนี้ยังเก็บโครง v1 ในฐาน จะกลายเป็น v2 เมื่อ super-admin กดบันทึกครั้งแรก
-  contentWarnings: string[]; // จุดที่แปลงจากโครงเก่าแล้วเสียรายละเอียด (แสดงเตือนในหน้าแก้ไข)
+  article: SeoArticle;
+  content: SeoArticleBlockContent;
+  isLegacy: boolean;
+  contentWarnings: string[];
 }
 
 interface FindSeoArticleDetailParams {
@@ -34,6 +39,7 @@ interface FindSeoArticleDetailParams {
  * - โครงที่พังจริง ๆ (ไม่ใช่ทั้ง v1 และ v2 หรือ v2 ที่ผิด schema) ตีกลับเป็น error ไม่ปล่อยเข้า editor
  * @used-by {@link find-seo-article-detail.query.ts}
  * @related {@link save-seo-article.action.ts}, {@link ../helper/convert-legacy-article.helper.ts}
+ * @why บทความที่ถูกลบต้องเปิดไม่ได้ด้วย — ไม่งั้นลิงก์เก่า/ปุ่ม back จะพากลับเข้าหน้าแก้ไขของบทความที่ลบไปแล้ว
  */
 export const findSeoArticleDetail = async (
   params: FindSeoArticleDetailParams
@@ -60,7 +66,6 @@ export const findSeoArticleDetail = async (
   });
 
   try {
-    // บทความที่ถูกลบต้องเปิดไม่ได้ด้วย — ไม่งั้นลิงก์เก่า/ปุ่ม back จะพากลับเข้าหน้าแก้ไขของบทความที่ลบไปแล้ว
     const article = await prisma.seoArticle.findFirst({
       where: { seoArticleId: params.seoArticleId, deletedAt: null },
     });

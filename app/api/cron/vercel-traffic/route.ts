@@ -3,7 +3,10 @@ import { missingVercelPullEnv, pullVercelTraffic, resolveVercelRange } from "@/l
 
 export const maxDuration = 300;
 
-// Vercel Cron calls this daily after the UTC day closes. `?from=YYYY-MM-DD&to=YYYY-MM-DD` backfills (≤ 62 days).
+/**
+ * @usedBy vercel.json:6 cron (30 0 * * *)
+ * @why Vercel Cron calls this daily after the UTC day closes. `?from=YYYY-MM-DD&to=YYYY-MM-DD` backfills (≤ 62 days).
+ */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response(null, { status: 401 });
   const missing = missingVercelPullEnv();

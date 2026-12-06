@@ -37,6 +37,14 @@ const toAbsoluteSiteUrls = (paths?: string[]) =>
  * @returns บทความที่ถูกใส่รูปใหม่
  * @used-by {@link ./run-seo-article-job.helper.ts}
  * @related {@link ./build-hurry-web-blog-file.helper.ts}
+ * @why แถวเก่ายังเป็นโครง v1 (sections + html) → แปลงเป็นบล็อกก่อน แล้วค่อยทำงานบนโครงเดียว
+ * @why ปกเดิมต้องเก็บไว้ก่อนเสมอ — ถ้า job ปกพังแต่รูปแทรกสำเร็จ ต้องคืนค่าเดิมกลับ
+ * @invariant ล้างรูปใน input ที่ส่งเข้า generateArticleImages เท่านั้น — ปุ่มนี้คือ "สร้างรูปใหม่ทั้งบทความ" จึงตั้งใจข้าม guard กันซ้ำ (guard อยู่ใน generateArticleImages ซึ่งจะไม่ยิง API ถ้ารูปยังอยู่ครบ)
+ * @why งานจาก keyword research ส่งรุ่นมาให้ ; กดวาดใหม่จากหน้าแก้ไขไม่มี → หารุ่นจากเนื้อบทความเอง
+ * @invariant gen ปกพัง (rejected) → คืนปกเดิม ห้ามปล่อยให้ contentJson/ไฟล์บนเว็บไม่มีปก
+ * @why อัป contentUpdatedAt ด้วย — ถ้ามีร่างค้างอยู่ หน้าแก้ไขต้องรู้ว่าร่างนั้นเก่ากว่าเนื้อจริงแล้ว (ไม่งั้นกดบันทึกร่างเก่าทับ = รูปที่เพิ่ง gen หายทั้งชุด — เคสจริง SEO:9 2026-07-20)
+ * @why บทความที่เพิ่งเขียนใหม่สั่ง translateAfter มา — ต่อคิวงานแปลตรงนี้ ไม่ใช่ตอนสร้างบทความ เพราะฉบับ EN ต้องแปลจากเนื้อที่ "มีรูปแล้ว" ไม่งั้นได้ EN ที่ไม่มีบล็อกรูปและถูกตีว่าล้าสมัยทันที
+ * @why เผยแพร่ไปแล้ว → หน้าเว็บอ่านจากฐานข้อมูล แค่ revalidate ให้เห็นรูปชุดใหม่
  */
 export const runGenerateImagesJob: SeoArticleJobRunner = async (job) => {
   if (!job.seoArticleId) {
@@ -52,18 +60,14 @@ export const runGenerateImagesJob: SeoArticleJobRunner = async (job) => {
     throw new Error("[SEO-IMG-03] gen รูปได้เฉพาะร่าง (DRAFT) หรือบทความที่เผยแพร่แล้ว");
   }
 
-  // แถวเก่ายังเป็นโครง v1 (sections + html) → แปลงเป็นบล็อกก่อน แล้วค่อยทำงานบนโครงเดียว
   const raw = article.contentJson as unknown;
   const content: SeoArticleBlockContent = isLegacyArticleContent(raw)
     ? convertLegacyArticle(raw).content
     : (raw as SeoArticleBlockContent);
 
-  // ปกเดิมต้องเก็บไว้ก่อนเสมอ — ถ้า job ปกพังแต่รูปแทรกสำเร็จ ต้องคืนค่าเดิมกลับ
   const previousCoverImage = content.coverImage;
   const previousCoverImageAlt = content.coverImageAlt;
 
-  // ล้างรูปใน input ที่ส่งเข้า generateArticleImages เท่านั้น — ปุ่มนี้คือ "สร้างรูปใหม่ทั้งบทความ"
-  // จึงตั้งใจข้าม guard กันซ้ำ (guard อยู่ใน generateArticleImages ซึ่งจะไม่ยิง API ถ้ารูปยังอยู่ครบ)
   const cleared: SeoArticleBlockContent = {
     ...content,
     coverImage: undefined,
@@ -76,7 +80,6 @@ export const runGenerateImagesJob: SeoArticleJobRunner = async (job) => {
     slug: article.slug,
     title: article.title,
     content: cleared,
-    // งานจาก keyword research ส่งรุ่นมาให้ ; กดวาดใหม่จากหน้าแก้ไขไม่มี → หารุ่นจากเนื้อบทความเอง
     productImageUrls: payload.productImagePaths?.length
       ? toAbsoluteSiteUrls(payload.productImagePaths)
       : findArticleProductImageUrls(content),
@@ -86,7 +89,6 @@ export const runGenerateImagesJob: SeoArticleJobRunner = async (job) => {
   }
   imageResult.errors.forEach((error) => console.error(`[SEO-IMG-04] บางรูปพัง job=${job.seoArticleJobId}: ${error}`));
 
-  // gen ปกพัง (rejected) → คืนปกเดิม ห้ามปล่อยให้ contentJson/ไฟล์บนเว็บไม่มีปก
   const restored = restoreArticleCoverImage(imageResult.content, previousCoverImage, previousCoverImageAlt);
   const nextContent = restored.content;
   if (restored.coverFailed) {
@@ -97,15 +99,11 @@ export const runGenerateImagesJob: SeoArticleJobRunner = async (job) => {
     );
   }
 
-  // อัป contentUpdatedAt ด้วย — ถ้ามีร่างค้างอยู่ หน้าแก้ไขต้องรู้ว่าร่างนั้นเก่ากว่าเนื้อจริงแล้ว
-  // (ไม่งั้นกดบันทึกร่างเก่าทับ = รูปที่เพิ่ง gen หายทั้งชุด — เคสจริง SEO:9 2026-07-20)
   await prisma.seoArticle.update({
     where: { seoArticleId },
     data: { contentJson: nextContent as object, contentUpdatedAt: new Date() },
   });
 
-  // บทความที่เพิ่งเขียนใหม่สั่ง translateAfter มา — ต่อคิวงานแปลตรงนี้ ไม่ใช่ตอนสร้างบทความ
-  // เพราะฉบับ EN ต้องแปลจากเนื้อที่ "มีรูปแล้ว" ไม่งั้นได้ EN ที่ไม่มีบล็อกรูปและถูกตีว่าล้าสมัยทันที
   if (payload.translateAfter) {
     const queued = await enqueueSeoArticleJob({
       jobType: SeoArticleJobType.TRANSLATE_EN,
@@ -126,7 +124,6 @@ export const runGenerateImagesJob: SeoArticleJobRunner = async (job) => {
 
   if (!isPublished) return { seoArticleId, title: article.title };
 
-  // เผยแพร่ไปแล้ว → หน้าเว็บอ่านจากฐานข้อมูล แค่ revalidate ให้เห็นรูปชุดใหม่
   revalidateBlog(article.slug);
 
   return { seoArticleId, title: article.title };

@@ -117,6 +117,16 @@ describe("buildInstallmentSchedule", () => {
   });
 });
 
+/**
+ * @why Stretch averages × months add back up to the order total (before rounding down).
+ * @why Sale point counts each unit once (its whole-contract average), not every stretch.
+ * @why 449 − 10% = 404.1 → 404 − 224.5 → 179
+ * @why A: 99 kept, 99 − 84.15→84 = 15 moves on; bill 2 = 799 − 15% = 679.15 → 679 − 15 = 664.
+ * @why B: 149 kept, 149 − 126.65→126 = 23 moves on; bill 2 = 551.65 → 551 − 23 = 528.
+ * @why Without a fixed-price promo, bill 1 is discounted directly.
+ * @why Microwave MS4295DIS: 119/month, no promo; LG charges 119 on bill 1 even with the 15% combo.
+ * @why 119 − 15% = 101.15 → 101; bill 1 keeps 119, the 18 comes off bill 2: 101 − 18 = 83.
+ */
 describe("averages and combos", () => {
   it("splits the order average where a shorter contract ends (5 + 7 years)", () => {
     const flat = (months: number, price: number) =>
@@ -147,14 +157,11 @@ describe("averages and combos", () => {
       { schedule: b, regularPrice: 499 },
     ])!;
     expect(order.periods?.map((p) => p.average)).toEqual([
-      // months 1–60: 3 promo bills at ฿1 + 57 regular bills, per unit
       floorBaht((3 + 57 * 999) / 60) + floorBaht((3 + 57 * 499) / 60),
-      499, // the 7-year unit's regular fee is all it bills in months 61–84
+      499,
     ]);
-    // Stretch averages × months add back up to the order total (before rounding down).
     expect(order.periods!.reduce((sum, p) => sum + p.total, 0)).toBe(order.total);
     expect(order.periods?.every((p) => Number.isInteger(p.average))).toBe(true);
-    // Sale point counts each unit once (its whole-contract average), not every stretch.
     expect(salePointOf(order)).toBe(floorBaht(a.averageMonthly) + floorBaht(b.averageMonthly));
   });
 
@@ -239,10 +246,8 @@ describe("averages and combos", () => {
         { from: 13, to: 60, amount: 449 },
       ],
     })!;
-    // 224.50 is rounded down to 224 (every price is whole baht, rounded down per unit).
     expect(s.rows[0].amount).toBe(224);
-    expect(applyComboDiscount(s, 10).rows[0].amount).toBe(179); // 449 − 10% = 404.1 → 404 − 224.5 → 179
-    // Promo switched off: the pay-back stays.
+    expect(applyComboDiscount(s, 10).rows[0].amount).toBe(179);
     expect(
       buildInstallmentSchedule(
         { ...base, regularPrice: 449, advancePayment: 2694, bills: [{ from: 1, to: 12, amount: 224.5 }] },
@@ -267,25 +272,21 @@ describe("averages and combos", () => {
     expect(a.fixedFirstBill).toBe(true);
     const ca = applyComboDiscount(a, 15);
     const cb = applyComboDiscount(b, 15);
-    // A: 99 kept, 99 − 84.15→84 = 15 moves on; bill 2 = 799 − 15% = 679.15 → 679 − 15 = 664.
     expect(ca.rows.slice(0, 3).map((r) => [r.from, r.to, r.amount])).toEqual([
       [1, 1, 99],
       [2, 2, 664],
       [3, 60, 679],
     ]);
-    // B: 149 kept, 149 − 126.65→126 = 23 moves on; bill 2 = 551.65 → 551 − 23 = 528.
     expect(cb.rows.slice(0, 2).map((r) => r.amount)).toEqual([149, 528]);
     const both = combineSchedules([
       { schedule: ca, regularPrice: 799 },
       { schedule: cb, regularPrice: 649 },
     ])!;
     expect(both.rows.slice(0, 3).map((r) => r.amount)).toEqual([248, 1192, 1230]);
-    // Without a fixed-price promo, bill 1 is discounted directly.
     expect(applyComboDiscount(buildInstallmentSchedule(base)!, 15).rows[0].amount).toBe(126);
   });
 
   it("collects a 1-month advance (1st Payment 1M) in full and takes its combo discount off bill 2", () => {
-    // Microwave MS4295DIS: 119/month, no promo; LG charges 119 on bill 1 even with the 15% combo.
     const microwave = buildInstallmentSchedule({
       ...base,
       regularPrice: 119,
@@ -294,7 +295,6 @@ describe("averages and combos", () => {
       bills: [],
     })!;
     expect(microwave.fixedFirstBill).toBe(true);
-    // 119 − 15% = 101.15 → 101; bill 1 keeps 119, the 18 comes off bill 2: 101 − 18 = 83.
     expect(applyComboDiscount(microwave, 15).rows.map((r) => [r.from, r.to, r.amount])).toEqual([
       [1, 1, 119],
       [2, 2, 83],
@@ -322,7 +322,6 @@ describe("averages and combos", () => {
     expect(newer.combo?.percent).toBe(10);
     expect(newer).toMatchObject({ qualifies: false, unitsNeeded: 1 });
     expect(findCombo(combos, "existing", 1, "2026-12-20").qualifies).toBe(true);
-    // Dec PDF combo starts 8 Dec (1–7 Dec is the separate Subscribe Day Year-End campaign).
     expect(findCombo(combos, "new", 2, "2026-12-05").combo).toBeNull();
     expect(findCombo(combos, "new", 2, "2027-01-01").combo).toBeNull();
   });

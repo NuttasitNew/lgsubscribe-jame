@@ -3,8 +3,10 @@ import { queueDailyKeywordArticles } from "@/feature/backoffice/seo/keyword-rese
 
 export const maxDuration = 60;
 
-// Daily: queue draft articles for the top keywords that have none yet (each job runs in its own invocation).
-// `?count=3` overrides the daily count for a manual kick-off (max 5).
+/**
+ * @usedBy vercel.json:9 cron (0 1 * * *)
+ * @why Daily: queue draft articles for the top keywords that have none yet (each job runs in its own invocation). `?count=3` overrides the daily count for a manual kick-off (max 5).
+ */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response(null, { status: 401 });
   const countParam = Number(new URL(request.url).searchParams.get("count"));

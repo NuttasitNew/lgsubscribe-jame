@@ -9,6 +9,9 @@ const names: Record<string, string> = {
   direct: "ไม่มีข้อมูลแหล่งที่มา",
   unknown: "ข้อมูลเดิม",
 };
+/**
+ * @why UTM/click-ID/referrer are attribution signals. Direct can include missing referrers; the same visitor may appear in several sources. Contact clicks do not establish a conversation, subscription or sale.
+ */
 export function TrafficBreakdown({ report }: { report: Awaited<ReturnType<typeof getTrafficReport>> }) {
   return (
     <>
@@ -68,9 +71,6 @@ export function TrafficBreakdown({ report }: { report: Awaited<ReturnType<typeof
           </tr>
         ))}
       </ReportTable>
-      {/* UTM/click-ID/referrer are attribution signals. Direct can include missing
-          referrers; the same visitor may appear in several sources. Contact
-          clicks do not establish a conversation, subscription or sale. */}
     </>
   );
 }

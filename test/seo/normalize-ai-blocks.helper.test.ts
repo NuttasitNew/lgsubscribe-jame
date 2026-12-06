@@ -63,6 +63,9 @@ describe("normalizeAiRuns", () => {
   });
 });
 
+/**
+ * @invariant cell ปกติต้องไม่มี key isHeader ติดมา
+ */
 describe("normalizeAiBlocks", () => {
   it("ใส่ id ให้ทุกบล็อกฝั่งเรา (ไม่ให้ AI ตั้งเอง)", () => {
     const { blocks } = normalize([
@@ -106,7 +109,6 @@ describe("normalizeAiBlocks", () => {
     expect(blocks[1]).toEqual({ id: "blk-2", type: "callout", variant: "warn", runs: [{ text: "ห้ามใช้น้ำร้อน" }] });
     expect(blocks[2]).toMatchObject({ type: "table" });
     expect(blocks[2]).toHaveProperty("rows[0].cells[0].isHeader", true);
-    // cell ปกติต้องไม่มี key isHeader ติดมา
     expect(blocks[2]).not.toHaveProperty("rows[1].cells[0].isHeader");
   });
 

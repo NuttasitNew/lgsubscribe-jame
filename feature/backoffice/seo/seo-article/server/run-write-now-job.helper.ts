@@ -15,6 +15,7 @@ import type { SeoArticleWriteNowPayload } from "../type/seo-article-job-payload.
  * @returns บทความเรื่องแรกที่เขียนได้ (โหมดแชทอาจได้หลายเรื่อง — ใช้เรื่องแรกเป็นตัวแทนในข้อความแจ้ง)
  * @used-by {@link ./run-seo-article-job.helper.ts}
  * @related {@link ./generate-seo-article-drafts.helper.ts}
+ * @why lg-jame ไม่มีโหมด "ร่างจากแชทเมื่อวาน" — งาน WRITE_NOW ต้องมีโจทย์เสมอ
  */
 export const runWriteNowJob: SeoArticleJobRunner = async (job) => {
   const payload = (job.payload ?? {}) as SeoArticleWriteNowPayload;
@@ -35,6 +36,5 @@ export const runWriteNowJob: SeoArticleJobRunner = async (job) => {
     return { seoArticleId: created.seoArticleId, title: created.title };
   }
 
-  // lg-jame ไม่มีโหมด "ร่างจากแชทเมื่อวาน" — งาน WRITE_NOW ต้องมีโจทย์เสมอ
   throw new Error("[SEO-NOW-01] ต้องพิมพ์โจทย์บทความก่อนสั่งเขียน");
 };

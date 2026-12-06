@@ -4,10 +4,13 @@ import type { SeoArticleSection } from "../type/seo-article-content.type";
 
 export { toSafeArticleHref };
 
-/** ผลการแปลง block เป็น section แบบเดิม */
+/**
+ * ผลการแปลง block เป็น section แบบเดิม
+ * @why จุดที่แปลงแล้วเสียรายละเอียด (ใช้ log ตอน publish ไม่ block การ push)
+ */
 export interface RenderBlocksToSectionsResult {
-  sections: SeoArticleSection[]; // โครง section ที่ hurry-web ปัจจุบันอ่านได้
-  warnings: string[]; // จุดที่แปลงแล้วเสียรายละเอียด (ใช้ log ตอน publish ไม่ block การ push)
+  sections: SeoArticleSection[];
+  warnings: string[];
 }
 
 /** ป้ายกำกับหน้ากล่อง callout — เว็บยังไม่มี component ของ callout จึงลดรูปเป็นย่อหน้าที่มีป้าย */
@@ -71,6 +74,7 @@ interface PendingSection {
  * @returns section สำหรับไฟล์ที่ push + warnings จุดที่เสียรายละเอียด
  * @used-by {@link publish-seo-article.action.ts}
  * @related {@link ../type/seo-article-block.type.ts}
+ * @why รูปแรกของ section (ยังไม่มีเนื้อหาและยังไม่มีรูป) → section.image รูปถัดไปต้องเปิด section ใหม่ที่หัวข้อว่าง ไม่งั้นลำดับรูป-เนื้อหาจะเพี้ยน
  */
 export function renderBlocksToSections(blocks: SeoArticleBlock[]): RenderBlocksToSectionsResult {
   const pending: PendingSection[] = [];
@@ -149,8 +153,6 @@ export function renderBlocksToSections(blocks: SeoArticleBlock[]): RenderBlocksT
         break;
       }
       case "image": {
-        // รูปแรกของ section (ยังไม่มีเนื้อหาและยังไม่มีรูป) → section.image
-        // รูปถัดไปต้องเปิด section ใหม่ที่หัวข้อว่าง ไม่งั้นลำดับรูป-เนื้อหาจะเพี้ยน
         const current = currentSection();
         const target =
           current && current.htmlParts.length === 0 && current.image === undefined ? current : openSection("");

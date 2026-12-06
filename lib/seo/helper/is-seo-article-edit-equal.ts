@@ -61,7 +61,10 @@ function normalizeBlock(block: SeoArticleBlock): unknown {
   }
 }
 
-/** ทำทั้ง snapshot ให้เป็นสตริงมาตรฐานที่เทียบกันตรง ๆ ได้ */
+/**
+ * ทำทั้ง snapshot ให้เป็นสตริงมาตรฐานที่เทียบกันตรง ๆ ได้
+ * @why meta EN — "ไม่มี key" กับ "ช่องว่าง" ต้องเท่ากัน ไม่งั้นแค่เปิดหน้าแล้ว blur ช่องอังกฤษก็กลายเป็น "แก้ไขแล้ว"
+ */
 function normalizeSnapshot(snapshot: SeoArticleEditSnapshot): string {
   const content = snapshot.content;
 
@@ -78,7 +81,6 @@ function normalizeSnapshot(snapshot: SeoArticleEditSnapshot): string {
     (content?.faq || [])
       .filter((item) => item?.question?.trim() || item?.answer?.trim())
       .map((item) => [item.question.trim(), item.answer.trim()]),
-    // meta EN — "ไม่มี key" กับ "ช่องว่าง" ต้องเท่ากัน ไม่งั้นแค่เปิดหน้าแล้ว blur ช่องอังกฤษก็กลายเป็น "แก้ไขแล้ว"
     snapshot.titleEn?.trim() || "",
     snapshot.metaDescriptionEn?.trim() || "",
     (snapshot.keywordsEn || []).map((keyword) => keyword.trim()).filter(Boolean),

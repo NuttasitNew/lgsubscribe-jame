@@ -24,9 +24,11 @@ describe("getPromptCacheOptions", () => {
   });
 });
 
+/**
+ * @why "low" ไม่ใช่ "minimal": ตระกูล gpt-5.6 รับ none|low|medium|high|xhigh|max (ดู lib/ai/prompt-cache-options.ts) — ส่ง "minimal" ไปจะโดน API ตีกลับ
+ * @why สัญญาข้อสำคัญ: คืน "ตัว providerOptions" ไม่ใช่ object ที่ห่ออีกชั้น ถ้าห่อกลับมา call site จะเขียน providerOptions: getCallProviderOptions(...) แล้วได้ providerOptions.providerOptions → SDK อ่าน option ไม่เจอ strictJsonSchema กลับเป็น default true → OpenAI ตอบ 400 invalid_json_schema
+ */
 describe("getCallProviderOptions", () => {
-  // "low" ไม่ใช่ "minimal": ตระกูล gpt-5.6 รับ none|low|medium|high|xhigh|max
-  // (ดู lib/ai/prompt-cache-options.ts) — ส่ง "minimal" ไปจะโดน API ตีกลับ
   it("openai → ตั้ง reasoningEffort low + strictJsonSchema false + promptCacheKey", () => {
     expect(getCallProviderOptions("openai", { cacheKey: "ai-suggest-reply-v1" })).toEqual({
       openai: {
@@ -37,9 +39,6 @@ describe("getCallProviderOptions", () => {
     });
   });
 
-  // สัญญาข้อสำคัญ: คืน "ตัว providerOptions" ไม่ใช่ object ที่ห่ออีกชั้น
-  // ถ้าห่อกลับมา call site จะเขียน providerOptions: getCallProviderOptions(...) แล้วได้ providerOptions.providerOptions
-  // → SDK อ่าน option ไม่เจอ strictJsonSchema กลับเป็น default true → OpenAI ตอบ 400 invalid_json_schema
   it("ไม่ห่อ providerOptions ซ้อนอีกชั้น — key ระดับบนต้องเป็นชื่อ provider", () => {
     const result = getCallProviderOptions("openai", { cacheKey: "seo-article-v1" });
     expect(result).not.toHaveProperty("providerOptions");

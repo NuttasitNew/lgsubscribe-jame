@@ -3,7 +3,9 @@ import { BlogIndexPage } from "@/feature/public/blog/components/blog-index-page"
 import { listPublishedBlogArticlesForCachedPage } from "@/feature/backoffice/seo/seo-article/server/public-blog-article.helper";
 import { createPageMetadata } from "@/lib/site";
 
-// Cached until publish / edit / delete in the backoffice calls revalidatePath("/blog/") — no timed regeneration.
+/**
+ * @why Cached until publish / edit / delete in the backoffice calls revalidatePath("/blog/") — no timed regeneration.
+ */
 export const revalidate = false;
 
 export const metadata: Metadata = createPageMetadata({

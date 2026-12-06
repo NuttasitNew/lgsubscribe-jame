@@ -31,6 +31,7 @@ export function describeItem(item: PriceListItem) {
 /**
  * Queue staff actions and send them in batches (every 5 s, and with sendBeacon when the tab
  * is hidden or closed) so a busy quote never waits on the network.
+ * @why Put the batch back when the server is down so the next tick retries it (capped).
  */
 export function useActivityLog() {
   const queue = useRef<ActivityEvent[]>([]);
@@ -42,7 +43,6 @@ export function useActivityLog() {
     const events = queue.current.splice(0, 40);
     const body = JSON.stringify({ session: session.current, events });
     if (beacon && navigator.sendBeacon?.(endpoint, new Blob([body], { type: "application/json" }))) return;
-    // Put the batch back when the server is down so the next tick retries it (capped).
     const retry = () => queue.current.unshift(...events.slice(0, Math.max(0, 200 - queue.current.length)));
     fetch(endpoint, {
       method: "POST",

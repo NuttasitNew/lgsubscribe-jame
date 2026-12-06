@@ -30,6 +30,9 @@ const generatedContent = (coverImage?: string): SeoArticleBlockContent => ({
   faq: [],
 });
 
+/**
+ * @invariant รูปแทรกที่ gen สำเร็จรอบเดียวกันต้องไม่หาย
+ */
 describe("restoreArticleCoverImage", () => {
   it("gen ปกพังแต่มีปกเดิม → คืนปกเดิมพร้อม alt เดิม และคง block รูปแทรกใหม่ไว้", () => {
     const result = restoreArticleCoverImage(generatedContent(), "https://cdn.example.com/cover-old.webp", "ปกเดิม");
@@ -38,7 +41,6 @@ describe("restoreArticleCoverImage", () => {
     expect(result.coverRestored).toBe(true);
     expect(result.content.coverImage).toBe("https://cdn.example.com/cover-old.webp");
     expect(result.content.coverImageAlt).toBe("ปกเดิม");
-    // รูปแทรกที่ gen สำเร็จรอบเดียวกันต้องไม่หาย
     expect(result.content.blocks.some((b) => b.type === "image" && b.url.includes("section-new"))).toBe(true);
   });
 

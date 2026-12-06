@@ -25,6 +25,11 @@ type Meta = { source: string; version: string; period: string };
 /**
  * Staff price page. The product's prices fill the screen; products are chosen
  * from a search dialog (search → categories → list) opened from the header.
+ * @why Who the quote is for comes first; then, with no product yet, the picker.
+ * @why Keep the order in the link: refresh, back/forward or a shared link brings the same quote back. `model`/`view` belonged to the old one-product page and are dropped.
+ * @why ":" "," "!" are fine in a query string; leave them readable instead of %3A %2C %21.
+ * @why Switch every unit of one cart card (not the split-off units) to another contract option.
+ * @why A split-off unit picks its contract and joins the card of units with the same contract.
  */
 export function PriceListBrowser({
   models,
@@ -48,7 +53,6 @@ export function PriceListBrowser({
   accessCode?: string;
 }) {
   const imageOf = (model: string) => models.find((m) => m.model === model)?.image ?? null;
-  // The order is the page: from `?cart=`, or an old `?model=` link opens with that model, 1 unit.
   const [cart, setCart] = useState<CartLine[]>(() => {
     const units = initialCart
       ? decodeCart(
@@ -66,7 +70,6 @@ export function PriceListBrowser({
     }));
   });
   const nextKey = useRef(cart.length + 1);
-  // Who the quote is for comes first; then, with no product yet, the picker.
   const [customer, setCustomer] = useState<CustomerType | null>(initialCustomer ?? null);
   const [chooserOpen, setChooserOpen] = useState(customer === null);
   const [pickerOpen, setPickerOpen] = useState(cart.length === 0 && customer !== null);
@@ -88,15 +91,12 @@ export function PriceListBrowser({
     (l) => l.item.saleType !== "Outright" && l.item.contractMonths,
   ).length;
 
-  // Keep the order in the link: refresh, back/forward or a shared link brings the same quote back.
-  // `model`/`view` belonged to the old one-product page and are dropped.
   useEffect(() => {
     const url = new URL(window.location.href);
     if (cart.length > 0) url.searchParams.set("cart", encodeCart(cart));
     else url.searchParams.delete("cart");
     url.searchParams.delete("model");
     url.searchParams.delete("view");
-    // ":" "," "!" are fine in a query string; leave them readable instead of %3A %2C %21.
     url.search = url.searchParams.toString().replace(/%3A/gi, ":").replace(/%2C/gi, ",").replace(/%21/g, "!");
     if (url.href !== window.location.href) window.history.replaceState(null, "", url);
   }, [cart]);
@@ -105,7 +105,6 @@ export function PriceListBrowser({
     log("add", describeItem(item));
     setCart((lines) => [...lines, { key: nextKey.current++, item, image: imageOf(item.model) }]);
   };
-  // Remove the most recently added unit of this contract option / model.
   const removeLast = (match: (l: CartLine) => boolean) =>
     setCart((lines) => {
       const index = lines.findLastIndex(match);
@@ -117,7 +116,6 @@ export function PriceListBrowser({
     if (line) log("remove", describeItem(line.item));
     removeLast((l) => l.item.id === id);
   };
-  // Switch every unit of one cart card (not the split-off units) to another contract option.
   const swapItem = (fromId: string, to: PriceListItem) => {
     const from = cart.find((l) => l.item.id === fromId)?.item;
     const onCard = (l: CartLine) => l.item.id === fromId && !l.detached;
@@ -128,13 +126,10 @@ export function PriceListBrowser({
     });
     setCart((lines) => lines.map((l) => (onCard(l) ? { ...l, item: to } : l)));
   };
-  // "แยกสัญญา": every unit of the card gets its own card until its contract is picked.
   const splitItem = (id: string) =>
     setCart((lines) => lines.map((l) => (l.item.id === id ? { ...l, detached: true } : l)));
-  // "รวม": the split-off units of this model go back to one card per contract.
   const mergeModel = (model: string) =>
     setCart((lines) => lines.map((l) => (l.item.model === model ? { ...l, detached: false } : l)));
-  // A split-off unit picks its contract and joins the card of units with the same contract.
   const swapLine = (key: number, to: PriceListItem) => {
     const from = cart.find((l) => l.key === key)?.item;
     log("contract", { ...describeItem(to), from: from ? contractLabel(from) : null, units: 1 });
@@ -152,7 +147,6 @@ export function PriceListBrowser({
     log("clear", { units: cart.length, items: summary(cart) });
     setCart([]);
   };
-  // "ล้างทั้งหมด": end this customer's round (logged with what was chosen) and start fresh.
   const resetAll = () => setConfirming("reset");
   const doResetAll = () => {
     log("reset", { customer, units: cart.length, items: summary(cart), promo });
@@ -185,7 +179,6 @@ export function PriceListBrowser({
     if (first && cart.length === 0) setPickerOpen(true);
   };
 
-  // Tapping a product in the picker: into the order (once), then show the order.
   const select = (model: string) => {
     log("model", { model, category: models.find((m) => m.model === model)?.category });
     if (!cart.some((l) => l.item.model === model)) addModel(model);

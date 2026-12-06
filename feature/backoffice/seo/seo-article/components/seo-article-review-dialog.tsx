@@ -34,6 +34,11 @@ import { SeoArticleMetricsPanel } from "./seo-article-metrics-panel";
  *   ทั้งเผยแพร่และปัดตกต้องผ่านหน้ายืนยันเสมอ ไม่มีทางลัดกดครั้งเดียวจบ
  * @dependencies
  * - useSeoArticleNavigation, useSeoArticleEditParam, usePublishSeoArticle, useRejectSeoArticle
+ * @why ล้างเหตุผลเมื่อเปลี่ยนบทความ; phase อ่านจาก URL เพื่อรองรับ Back/Forward ปรับ state ระหว่าง render (ไม่ใช้ useEffect) — React จะ render รอบใหม่ทันทีก่อนวาดจอ ไม่เห็นจอกระพริบ
+ * @invariant ยังโหลดไม่เสร็จ/โหลดไม่ได้ — ต้องมี DialogTitle เสมอเพื่อไม่ให้ radix เตือนเรื่อง accessibility
+ * @invariant pr-10 = เว้นที่ให้ปุ่มกากบาทปิดของ radix ที่ลอยอยู่มุมขวาบนเสมอ ห้ามให้ปุ่มเผยแพร่ไปทับ
+ * @why ปุ่มเดียวที่ทำให้บทความขึ้นเว็บจริง — อยู่บนหัว แยกขาดจากปุ่มแก้เนื้อหาที่ท้าย dialog โผล่เฉพาะ step preview เพราะระหว่างหน้ายืนยันมีปุ่มยืนยันของมันเองอยู่แล้ว
+ * @why ฝั่งขวาของแถวท้าย = แก้เนื้อหา — ปุ่มเผยแพร่ไม่ได้อยู่แถวนี้แล้ว (ย้ายขึ้นหัว dialog) ปุ่มสร้างรูปทั้งบทความก็ย้ายไปหัวหน้าแก้ไข ({@link seo-article-editor-page.tsx})
  */
 export const SeoArticleReviewDialog = () => {
   const {
@@ -54,8 +59,6 @@ export const SeoArticleReviewDialog = () => {
   const [rejectReason, setRejectReason] = useState("");
   const [stepArticleId, setStepArticleId] = useState<number | null>(selectedArticleId);
 
-  // ล้างเหตุผลเมื่อเปลี่ยนบทความ; phase อ่านจาก URL เพื่อรองรับ Back/Forward
-  // ปรับ state ระหว่าง render (ไม่ใช้ useEffect) — React จะ render รอบใหม่ทันทีก่อนวาดจอ ไม่เห็นจอกระพริบ
   if (stepArticleId !== selectedArticleId) {
     setStepArticleId(selectedArticleId);
     setRejectReason("");
@@ -79,7 +82,6 @@ export const SeoArticleReviewDialog = () => {
     void setEditArticleId(article.seoArticleId);
   };
 
-  // ยังโหลดไม่เสร็จ/โหลดไม่ได้ — ต้องมี DialogTitle เสมอเพื่อไม่ให้ radix เตือนเรื่อง accessibility
   if (!article || !content) {
     return (
       <Dialog open onOpenChange={(open) => !open && closeDialog()}>
@@ -105,7 +107,6 @@ export const SeoArticleReviewDialog = () => {
     <Dialog open={isOpen} onOpenChange={(open) => !open && closeDialog()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto md:max-w-2xl">
         <DialogHeader>
-          {/* pr-10 = เว้นที่ให้ปุ่มกากบาทปิดของ radix ที่ลอยอยู่มุมขวาบนเสมอ ห้ามให้ปุ่มเผยแพร่ไปทับ */}
           <div className="flex items-start justify-between gap-3 pr-10">
             {step !== "preview" && (
               <Button
@@ -124,8 +125,6 @@ export const SeoArticleReviewDialog = () => {
               {step === "confirm-reject" && "ยืนยันปัดตกร่างบทความ"}
             </DialogTitle>
 
-            {/* ปุ่มเดียวที่ทำให้บทความขึ้นเว็บจริง — อยู่บนหัว แยกขาดจากปุ่มแก้เนื้อหาที่ท้าย dialog
-                โผล่เฉพาะ step preview เพราะระหว่างหน้ายืนยันมีปุ่มยืนยันของมันเองอยู่แล้ว */}
             {step === "preview" && isDraft && (
               <Button
                 size="sm"
@@ -196,8 +195,6 @@ export const SeoArticleReviewDialog = () => {
                   <span />
                 )}
 
-                {/* ฝั่งขวาของแถวท้าย = แก้เนื้อหา — ปุ่มเผยแพร่ไม่ได้อยู่แถวนี้แล้ว (ย้ายขึ้นหัว dialog)
-                    ปุ่มสร้างรูปทั้งบทความก็ย้ายไปหัวหน้าแก้ไข ({@link seo-article-editor-page.tsx}) */}
                 <Button onClick={handleOpenEditor} className="gap-1.5">
                   <PencilLine className="size-4" />
                   แก้เนื้อหา

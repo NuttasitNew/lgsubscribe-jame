@@ -29,6 +29,7 @@ const ANSWER_MIN_HEIGHT_PX = 52;
  * - FAQ ที่กรอกไม่ครบ (มีแค่คำถามหรือแค่คำตอบ) จะถูกกันไว้ที่ปุ่มบันทึกของหน้า [SEO-EDT-36]
  * @dependencies useSeoArticleEditorStore (selector ทีละ field ตามกฎ ห้าม destructure ทั้ง store)
  * @related หน้าจริงบนเว็บ: hurry-web `app/[locale]/blog/_components/dynamic-article-content.tsx`
+ * @why ไม่มีคำอธิบายค้างใต้หัวข้อ — ผืนนี้ต้องอ่านเหมือนบทความจริง ข้อความสอนวิธีใช้ทำให้หลงว่าเป็นเนื้อหา กฎ "ห้ามใส่ HTML" ย้ายไปอยู่ที่ placeholder ของช่องคำตอบแทน (เห็นตอนกำลังพิมพ์คำตอบใหม่)
  */
 export const SeoArticleFaqEditor = () => {
   const faq = useSeoArticleEditorStore((state) => state.draft?.content.faq);
@@ -53,8 +54,6 @@ export const SeoArticleFaqEditor = () => {
 
   return (
     <section className="flex flex-col">
-      {/* ไม่มีคำอธิบายค้างใต้หัวข้อ — ผืนนี้ต้องอ่านเหมือนบทความจริง ข้อความสอนวิธีใช้ทำให้หลงว่าเป็นเนื้อหา
-          กฎ "ห้ามใส่ HTML" ย้ายไปอยู่ที่ placeholder ของช่องคำตอบแทน (เห็นตอนกำลังพิมพ์คำตอบใหม่) */}
       <h2 className="mb-2 mt-6 text-xl font-bold text-gray-900">คำถามที่พบบ่อย</h2>
 
       {items.length === 0 && (

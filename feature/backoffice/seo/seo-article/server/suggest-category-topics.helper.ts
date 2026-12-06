@@ -103,6 +103,7 @@ Google Search Console (impressions/อันดับ) และ Keyword Planner
  * @returns หัวข้อที่เสนอพร้อมระดับความต้องการและตัวเลขประกอบการตัดสินใจ
  * @used-by {@link ./suggest-category-topics.action.ts}
  * @related {@link ../constant/seo-demand-tier.ts}, {@link ../type/category-topic-suggestion.type.ts}
+ * @why AI เสนอคำซ้ำ — เอาอันแรกพอ
  */
 export const suggestCategoryTopics = async (params: {
   grounding: SeoCategoryGrounding;
@@ -172,7 +173,7 @@ export const suggestCategoryTopics = async (params: {
     .filter((item) => {
       if (!item.topic || !item.targetKeyword) return false;
       if (searchStatByKeyword.get(item.targetKeyword)?.hasArticle) return false;
-      if (seenKeywords.has(item.targetKeyword)) return false; // AI เสนอคำซ้ำ — เอาอันแรกพอ
+      if (seenKeywords.has(item.targetKeyword)) return false;
       seenKeywords.add(item.targetKeyword);
       return true;
     });

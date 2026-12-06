@@ -113,9 +113,11 @@ export const buildBuyVsRentBlocks = (data: BuyVsRentDataset, asOf: string, creat
   ];
 };
 
-/** หัวข้อ "แหล่งอ้างอิง" ท้ายบทความ — เฉพาะแหล่งที่ลิงก์ได้ (lg.com / เว็บเรา) */
+/**
+ * หัวข้อ "แหล่งอ้างอิง" ท้ายบทความ — เฉพาะแหล่งที่ลิงก์ได้ (lg.com / เว็บเรา)
+ * @why แหล่งที่ลิงก์ได้มีแค่ lg.com / เว็บเรา — แบรนด์อื่นและตัวแทนเจ้าอื่นไม่ลิงก์ออก
+ */
 export const buildSourceBlocks = (allSources: CompareDataset["sources"], createId: () => string): SeoArticleBlock[] => {
-  // แหล่งที่ลิงก์ได้มีแค่ lg.com / เว็บเรา — แบรนด์อื่นและตัวแทนเจ้าอื่นไม่ลิงก์ออก
   const sources = allSources.filter((source) => isAllowedArticleLink(source.url));
   return sources.length === 0
     ? []
@@ -131,6 +133,7 @@ export const buildSourceBlocks = (allSources: CompareDataset["sources"], createI
 
 /**
  * แทรกตารางไว้ท้ายหัวข้อ H2 แรก (ผู้อ่านเห็นตารางเร็ว ตามหลัก answer-first) และแหล่งอ้างอิงไว้ก่อนหัวข้อสุดท้าย (CTA)
+ * @why ท้ายหัวข้อแรก = ก่อนหัวข้อที่สอง (ไม่มีหัวข้อที่สอง → ท้ายบทความ)
  */
 export const insertCompareBlocks = (
   blocks: SeoArticleBlock[],
@@ -145,7 +148,6 @@ export const insertCompareBlocks = (
   const tableBlocks = buildCompareTableBlocks(dataset, createId);
   const sourceBlocks = buildSourceBlocks(dataset.sources, createId);
 
-  // ท้ายหัวข้อแรก = ก่อนหัวข้อที่สอง (ไม่มีหัวข้อที่สอง → ท้ายบทความ)
   const tableAt = headingIndexes[1] ?? withoutAiTables.length;
   const result = [...withoutAiTables.slice(0, tableAt), ...tableBlocks, ...withoutAiTables.slice(tableAt)];
 

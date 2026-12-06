@@ -1,11 +1,12 @@
-// One-time historical import using the already signed-in Vercel CLI. No Vercel
-// access token is uploaded to the app, and no raw visitor/event identifiers move.
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { parse } from "dotenv";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
 import { parseVercelDays, parseVercelPeriod } from "../lib/analytics/vercel-data.ts";
+/**
+ * @why One-time historical import using the already signed-in Vercel CLI. No Vercel access token is uploaded to the app, and no raw visitor/event identifiers move.
+ */
 const environment = process.argv[2];
 if (!["development", "production"].includes(environment))
   throw new Error("Use: node scripts/import-vercel-traffic.mjs development|production [start] [end]");

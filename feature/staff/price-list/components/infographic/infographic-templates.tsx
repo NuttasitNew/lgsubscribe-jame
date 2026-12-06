@@ -35,7 +35,6 @@ const MUTED = "#6B6F76";
 const LINE = "#E6E1DA";
 const CREAM = "#FAF7F2";
 const GREEN = "#15803D";
-// Cheapest promo bills get the strongest red; regular-price bills stay grey.
 const TONES = ["#C8102E", "#E2526A", "#F2A7B4", "#F6D58E"];
 const REGULAR = "#D9D6D1";
 
@@ -63,6 +62,9 @@ function orderTitle(data: InfographicData) {
   return `ชุดสินค้า ${data.products.length} รายการ · ${data.units} เครื่อง`;
 }
 
+/**
+ * @why On red/dark backgrounds the red logo sits on a white tag (the PNG is not a transparent mark).
+ */
 function Logo({ height = 56, onColor = false }: { height?: number; onColor?: boolean }) {
   const img = (
     <img
@@ -71,7 +73,6 @@ function Logo({ height = 56, onColor = false }: { height?: number; onColor?: boo
       style={{ height, width: "auto", display: "block" }}
     />
   );
-  // On red/dark backgrounds the red logo sits on a white tag (the PNG is not a transparent mark).
   return onColor ? (
     <div
       style={{
@@ -146,7 +147,6 @@ function FitBox({ children, style }: { children: ReactNode; style?: CSSPropertie
     const o = outer.current;
     const i = inner.current;
     if (!o || !i) return;
-    // The observer fires once on observe, then on every size change.
     const ro = new ResizeObserver(() => {
       const need = i.offsetHeight;
       const avail = o.clientHeight;
@@ -175,8 +175,10 @@ function FitBox({ children, style }: { children: ReactNode; style?: CSSPropertie
   );
 }
 
-/* ───────────────────────── 1. Poster (feed 4:5) ───────────────────────── */
 
+/**
+ * @why Fewer price steps leave more room for the photos (FitBox shrinks the rest if it still overflows).
+ */
 function PosterTemplate({ data }: { data: InfographicData }) {
   const { combined } = data;
   const tone = toneOf(combined.rows);
@@ -184,7 +186,6 @@ function PosterTemplate({ data }: { data: InfographicData }) {
   const shown = data.products.slice(0, 4);
   const more = data.products.length - shown.length;
   const legend = combined.rows;
-  // Fewer price steps leave more room for the photos (FitBox shrinks the rest if it still overflows).
   const photo = (shown.length === 1 ? 440 : shown.length === 2 ? 320 : 230) - (legend.length > 3 ? 40 : 0);
 
   return (
@@ -201,7 +202,6 @@ function PosterTemplate({ data }: { data: InfographicData }) {
         position: "relative",
       }}
     >
-      {/* Red band behind the header and the top of the product card */}
       <div
         style={{
           position: "absolute",
@@ -210,7 +210,6 @@ function PosterTemplate({ data }: { data: InfographicData }) {
           background: `linear-gradient(135deg, ${RED} 0%, ${RED_DARK} 100%)`,
         }}
       />
-      {/* Header */}
       <div style={{ color: "#FFFFFF", padding: "40px 64px 24px", position: "relative" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Logo height={44} onColor />
@@ -238,7 +237,6 @@ function PosterTemplate({ data }: { data: InfographicData }) {
       </div>
 
       <FitBox>
-        {/* Products */}
         <div
           style={{
             margin: "0 64px",
@@ -291,7 +289,6 @@ function PosterTemplate({ data }: { data: InfographicData }) {
           {more > 0 && <div style={{ fontSize: 34, fontWeight: 800, color: RED }}>+{more}</div>}
         </div>
 
-        {/* Payment bar */}
         <div style={{ padding: "36px 64px 0" }}>
           <div style={{ fontSize: 26, fontWeight: 700, marginBottom: 14 }}>
             ค่าผ่อนแต่ละช่วง (ตลอดสัญญา {combined.months} เดือน)
@@ -341,7 +338,6 @@ function PosterTemplate({ data }: { data: InfographicData }) {
           </div>
         </div>
 
-        {/* KPIs */}
         <div style={{ display: "flex", gap: 18, padding: "30px 64px 0" }}>
           {[
             { label: "เฉลี่ยต่อเดือน", value: baht(data.salePoint), color: INK },
@@ -376,7 +372,6 @@ function PosterTemplate({ data }: { data: InfographicData }) {
   );
 }
 
-/* ───────────────────────── 2. Quote sheet (A4) ───────────────────────── */
 
 const cell: CSSProperties = { padding: "14px 18px", borderBottom: `1.5px solid ${LINE}` };
 
@@ -428,7 +423,6 @@ function QuoteTemplate({ data, device }: { data: InfographicData; device: Device
         </div>
       </div>
 
-      {/* Products */}
       <div style={{ border: `1.5px solid ${LINE}`, borderRadius: 20, overflow: "hidden" }}>
         {data.products.map((p, i) => (
           <div
@@ -476,7 +470,6 @@ function QuoteTemplate({ data, device }: { data: InfographicData; device: Device
         ))}
       </div>
 
-      {/* Schedule tables */}
       <div style={{ display: "grid", gridTemplateColumns: m ? "1fr" : "1fr 1fr", gap: 26 }}>
         <div>
           <div style={{ fontSize: 26, fontWeight: 800, marginBottom: 10 }}>ตามช่วงงวด</div>
@@ -544,7 +537,6 @@ function QuoteTemplate({ data, device }: { data: InfographicData; device: Device
         </div>
       </div>
 
-      {/* Totals */}
       <div style={{ display: "flex", flexDirection: m ? "column" : "row", gap: 18 }}>
         <div style={{ flex: 1, background: CREAM, borderRadius: 20, padding: "18px 24px" }}>
           <div style={{ fontSize: 21, color: MUTED }}>รวมตลอดสัญญา ({combined.months} เดือน)</div>
@@ -567,7 +559,6 @@ function QuoteTemplate({ data, device }: { data: InfographicData; device: Device
   );
 }
 
-/* ───────────────────────── 3. Story timeline (9:16) ───────────────────────── */
 
 function StoryTemplate({ data }: { data: InfographicData }) {
   const { combined } = data;
@@ -699,9 +690,10 @@ function StoryTemplate({ data }: { data: InfographicData }) {
   );
 }
 
-/* ───────────────────────── 4. Web look (like the price page) ───────────────────────── */
 
-// Same tones as the month boxes on the price page (InstallmentTimeline).
+/**
+ * @why Same tones as the month boxes on the price page (InstallmentTimeline).
+ */
 const WEB_TONES = [
   { bg: RED, fg: "#FFFFFF", border: RED },
   { bg: "#FB7185", fg: "#FFFFFF", border: "#FB7185" },
@@ -710,10 +702,12 @@ const WEB_TONES = [
 ];
 const WEB_REGULAR = { bg: "#FFFFFF", fg: MUTED, border: LINE };
 
+/**
+ * @why Combo badge sits beside the list title: still stands out, no row of its own.
+ */
 function WebTemplate({ data, device }: { data: InfographicData; device: Device }) {
   const { combined } = data;
   const m = device === "mobile";
-  // Phones: 6 boxes per line (each box names its bill), as on the price page on a phone.
   const perLine = m ? 6 : 12;
   const promoAmounts = [...new Set(combined.rows.filter((r) => r.isPromotion).map((r) => r.amount))].sort(
     (a, b) => a - b,
@@ -766,9 +760,7 @@ function WebTemplate({ data, device }: { data: InfographicData; device: Device }
         </div>
       </div>
 
-      {/* Product cards, as in the cart */}
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {/* Combo badge sits beside the list title: still stands out, no row of its own. */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <div style={{ fontSize: 26, fontWeight: 800 }}>รายการที่เลือก ({data.units} เครื่อง)</div>
           {data.comboPercent > 0 && (
@@ -817,7 +809,6 @@ function WebTemplate({ data, device }: { data: InfographicData; device: Device }
         ))}
       </div>
 
-      {/* Tiles */}
       <div
         style={{
           display: "grid",
@@ -861,7 +852,6 @@ function WebTemplate({ data, device }: { data: InfographicData; device: Device }
         )}
       </div>
 
-      {/* Month boxes */}
       <div style={{ ...card, padding: "20px 22px", display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ fontSize: 24, fontWeight: 800, marginBottom: 4 }}>ภาพรวม (กล่องรายเดือน)</div>
         {combined.advancePayment > 0 && (
@@ -996,7 +986,6 @@ function WebTemplate({ data, device }: { data: InfographicData; device: Device }
   );
 }
 
-/* ───────────────────────── 5. Compare (same category side by side) ───────────────────────── */
 
 type CompareLayout = { grid: CSSProperties; cellBase: CSSProperties; text: number };
 
@@ -1028,11 +1017,14 @@ function CompareRow({
   );
 }
 
+/**
+ * @why Columns narrower than ~175px (4 models on the phone image) can't fit "งวด 13–60 ฿3,824" on one line.
+ * @why Mini table: bills on the left, amounts right-aligned in one column so long lists stay readable. Narrow columns stack each bill range above its amount instead.
+ */
 function CompareTemplate({ data, device }: { data: InfographicData; device: Device }) {
   const m = device === "mobile";
   const n = data.products.length;
   const pageW = m ? 760 : 1080;
-  // Columns narrower than ~175px (4 models on the phone image) can't fit "งวด 13–60  ฿3,824" on one line.
   const tight = (pageW - (m ? 48 : 96) - (m ? 132 : 200)) / n < 175;
   const labelW = tight ? 112 : m ? 132 : 200;
   const dense = n >= 4 || (m && n >= 3);
@@ -1052,7 +1044,6 @@ function CompareTemplate({ data, device }: { data: InfographicData; device: Devi
     overflowWrap: "anywhere",
   };
   const layout = { grid, cellBase, text };
-  // Price rows: the cells of each fixed row (null = nothing to show for these products).
   const priceCells: Record<PriceRow, ReactNode[] | null> = {
     "price:start": data.products.map((p) => (
       <div
@@ -1064,8 +1055,6 @@ function CompareTemplate({ data, device }: { data: InfographicData; device: Devi
       </div>
     )),
     "price:steps": data.products.map((p) =>
-      // Mini table: bills on the left, amounts right-aligned in one column so long lists stay readable.
-      // Narrow columns stack each bill range above its amount instead.
       tight ? (
         <div key={p.model} style={{ width: "100%", textAlign: "left", fontVariantNumeric: "tabular-nums" }}>
           {[
@@ -1161,7 +1150,6 @@ function CompareTemplate({ data, device }: { data: InfographicData; device: Devi
         ))
       : null,
   };
-  // Every row (prices and specs) in the staff's order; rows these products have nothing for are skipped.
   const rows = (data.specRows ?? defaultCompareRows())
     .map((id) => {
       if (isPriceRow(id)) {
@@ -1207,7 +1195,6 @@ function CompareTemplate({ data, device }: { data: InfographicData; device: Devi
         fontFamily: "inherit",
       }}
     >
-      {/* Logo top-left, title block right-aligned. */}
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
         <Logo height={m ? 36 : 44} />
         <div style={{ minWidth: 0, textAlign: "right" }}>
@@ -1215,7 +1202,6 @@ function CompareTemplate({ data, device }: { data: InfographicData; device: Devi
             เปรียบเทียบ{data.products[0]?.category ?? ""}
           </div>
           <div style={{ fontSize: m ? 19 : 22, color: MUTED }}>
-            {/* One line: combo first (it explains the prices), then the promo period. */}
             {data.comboPercent > 0 && (
               <>
                 <b style={{ color: GREEN, whiteSpace: "nowrap" }}>รวมคอมโบ −{data.comboPercent}%</b> ·{" "}
@@ -1227,7 +1213,6 @@ function CompareTemplate({ data, device }: { data: InfographicData; device: Devi
       </div>
 
       <div style={{ border: `1.5px solid ${LINE}`, borderRadius: 20, overflow: "hidden" }}>
-        {/* Product heads */}
         <div style={{ ...grid, background: "#FFFFFF" }}>
           <div />
           {data.products.map((p) => (

@@ -53,7 +53,6 @@ describe("detectAiToneSignals", () => {
     });
 
     it("ย่อหน้า 6 + รายการ 1 ชุด (14% ของเนื้อหา) → ไม่มี warning", () => {
-      // บล็อกเนื้อหา 7 บล็อก: paragraph 6 (86% ≥ 60%), list 1 (14% ≤ 35%)
       const blocks = [heading("h1"), ...variedParagraphs(), bulletList("l1")];
       expect(detectAiToneSignals(blocks)).toEqual([]);
     });
@@ -61,7 +60,6 @@ describe("detectAiToneSignals", () => {
 
   describe("[SEO-TONE-01/02] สัดส่วนความเรียง", () => {
     it("รายการ 3 ชุด + ย่อหน้า 3 → เตือนทั้งย่อหน้าน้อยและรายการเยอะ", () => {
-      // บล็อกเนื้อหา 6: paragraph 3 (50% < 60%), list 3 (50% > 35%)
       const blocks = [
         paragraph("p1", 40),
         bulletList("l1"),

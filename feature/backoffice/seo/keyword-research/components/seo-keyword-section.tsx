@@ -137,7 +137,6 @@ export const SeoKeywordSection = () => {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ===== Section: เครื่องมือ ===== */}
       <Card className="flex flex-col gap-3 p-3 md:p-4">
         <div className="flex flex-wrap items-center gap-2">
           <Input
@@ -195,7 +194,6 @@ export const SeoKeywordSection = () => {
         </Card>
       )}
 
-      {/* ===== Section: คำที่เล่นอยู่ ===== */}
       <Card className="overflow-hidden">
         <div className="flex items-center gap-2 border-b p-3">
           <Target className="h-4 w-4 text-primary" />
@@ -279,7 +277,6 @@ export const SeoKeywordSection = () => {
         </div>
       </Card>
 
-      {/* ===== Section: ข้อเสนอจาก AI ===== */}
       <Card className="overflow-hidden">
         <div className="flex items-center gap-2 border-b p-3">
           <Sparkles className="h-4 w-4 text-primary" />

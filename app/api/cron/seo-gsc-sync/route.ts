@@ -5,9 +5,10 @@ import { syncKeywordRanks } from "@/lib/gsc/sync-keyword-ranks.helper";
 
 export const maxDuration = 120;
 
-// Daily Google Search Console pull for /blog/ pages (feeds the SEO article metrics),
-// then site-wide positions of the keywords we chose to play (SeoKeyword TRACKING).
-// `?start=YYYY-MM-DD&end=YYYY-MM-DD` backfills a range.
+/**
+ * @usedBy vercel.json:7 cron (30 2 * * *)
+ * @why Daily Google Search Console pull for /blog/ pages (feeds the SEO article metrics), then site-wide positions of the keywords we chose to play (SeoKeyword TRACKING). `?start=YYYY-MM-DD&end=YYYY-MM-DD` backfills a range.
+ */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response(null, { status: 401 });
   if (!isGscConfigured())

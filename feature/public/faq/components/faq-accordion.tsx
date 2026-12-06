@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 
 type FaqItem = { question: string; answer: string };
 
-// `items` defaults to the fixed FAQ list; the /faq page appends the AI-proposed entries published from the backoffice.
 export function FaqAccordion({ className, items = faqs }: { className?: string; items?: readonly FaqItem[] }) {
   return (
     <Accordion type="single" collapsible className={cn("rounded-2xl border bg-white px-6 sm:px-8", className)}>

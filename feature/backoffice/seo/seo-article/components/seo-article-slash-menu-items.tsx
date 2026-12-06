@@ -46,6 +46,10 @@ const buildEmptyTableContent = () => ({
  * @param editor instance ของ editor ที่ผูกกับ {@link seo-article-editor-schema.ts}
  * @returns รายการเมนูพร้อมส่งให้ SuggestionMenuController
  * @used-by {@link seo-article-block-editor.tsx}
+ * @why แทรกแล้ว **เริ่มวาดทันที** — AI อ่านหัวข้อกับเนื้อความรอบ ๆ แล้วคิดเองว่าควรเป็นภาพอะไร
+ * @why "ai-pic" เป็นคำที่แสดงในแผงวิธีพิมพ์ ต้องมีเสมอ — ที่เหลือเป็นทางลัดสำรองให้คนที่พิมพ์แบบอื่น
+ * @why แทรกแล้ว **เริ่มวาดทันที** ไม่ต้องกดต่อ — prop aiStyle เป็นคำใบ้ชั่วคราว ไม่ถูกบันทึกลงบทความ
+ * @why "ai-info" เป็นคำที่แสดงในแผงวิธีพิมพ์ ต้องมีเสมอ — ที่เหลือเป็นทางลัดสำรองให้คนที่พิมพ์แบบอื่น
  */
 export const getSeoArticleSlashMenuItems = (editor: SeoArticleEditor): DefaultReactSuggestionItem[] => [
   {
@@ -105,10 +109,8 @@ export const getSeoArticleSlashMenuItems = (editor: SeoArticleEditor): DefaultRe
     onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, { type: "seoImage" }),
   },
   {
-    // แทรกแล้ว **เริ่มวาดทันที** — AI อ่านหัวข้อกับเนื้อความรอบ ๆ แล้วคิดเองว่าควรเป็นภาพอะไร
     title: "ภาพถ่าย AI (วาดตามบทความ)",
     subtext: "AI อ่านหัวข้อนี้แล้ววาดภาพถ่ายสไตล์แบรนด์ให้ — กดแล้วเริ่มวาดทันที",
-    // "ai-pic" เป็นคำที่แสดงในแผงวิธีพิมพ์ ต้องมีเสมอ — ที่เหลือเป็นทางลัดสำรองให้คนที่พิมพ์แบบอื่น
     aliases: ["ai-pic", "aipic", "ai", "เอไอ", "ภาพเอไอ", "รูปเอไอ", "วาด", "photo", "generate"],
     group: "สื่อและกล่อง",
     icon: <Sparkles className="size-4" />,
@@ -116,10 +118,8 @@ export const getSeoArticleSlashMenuItems = (editor: SeoArticleEditor): DefaultRe
       insertOrUpdateBlockForSlashMenu(editor, { type: "seoImage", props: { aiStyle: "photo" } } as never),
   },
   {
-    // แทรกแล้ว **เริ่มวาดทันที** ไม่ต้องกดต่อ — prop aiStyle เป็นคำใบ้ชั่วคราว ไม่ถูกบันทึกลงบทความ
     title: "อินโฟกราฟิก (AI วาดให้เลย)",
     subtext: "แผนภาพสรุปหัวข้อนี้ พร้อมตัวหนังสือไทยในภาพ — กดแล้ว AI เริ่มวาดทันที",
-    // "ai-info" เป็นคำที่แสดงในแผงวิธีพิมพ์ ต้องมีเสมอ — ที่เหลือเป็นทางลัดสำรองให้คนที่พิมพ์แบบอื่น
     aliases: ["ai-info", "aiinfo", "อินโฟ", "อินโฟกราฟิก", "แผนภาพ", "infographic", "info", "chart"],
     group: "สื่อและกล่อง",
     icon: <ChartNoAxesColumn className="size-4" />,

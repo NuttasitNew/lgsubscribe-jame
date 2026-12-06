@@ -43,6 +43,11 @@ const content = (over: Partial<SeoArticleBlockContent> = {}): SeoArticleBlockCon
 
 const sections = [{ heading: "เริ่มต้น", html: "<p>เนื้อหาใหม่</p>" }];
 
+/**
+ * @why blocks ต้องเป็นชุดใหม่จาก content ไม่ใช่ของค้างจากไฟล์เดิม
+ * @invariant field ไทยต้องไม่ถูกแตะ — เว็บ /blog/<slug> ยังอ่านของเดิม
+ * @why ต้องหายจาก JSON จริงที่ push ขึ้น repo ด้วย ไม่ใช่แค่ undefined ใน object
+ */
 describe("buildHurryWebBlogFile", () => {
   it("เขียน blocks/version/updatedAt ใหม่ทุกครั้ง และคง publishedAt เดิมจากไฟล์บน repo", () => {
     const result = buildHurryWebBlogFile({
@@ -58,7 +63,6 @@ describe("buildHurryWebBlogFile", () => {
     expect(result.data.publishedAt).toBe("2026-01-05");
     expect(result.data.updatedAt).toBe("2026-07-18");
     expect(result.data.version).toBe(SEO_ARTICLE_BLOCK_VERSION);
-    // blocks ต้องเป็นชุดใหม่จาก content ไม่ใช่ของค้างจากไฟล์เดิม
     expect(result.data.blocks.map((b) => b.id)).toEqual(["b1", "b2", "b3"]);
     expect(result.data.sections).toEqual(sections);
     expect(result.data.coverImage).toBe("https://cdn.example.com/cover-new.webp");
@@ -170,7 +174,6 @@ describe("buildHurryWebBlogFile", () => {
         blocks: undefined,
         faq: undefined,
       });
-      // field ไทยต้องไม่ถูกแตะ — เว็บ /blog/<slug> ยังอ่านของเดิม
       expect(result.data.title).toBe(article.title);
       expect(result.data.keywords).toEqual(article.keywords);
     });
@@ -181,7 +184,6 @@ describe("buildHurryWebBlogFile", () => {
       expect(result.success).toBe(true);
       if (!result.success) return;
       expect(result.data.en).toBeUndefined();
-      // ต้องหายจาก JSON จริงที่ push ขึ้น repo ด้วย ไม่ใช่แค่ undefined ใน object
       expect(JSON.parse(JSON.stringify(result.data))).not.toHaveProperty("en");
     });
 

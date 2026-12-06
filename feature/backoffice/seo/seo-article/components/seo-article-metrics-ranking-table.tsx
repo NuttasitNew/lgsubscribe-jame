@@ -45,6 +45,12 @@ const positionClass = (position: number): string => {
  * @dependencies
  * - useFindSeoArticleMetricsRanking: ยอดรวมทุกบทความ (2 query ฝั่ง server)
  * - SeoArticleMetricsPanel: รายละเอียดรายคำค้นของบทความที่กาง
+ * @why คีย์ด้วย slug ไม่ใช่ id — แถวบทความเก่าที่ไม่มีใน SeoArticle ไม่มี id ให้ใช้
+ * @invariant ดึงไม่สำเร็จ / ยังไม่มีบทความ — ต้องบอกตรง ๆ ห้ามปล่อยตารางเปล่า
+ * @why หัวตาราง: ยอดรวมทุกหน้า ไม่ใช่แค่หน้านี้
+ * @why บทความเก่าที่ไม่ได้สร้างจากระบบนี้ ไม่มีรายละเอียดรายคำให้กาง
+ * @why วันที่ขึ้นบทความ + อายุ — บทความใหม่ที่ยังคลิก 0 ยังตัดสินไม่ได้ ต้องเห็นคู่กันเสมอ
+ * @invariant แถวรายละเอียด — ยิง query ของเรื่องนี้เฉพาะตอนกางเท่านั้น
  */
 export const SeoArticleMetricsRankingTable = ({
   page,
@@ -58,7 +64,6 @@ export const SeoArticleMetricsRankingTable = ({
   onPageSizeChange: (pageSize: number) => void;
 }) => {
   const { data: rankingRes, isLoading, isFetching } = useFindSeoArticleMetricsRanking(page, pageSize);
-  // คีย์ด้วย slug ไม่ใช่ id — แถวบทความเก่าที่ไม่มีใน SeoArticle ไม่มี id ให้ใช้
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
 
   if (isLoading) {
@@ -71,7 +76,6 @@ export const SeoArticleMetricsRankingTable = ({
 
   const ranking = rankingRes?.status === "ok" ? rankingRes.data : null;
 
-  // ดึงไม่สำเร็จ / ยังไม่มีบทความ — ต้องบอกตรง ๆ ห้ามปล่อยตารางเปล่า
   if (!ranking || ranking.total === 0) {
     return (
       <Card className="flex flex-col items-center gap-2 p-12 text-center">
@@ -91,7 +95,6 @@ export const SeoArticleMetricsRankingTable = ({
   return (
     <div className="flex flex-col gap-3">
       <Card className="flex flex-col gap-0 p-0">
-        {/* ===== หัวตาราง: ยอดรวมทุกหน้า ไม่ใช่แค่หน้านี้ ===== */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
           <div className="flex items-center gap-2">
             <strong className="text-sm">
@@ -120,7 +123,7 @@ export const SeoArticleMetricsRankingTable = ({
             </TableHeader>
             <TableBody>
               {ranking.items.map((row, index) => {
-                const canExpand = row.seoArticleId != null; // บทความเก่าที่ไม่ได้สร้างจากระบบนี้ ไม่มีรายละเอียดรายคำให้กาง
+                const canExpand = row.seoArticleId != null;
                 const isExpanded = expandedSlug === row.slug;
                 return (
                   <React.Fragment key={row.slug}>
@@ -152,7 +155,6 @@ export const SeoArticleMetricsRankingTable = ({
                           </div>
                         </div>
                       </TableCell>
-                      {/* วันที่ขึ้นบทความ + อายุ — บทความใหม่ที่ยังคลิก 0 ยังตัดสินไม่ได้ ต้องเห็นคู่กันเสมอ */}
                       <TableCell className="whitespace-nowrap text-xs">
                         {row.publishedAt ? (
                           <div className="flex flex-col gap-0.5">
@@ -183,7 +185,6 @@ export const SeoArticleMetricsRankingTable = ({
                       </TableCell>
                     </TableRow>
 
-                    {/* แถวรายละเอียด — ยิง query ของเรื่องนี้เฉพาะตอนกางเท่านั้น */}
                     {isExpanded && row.seoArticleId != null && (
                       <TableRow className="hover:bg-transparent">
                         <TableCell colSpan={7} className="bg-muted/40 p-3">

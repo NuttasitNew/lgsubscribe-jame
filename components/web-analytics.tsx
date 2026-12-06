@@ -28,10 +28,12 @@ function currentSource() {
   try {
     sessionStorage.setItem(sessionKey, JSON.stringify({ source, expires: activeUntil }));
   } catch {
-    /* Session storage unavailable */
   }
   return source;
 }
+/**
+ * @why Collection never interrupts navigation
+ */
 function send(path: string, eventType = "page_view", contactMethod?: string) {
   const body = JSON.stringify({
     eventId: crypto.randomUUID(),
@@ -52,7 +54,6 @@ function send(path: string, eventType = "page_view", contactMethod?: string) {
         keepalive: true,
       });
     } catch {
-      /* Collection never interrupts navigation */
     }
   });
 }
@@ -67,7 +68,6 @@ export function WebAnalytics() {
       try {
         sessionStorage.removeItem(sessionKey);
       } catch {
-        /* Storage unavailable */
       }
       void fetch("/api/analytics/pageview/", { method: "DELETE", credentials: "same-origin" }).catch(
         () => {},

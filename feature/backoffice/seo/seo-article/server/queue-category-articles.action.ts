@@ -64,6 +64,11 @@ export interface QueueCategoryArticlesResult {
  * @returns รายการงานที่เข้าคิว
  * @used-by {@link ../tanstack/queue-category-articles.mutation.ts}
  * @related {@link ./run-seo-article-job.helper.ts}, {@link ../../../../../lib/qstash/schedule-seo-article-job.ts}
+ * @why snapshot — หมวดเปลี่ยนชื่อแล้วประวัติงานเก่ายังอ่านรู้เรื่อง
+ * @invariant ส่งเข้าคิวพร้อมกันทั้งชุด — ห้ามวนรอทีละใบ
+ * @why ไม่มีคิว (dev) กับ publish ล้ม (prod) ต้องแยกทางกัน — ดู reason ใน scheduleSeoArticleJob
+ * @why dev ไม่มี QSTASH_TOKEN → รันในเครื่องแบบไม่รอผล ผู้ใช้จึงกดแล้วออกจากหน้าได้เหมือน prod ความพังระหว่างเขียนถูกจับและบันทึกลง SeoArticleJob โดย runSeoArticleJob เองอยู่แล้ว
+ * @invariant publish ล้มทั้งที่มีคิว → ปิดงานเป็น FAILED ทันที ห้ามรัน inline ต่อ (serverless อาจถูกฆ่ากลางทาง จนงานค้าง RUNNING ตลอดกาล) และห้ามปล่อยค้าง QUEUED จนแถบ "กำลังเขียน" ไม่มีวันหาย
  */
 export const queueCategoryArticles = async (
   params: QueueCategoryArticlesParams
@@ -134,7 +139,7 @@ export const queueCategoryArticles = async (
     const jobs = await prisma.seoArticleJob.createManyAndReturn({
       data: topics.map((item) => ({
         categoryCode: category.categoryCode,
-        categoryName: category.categoryName, // snapshot — หมวดเปลี่ยนชื่อแล้วประวัติงานเก่ายังอ่านรู้เรื่อง
+        categoryName: category.categoryName,
         topic: item.topic,
         targetKeyword: item.targetKeyword ?? null,
         tone: params.tone ?? null,
@@ -145,25 +150,19 @@ export const queueCategoryArticles = async (
       select: { seoArticleJobId: true, topic: true },
     });
 
-    // ส่งเข้าคิวพร้อมกันทั้งชุด — ห้ามวนรอทีละใบ
     const scheduled = await Promise.all(
       jobs.map((job) => scheduleSeoArticleJob({ seoArticleJobId: job.seoArticleJobId }))
     );
 
-    // ไม่มีคิว (dev) กับ publish ล้ม (prod) ต้องแยกทางกัน — ดู reason ใน scheduleSeoArticleJob
     const inlineJobs = jobs.filter((_, index) => scheduled[index].reason === "unavailable");
     const failedJobs = jobs.filter((_, index) => scheduled[index].reason === "error");
 
-    // dev ไม่มี QSTASH_TOKEN → รันในเครื่องแบบไม่รอผล ผู้ใช้จึงกดแล้วออกจากหน้าได้เหมือน prod
-    // ความพังระหว่างเขียนถูกจับและบันทึกลง SeoArticleJob โดย runSeoArticleJob เองอยู่แล้ว
     for (const job of inlineJobs) {
       void runSeoArticleJob(job.seoArticleJobId).catch((error) => {
         console.error(`[SEO-QUEUE-08] รัน inline ไม่สำเร็จ job=${job.seoArticleJobId}:`, error);
       });
     }
 
-    // publish ล้มทั้งที่มีคิว → ปิดงานเป็น FAILED ทันที ห้ามรัน inline ต่อ (serverless อาจถูกฆ่ากลางทาง
-    // จนงานค้าง RUNNING ตลอดกาล) และห้ามปล่อยค้าง QUEUED จนแถบ "กำลังเขียน" ไม่มีวันหาย
     if (failedJobs.length > 0) {
       await prisma.seoArticleJob.updateMany({
         where: { seoArticleJobId: { in: failedJobs.map((job) => job.seoArticleJobId) } },

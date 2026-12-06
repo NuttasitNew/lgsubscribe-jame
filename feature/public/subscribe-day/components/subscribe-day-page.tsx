@@ -15,6 +15,9 @@ import { isSubscribeDayActive, subscribeDayCampaign } from "@/lib/subscribe-day"
 import { getSubscriptionFirstBillPrice } from "@/lib/subscription-starting-prices";
 import { subscribeDayImage } from "@/lib/subscribe-day-image";
 
+/**
+ * @why The page redirects away when the campaign ends, so it should not linger in search results.
+ */
 export const metadata: Metadata = {
   ...createPageMetadata({
     title: "LG Subscribe Day Year-End Special Promotion ลดเพิ่ม 15% | 30 พ.ย. – 7 ธ.ค. 69",
@@ -22,17 +25,17 @@ export const metadata: Metadata = {
       "LG Subscribe Day Year-End Special Promotion ลูกค้าเก่า Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 30 พ.ย. 69 – 7 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
     path: subscribeDayCampaign.path,
   }),
-  // The page redirects away when the campaign ends, so it should not linger in search results.
   robots: { index: false, follow: true },
 };
 
-// Same order and wording as the poster: existing customers first.
+/**
+ * @why Same order and wording as the poster: existing customers first.
+ */
 const offers = [
   { customer: "ลูกค้าเก่า", condition: "เมื่อ Subscribe ตั้งแต่ 1 เครื่องขึ้นไป" },
   { customer: "ลูกค้าใหม่", condition: "เมื่อ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป" },
 ] as const;
 
-// Footer line of the poster ("LG has Everything").
 const promises = ["จ่ายคุ้ม", "คุ้มครองครบ", "ครบเครื่องคุณภาพ"] as const;
 
 const categories = [
@@ -94,12 +97,14 @@ function LineButton({ className }: { className?: string }) {
   );
 }
 
+/**
+ * @why A cached copy would outlive the campaign, so the date is checked on every request.
+ */
 export default async function SubscribeDayPage({
   searchParams,
 }: {
   searchParams: Promise<{ kw?: string | string[] }>;
 }) {
-  // A cached copy would outlive the campaign, so the date is checked on every request.
   await connection();
   if (!isSubscribeDayActive()) redirect("/");
 
@@ -152,7 +157,6 @@ export default async function SubscribeDayPage({
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-md">
-            {/* Poster supplied by the user (LG Subscribe Day Year-End Special Promotion ลดเพิ่ม 15%, 30 พ.ย. – 7 ธ.ค.69). */}
             <Image
               {...subscribeDayImage}
               unoptimized

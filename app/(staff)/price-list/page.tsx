@@ -14,8 +14,9 @@ import {
 import { googleCookie, googleEnabled, parseIdentityToken } from "@/lib/price-list-google";
 import { PriceListGate } from "@/feature/staff/price-list/components/price-list-gate";
 
-// Staff tool on its own hostname: never index it and drop every hint of the public site
-// (brand title, canonical, Open Graph, keywords) the root layout would add.
+/**
+ * @invariant Staff tool on its own hostname: never index it and drop every hint of the public site (brand title, canonical, Open Graph, keywords) the root layout would add.
+ */
 export const metadata: Metadata = {
   title: { absolute: "ราคาและตารางผ่อน" },
   description: null,
@@ -37,6 +38,10 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
+/**
+ * @invariant Staff only: their Google account (when configured) + any active code from the backoffice; every open is logged per code with the account.
+ * @invariant Staff quote Subscription only: outright (ซื้อขาด) rows are left out of the page.
+ */
 export default async function PriceListPage({
   searchParams,
 }: {
@@ -47,8 +52,6 @@ export default async function PriceListPage({
     google?: string | string[];
   }>;
 }) {
-  // Staff only: their Google account (when configured) + any active code from the backoffice;
-  // every open is logged per code with the account.
   const jar = await cookies();
   const needGoogle = googleEnabled();
   const identity = parseIdentityToken(jar.get(googleCookie)?.value);
@@ -70,7 +73,6 @@ export default async function PriceListPage({
   const priceList = getPriceList();
   return (
     <PriceListBrowser
-      // Staff quote Subscription only: outright (ซื้อขาด) rows are left out of the page.
       models={groupByModel(priceList.items.filter((item) => item.saleType !== "Outright"))}
       meta={{ source: priceList.source, version: priceList.version, period: priceList.period }}
       initialModel={typeof model === "string" ? model : undefined}

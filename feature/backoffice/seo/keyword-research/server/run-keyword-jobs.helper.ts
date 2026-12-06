@@ -41,6 +41,9 @@ export const runResearchKeywordsJob: SeoArticleJobRunner = async (job) => {
  * - บทความ COMPARE แยกเป็น 3 งานต่อกัน (อ่านคู่แข่ง → ตารางเทียบ → เขียน) แต่ละงานได้ function invocation ของตัวเอง
  *   เพราะรวมกันราว 13 นาที เกินเพดาน 800 วินาทีต่อการเรียกของ Vercel — งานถัดไปอ่านผลที่บันทึกไว้แล้วทำขั้นที่เหลือ
  * 4. เขียนร่างด้วยตัวเขียนเดิม (gpt-6-luna) + วาดรูปด้วยรูปสินค้าจริงจากเว็บ → ผูกบทความกับคำ + เริ่มติดตามอันดับ
+ * @why ผลที่เก็บก่อนมีการสกัดสไตล์การเขียน/ตารางเช่า vs ซื้อขาด ถือว่าเก่า วิเคราะห์ใหม่
+ * @why ขั้น 1: อ่านคู่แข่ง (~2 นาที) — บทความเทียบต้องเก็บตารางต่ออีก ~9 นาที จึงแยกไปงานถัดไปให้ได้เวลาของตัวเอง
+ * @why ขั้น 2 (เฉพาะ COMPARE): เก็บข้อมูลตารางเทียบแบรนด์ + เช่า vs ซื้อขาด แล้วต่อคิวขั้นเขียน
  */
 export const runWriteFromKeywordJob: SeoArticleJobRunner = async (job) => {
   const payload = (job.payload ?? {}) as unknown as SeoWriteFromKeywordPayload;
@@ -50,7 +53,6 @@ export const runWriteFromKeywordJob: SeoArticleJobRunner = async (job) => {
   const cached = keyword.serpBrief as unknown as SerpBrief | CompareDataset | null;
   const isFresh = keyword.serpAnalyzedAt != null && Date.now() - keyword.serpAnalyzedAt.getTime() < 14 * 86400000;
   const isCompare = keyword.articleType === SeoKeywordArticleType.COMPARE;
-  // ผลที่เก็บก่อนมีการสกัดสไตล์การเขียน/ตารางเช่า vs ซื้อขาด ถือว่าเก่า วิเคราะห์ใหม่
   const cachedSerp = cached?.kind === "compare" ? cached.serp : cached?.kind === "serp" ? cached : undefined;
   const usableSerp = isFresh && cachedSerp?.writingStyle ? cachedSerp : undefined;
   const usableCompare =
@@ -62,7 +64,6 @@ export const runWriteFromKeywordJob: SeoArticleJobRunner = async (job) => {
       data: { serpBrief: brief as unknown as object, serpAnalyzedAt: new Date() },
     });
 
-  // ขั้น 1: อ่านคู่แข่ง (~2 นาที) — บทความเทียบต้องเก็บตารางต่ออีก ~9 นาที จึงแยกไปงานถัดไปให้ได้เวลาของตัวเอง
   let serp = usableSerp;
   if (!serp) {
     serp = await analyzeSerp(keyword.keyword);
@@ -70,7 +71,6 @@ export const runWriteFromKeywordJob: SeoArticleJobRunner = async (job) => {
     if (isCompare) return queueNextStage(job, keyword.keyword, "อ่านบทความคู่แข่งแล้ว — ต่อคิวเก็บข้อมูลตารางเทียบ");
   }
 
-  // ขั้น 2 (เฉพาะ COMPARE): เก็บข้อมูลตารางเทียบแบรนด์ + เช่า vs ซื้อขาด แล้วต่อคิวขั้นเขียน
   let compare = isCompare ? usableCompare : undefined;
   if (isCompare && !compare) {
     compare = await researchComparison(keyword.keyword, serp);

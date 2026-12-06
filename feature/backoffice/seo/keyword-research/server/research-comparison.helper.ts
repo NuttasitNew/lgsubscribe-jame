@@ -99,6 +99,9 @@ const SYSTEM_PROMPT = `คุณคือนักวิจัยข้อมู
  * - แถวที่ทุกคู่แข่งไม่มีข้อมูลเลยถูกตัดทิ้ง (เทียบไม่ได้ = ไม่มีประโยชน์ต่อคนอ่าน)
  * - ส่วน "เช่า vs ซื้อขาด" ของรุ่นตัวแทน 1 รุ่น ตรวจแยกใน {@link verifyBuyVsRent}
  * - sources = เฉพาะ URL ที่ใช้จริงในตาราง ใช้ทำหัวข้อ "แหล่งอ้างอิง" ท้ายบทความ
+ * @why ย้ายคอลัมน์ของเราไปไว้ช่องแรกเสมอ (AI ไม่ได้เรียงตามที่สั่งทุกครั้ง)
+ * @invariant ช่อง LG ใช้ได้แค่ lg.com / เว็บเรา, ช่องแบรนด์อื่นห้ามมาจากตัวแทน LG เจ้าอื่น (คู่แข่งตรง)
+ * @why ช่องคู่แข่ง (คอลัมน์ 2 เป็นต้นไป) ต้องมีข้อมูลอย่างน้อย 1 ช่อง ไม่งั้นแถวนั้นเทียบไม่ได้
  */
 export const researchComparison = async (keyword: string, serp?: SerpBrief): Promise<CompareDataset> => {
   const { categories, products } = buildSiteContext();
@@ -137,7 +140,6 @@ export const researchComparison = async (keyword: string, serp?: SerpBrief): Pro
   });
 
   const { brands: rawBrands, rows: rawRows, verdicts, buyVsRent: rawBuyVsRent } = research.object;
-  // ย้ายคอลัมน์ของเราไปไว้ช่องแรกเสมอ (AI ไม่ได้เรียงตามที่สั่งทุกครั้ง)
   const ourIndex = Math.max(0, rawBrands.findIndex((b) => b.toLowerCase().includes("lg")));
   const order = [ourIndex, ...rawBrands.map((_, i) => i).filter((i) => i !== ourIndex)];
   const brands = order.map((i, column) => (column === 0 ? OUR_BRAND : rawBrands[i]));
@@ -149,14 +151,12 @@ export const researchComparison = async (keyword: string, serp?: SerpBrief): Pro
         const cell = row.cells[brandIndex];
         if (!cell || !cell.value.trim()) return { value: NOT_PUBLIC, sourceUrl: null };
         const isOurs = column === 0;
-        // ช่อง LG ใช้ได้แค่ lg.com / เว็บเรา, ช่องแบรนด์อื่นห้ามมาจากตัวแทน LG เจ้าอื่น (คู่แข่งตรง)
         const verified = isOurs
           ? isOwnSource(cell.sourceUrl)
           : isVisitedUrl(cell.sourceUrl, research.visitedUrls) && !isCompetingLgDealerUrl(cell.sourceUrl);
         return verified ? { value: cell.value.trim(), sourceUrl: cell.sourceUrl } : { value: NOT_PUBLIC, sourceUrl: null };
       }),
     }))
-    // ช่องคู่แข่ง (คอลัมน์ 2 เป็นต้นไป) ต้องมีข้อมูลอย่างน้อย 1 ช่อง ไม่งั้นแถวนั้นเทียบไม่ได้
     .filter((row) => row.cells.slice(1).some((cell) => cell.sourceUrl));
 
   if (rows.length < 3 || brands.length < 2) {
