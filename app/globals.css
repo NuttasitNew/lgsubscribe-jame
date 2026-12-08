@@ -119,3 +119,19 @@
     @apply bg-gradient-to-r from-red-800 via-red-600 to-red-500 bg-clip-text text-transparent;
   }
 }
+
+/* Promotion page snow (feature/public/subscribe-day/components/year-end-decor.tsx). */
+@keyframes snow-drift {
+  0% { transform: translate3d(0, -12px, 0); }
+  50% { transform: translate3d(6px, 6px, 0); }
+  100% { transform: translate3d(0, 24px, 0); }
+}
+@keyframes snow-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+.snow-drift { animation: snow-drift 8s ease-in-out infinite alternate; }
+.snow-twinkle { animation: snow-twinkle 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .snow-drift, .snow-twinkle { animation: none; }
+}
