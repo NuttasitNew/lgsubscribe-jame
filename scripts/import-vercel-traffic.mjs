@@ -4,13 +4,17 @@ import { parse } from "dotenv";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
 import { parseVercelDays, parseVercelPeriod } from "../lib/analytics/vercel-data.ts";
+import { PRODUCTION_DATABASE_FLAG, resolveDatabaseUrl } from "../lib/db/database-target.ts";
 /**
  * @why One-time historical import using the already signed-in Vercel CLI. No Vercel access token is uploaded to the app, and no raw visitor/event identifiers move.
+ * @invariant `production` reads the non-auto-loaded production env file and still needs ALLOW_PRODUCTION_DATABASE=yes.
  */
 const environment = process.argv[2];
 if (!["development", "production"].includes(environment))
   throw new Error("Use: node scripts/import-vercel-traffic.mjs development|production [start] [end]");
-const env = parse(fs.readFileSync(`.env.${environment}.local`));
+const envFiles = { development: ".env.development.local", production: ".env.vercel-production.local" };
+const env = parse(fs.readFileSync(envFiles[environment]));
+if (environment === "production") env[PRODUCTION_DATABASE_FLAG] = process.env[PRODUCTION_DATABASE_FLAG];
 const project = JSON.parse(fs.readFileSync(".vercel/project.json"));
 const start = process.argv[3] || "2026-08-09";
 const end = process.argv[4] || new Date().toISOString().slice(0, 10);
@@ -59,7 +63,7 @@ const periods = [...bounds.values()].map(({ from, until }) =>
   parseVercelPeriod(query("environment", from, until), from, until),
 );
 const prisma = new PrismaClient({
-  adapter: new PrismaNeon({ connectionString: env.POSTGRES_PRISMA_URL || env.DATABASE_URL }),
+  adapter: new PrismaNeon({ connectionString: resolveDatabaseUrl(env) }),
 });
 try {
   await prisma.$transaction(
