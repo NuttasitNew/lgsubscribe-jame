@@ -102,86 +102,65 @@ function SnowCrystal({ className, style }: DecorProps & { style?: CSSProperties 
   );
 }
 
-type Point = readonly [number, number];
 const BASE = 260;
 
-/** Ridge lines, left to right. Every range is closed down to the bottom edge, so none floats above the snow field. */
-const farRidge: Point[] = [
-  [0, 150], [70, 124], [130, 140], [220, 98], [300, 132], [380, 112], [450, 136], [550, 88], [640, 128],
-  [720, 110], [800, 134], [890, 90], [970, 126], [1050, 104], [1130, 136], [1210, 96], [1300, 128], [1380, 108], [1440, 122],
-];
-const midRidge: Point[] = [
-  [0, 192], [120, 122], [190, 156], [290, 96], [380, 154], [450, 134], [540, 178], [650, 140], [720, 112],
-  [800, 160], [880, 176], [970, 150], [1060, 118], [1150, 158], [1240, 100], [1330, 150], [1440, 126],
-];
-const nearRidge: Point[] = [
-  [0, 214], [80, 160], [140, 184], [230, 132], [320, 196], [420, 224], [560, 232], [700, 226], [840, 232],
-  [980, 222], [1080, 196], [1160, 136], [1240, 182], [1310, 152], [1380, 178], [1440, 198],
-];
+/** [centre x, peak y, half width] */
+type Mountain = readonly [number, number, number];
 
-const ridgePath = (ridge: Point[]) => `M${ridge.map(([x, y]) => `${x} ${y}`).join(" L")} L1440 ${BASE} L0 ${BASE} Z`;
+const farMountains: Mountain[] = [
+  [170, 92, 170], [450, 70, 190], [740, 98, 170], [1000, 64, 200], [1280, 86, 180],
+];
+const midMountains: Mountain[] = [
+  [40, 132, 150], [300, 108, 170], [600, 140, 150], [880, 118, 170], [1170, 102, 180], [1430, 130, 150],
+];
+const nearMountains: Mountain[] = [[190, 162, 160], [720, 188, 150], [1250, 150, 175]];
 
-type Peak = { prev: Point; peak: Point; next: Point };
-
-/** Points higher than both neighbours, up to `maxY` (lower bumps stay bare). */
-function peaks(ridge: Point[], maxY: number): Peak[] {
-  return ridge.flatMap((peak, i) => {
-    const prev = ridge[i - 1];
-    const next = ridge[i + 1];
-    if (!prev || !next || peak[1] > maxY || peak[1] > prev[1] || peak[1] > next[1]) return [];
-    return [{ prev, peak, next }];
-  });
+/** A soft bell-shaped mountain with a rounded top, closed down to the bottom edge so it never floats. */
+function mountainPath([cx, top, w]: Mountain) {
+  const shoulder = BASE - (BASE - top) * 0.55;
+  return `M${cx - w} ${BASE} C${cx - w * 0.45} ${shoulder} ${cx - w * 0.2} ${top} ${cx} ${top} C${cx + w * 0.2} ${top} ${cx + w * 0.45} ${shoulder} ${cx + w} ${BASE} Z`;
 }
 
-/** x on the segment a→b at height y. */
-const xAt = (a: Point, b: Point, y: number) => a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
-
-/** The shaded right face: peak → right valley → a point below the peak. */
-function shadePath({ peak, next }: Peak) {
-  const foot: Point = [peak[0] + (next[0] - peak[0]) * 0.3, next[1] + 24];
-  return `M${peak[0]} ${peak[1]} L${next[0]} ${next[1]} L${foot[0]} ${foot[1]} Z`;
+/** Icing-style snowcap: everything above a row of round drips, clipped to the mountain by the caller. */
+function icingPath([cx, top, w]: Mountain) {
+  const y = top + (BASE - top) * 0.3;
+  const drips = 6;
+  const step = (w * 0.9) / drips;
+  let d = `M${cx - w} ${top - 10} L${cx + w} ${top - 10} L${cx + w * 0.45} ${y}`;
+  for (let i = 0; i < drips; i++) {
+    const x = cx + w * 0.45 - step * (i + 1);
+    const drop = i % 2 === 0 ? 14 : 8;
+    d += ` Q${x + step / 2} ${y + drop} ${x} ${y}`;
+  }
+  return `${d} Z`;
 }
 
-/** A snowcap following both slopes with a ragged lower edge, split into lit and shaded halves. */
-function capPaths({ prev, peak, next }: Peak, depth: number) {
-  const y = peak[1] + depth;
-  const left = xAt(peak, prev, y);
-  const right = xAt(peak, next, y);
-  const w = right - left;
-  const mid = y + depth * 0.5;
-  const lit = `M${peak[0]} ${peak[1]} L${peak[0]} ${mid} L${left + w * 0.3} ${y - depth * 0.15} L${left + w * 0.15} ${y + depth * 0.35} L${left} ${y} Z`;
-  const shade = `M${peak[0]} ${peak[1]} L${right} ${y} L${right - w * 0.18} ${y + depth * 0.3} L${right - w * 0.32} ${y - depth * 0.1} L${peak[0]} ${mid} Z`;
-  return { lit, shade };
-}
-
-function Range({
-  ridge,
-  fill,
-  shade,
-  capDepth,
-  maxPeakY,
-  capShade,
-}: {
-  ridge: Point[];
-  fill: string;
-  shade: string;
-  capDepth: number;
-  maxPeakY: number;
-  capShade: string;
-}) {
-  const tops = peaks(ridge, maxPeakY);
+function MountainRange({ mountains, fill, shade, layer }: { mountains: Mountain[]; fill: string; shade: string; layer: string }) {
+  const light = `${layer}-light`;
   return (
     <g>
-      <path d={ridgePath(ridge)} fill={fill} stroke={fill} strokeWidth="8" strokeLinejoin="round" />
-      {tops.map((p) => (
-        <path key={`s${p.peak[0]}`} d={shadePath(p)} fill={shade} />
-      ))}
-      {tops.map((p) => {
-        const cap = capPaths(p, capDepth);
+      <defs>
+        <linearGradient id={light} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.22" />
+          <stop offset="0.42" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0.55" stopColor={shade} stopOpacity="0" />
+          <stop offset="0.75" stopColor={shade} stopOpacity="0.85" />
+          <stop offset="1" stopColor={shade} stopOpacity="1" />
+        </linearGradient>
+      </defs>
+      {mountains.map((m) => {
+        const id = `${layer}-${m[0]}`;
+        const [cx, top, w] = m;
         return (
-          <g key={`c${p.peak[0]}`} strokeLinejoin="round">
-            <path d={cap.lit} fill="#ffffff" stroke="#ffffff" strokeWidth="3" />
-            <path d={cap.shade} fill={capShade} stroke={capShade} strokeWidth="3" />
+          <g key={id}>
+            <clipPath id={id}>
+              <path d={mountainPath(m)} />
+            </clipPath>
+            <path d={mountainPath(m)} fill={fill} />
+            <g clipPath={`url(#${id})`}>
+              <path d={icingPath(m)} fill="#ffffff" />
+              <rect x={cx - w} y={top - 10} width={w * 2} height={BASE - top + 10} fill={`url(#${light})`} />
+            </g>
           </g>
         );
       })}
@@ -189,37 +168,91 @@ function Range({
   );
 }
 
-/** [x, ground y, scale] */
+/**
+ * Height of the snow field's surface at x.
+ * @why Pines and the snowman are placed with this, so they always stand on the snow wherever the field rises or dips.
+ */
+const groundY = (x: number) => 230 + 5 * Math.sin(x / 95) + 3 * Math.sin(x / 41 + 1.3);
+
+const groundPath = () => {
+  const points = Array.from({ length: 145 }, (_, i) => `${i * 10} ${groundY(i * 10).toFixed(1)}`);
+  return `M${points.join(" L")} L1440 ${BASE} L0 ${BASE} Z`;
+};
+
+/** [x, scale] — middle ones stay in view on narrow screens, where only the centre of the scene shows. */
 const pines = [
-  [60, 238, 1], [112, 244, 0.7], [180, 236, 0.85], [1250, 234, 0.9], [1306, 242, 0.65], [1380, 232, 1.05],
+  [56, 1], [108, 0.72], [176, 0.86], [560, 0.6], [604, 0.45], [880, 0.62], [1300, 0.7], [1364, 1.04],
 ] as const;
 
+/** A chubby pine: three rounded tiers with snow resting on each. */
+function Pine({ x, y, scale }: { x: number; y: number; scale: number }) {
+  const tiers = [
+    [-70, -44, 16],
+    [-50, -20, 22],
+    [-28, 6, 28],
+  ] as const;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <ellipse cx="0" cy="9" rx="30" ry="5" fill="#c9bbea" opacity="0.6" />
+      <rect x="-4" y="-2" width="8" height="10" rx="2" fill="#8a5a3c" />
+      <ellipse cx="0" cy="8" rx="16" ry="5" fill="#ffffff" />
+      {tiers.map(([tip, base, half]) => (
+        <g key={tip} strokeLinejoin="round">
+          <path d={`M0 ${tip} L${half} ${base} L${-half} ${base} Z`} fill="#3f9a72" stroke="#3f9a72" strokeWidth="8" />
+          <path d={`M0 ${tip} L${half} ${base} L0 ${base} Z`} fill="#2f8160" stroke="#2f8160" strokeWidth="8" />
+          <path
+            d={`M${-half * 0.62} ${base - 2} Q${-half * 0.3} ${base + 6} 0 ${base - 1} Q${half * 0.3} ${base + 6} ${half * 0.62} ${base - 2}`}
+            stroke="#ffffff"
+            strokeWidth="6"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </g>
+      ))}
+      <circle cx="0" cy="-74" r="6" fill="#ffffff" />
+    </g>
+  );
+}
+
+/** A small snowman in the poster's red, for a friendly year-end touch. */
+function Snowman({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx="0" cy="5" rx="30" ry="5" fill="#c9bbea" opacity="0.6" />
+      <circle cx="0" cy="-16" r="22" fill="#ffffff" />
+      <path d="M8 -36 A22 22 0 0 1 8 4 A26 26 0 0 0 8 -36 Z" fill="#e6defa" />
+      <ellipse cx="0" cy="4" rx="24" ry="6" fill="#ffffff" />
+      <circle cx="0" cy="-50" r="15" fill="#ffffff" />
+      <circle cx="-5" cy="-53" r="2" fill="#2d2440" />
+      <circle cx="5" cy="-53" r="2" fill="#2d2440" />
+      <path d="M0 -48 L12 -45 L0 -44 Z" fill="#f08a2c" />
+      <path d="M-5 -43 Q0 -40 5 -43" stroke="#2d2440" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <circle cx="-9" cy="-46" r="2.5" fill="#f8a5b8" />
+      <circle cx="9" cy="-46" r="2.5" fill="#f8a5b8" />
+      <path d="M-14 -38 Q0 -32 14 -38 L14 -33 Q0 -27 -14 -33 Z" fill="#c8102e" />
+      <path d="M8 -34 L12 -20 L6 -20 L4 -33 Z" fill="#c8102e" />
+      <circle cx="0" cy="-22" r="2" fill="#2d2440" />
+      <circle cx="0" cy="-13" r="2" fill="#2d2440" />
+      <path d="M-15 -66 H15 V-63 H-15 Z M-10 -63 H10 V-80 H-10 Z" fill="#c8102e" />
+      <path d="M-15 -66 H15 V-62 H-15 Z" fill="#f5c542" />
+    </g>
+  );
+}
+
 /**
- * @why Three mountain ranges fading into the distance, snowcaps, a horizon glow, snow-laden pines and a snow field along the hero's bottom edge, echoing the December poster's winter scene.
+ * @why Cute, rounded winter scene for the hero's bottom edge: three pastel mountain ranges with icing snowcaps, a horizon glow, chubby snowy pines, a red-scarf snowman and a bumpy snow field, echoing the December poster.
  */
 export function WinterHills({ className }: DecorProps) {
   return (
     <svg viewBox={`0 0 1440 ${BASE}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" className={className}>
       <defs>
-        <linearGradient id="range-far" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d9cbef" />
-          <stop offset="0.6" stopColor="#efe3f6" />
-        </linearGradient>
-        <linearGradient id="range-mid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#b5a3e0" />
-          <stop offset="0.7" stopColor="#ddd0f1" />
-        </linearGradient>
-        <linearGradient id="range-near" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8f7ccc" />
-          <stop offset="0.75" stopColor="#c6b6e8" />
-        </linearGradient>
         <linearGradient id="snow-field" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" />
           <stop offset="1" stopColor="#fdf2f4" />
         </linearGradient>
         <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f6ecf8" stopOpacity="0" />
-          <stop offset="1" stopColor="#f6ecf8" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#f6ecf8" stopOpacity="0.5" />
         </linearGradient>
         <radialGradient id="horizon-glow" cx="0.5" cy="1" r="0.7">
           <stop offset="0" stopColor="#ffe3ef" stopOpacity="0.95" />
@@ -228,27 +261,18 @@ export function WinterHills({ className }: DecorProps) {
       </defs>
       <rect x="0" y="0" width="1440" height={BASE} fill="url(#horizon-glow)" />
 
-      <Range ridge={farRidge} fill="url(#range-far)" shade="#c7b8e8" capDepth={10} maxPeakY={100} capShade="#ece6fa" />
+      <MountainRange layer="far" mountains={farMountains} fill="#ddd2f4" shade="#cfc2ee" />
       <rect x="0" y="80" width="1440" height="180" fill="url(#haze)" />
-      <Range ridge={midRidge} fill="url(#range-mid)" shade="#9c89d4" capDepth={16} maxPeakY={124} capShade="#e3dbf7" />
-      <Range ridge={nearRidge} fill="url(#range-near)" shade="#7461bb" capDepth={20} maxPeakY={162} capShade="#ddd3f5" />
+      <MountainRange layer="mid" mountains={midMountains} fill="#bcaee9" shade="#a998e0" />
+      <MountainRange layer="near" mountains={nearMountains} fill="#9d8ddc" shade="#8a78d2" />
 
-      <path d="M0 236 C200 214 420 246 700 230 C980 214 1220 248 1440 228 L1440 260 L0 260 Z" fill="url(#snow-field)" />
-      <path d="M0 250 C260 238 540 256 840 246 C1100 238 1280 254 1440 244 L1440 260 L0 260 Z" fill="#fdf2f4" />
-      <path d="M260 232 C330 224 400 226 460 232 M920 226 C990 218 1060 220 1130 228" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d={groundPath()} fill="url(#snow-field)" />
+      <path d="M0 252 Q180 244 360 250 T720 249 T1080 250 T1440 247 V260 H0 Z" fill="#fdf2f4" />
 
-      {pines.map(([x, y, scale]) => (
-        <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
-          <ellipse cx="0" cy="2" rx="26" ry="5" fill="#d9cdee" opacity="0.6" />
-          <rect x="-3.5" y="-10" width="7" height="12" fill="#6b4130" />
-          <path d="M0 -70 L18 -40 L9 -40 L24 -16 L12 -16 L28 6 L-28 6 L-12 -16 L-24 -16 L-9 -40 L-18 -40 Z" fill="#2c6a4e" />
-          <path d="M0 -70 L18 -40 L9 -40 L24 -16 L12 -16 L28 6 L0 6 Z" fill="#1f5640" />
-          <path d="M0 -70 L9 -54 L4 -51 L0 -55 L-4 -51 L-9 -54 Z" fill="#ffffff" />
-          <path d="M-18 -40 L-9 -40 L-4 -36 L2 -40 L18 -40 L13 -35 L4 -33 L-6 -33 L-14 -35 Z" fill="#ffffff" opacity="0.95" />
-          <path d="M-24 -16 L24 -16 L18 -11 L6 -9 L-6 -9 L-18 -11 Z" fill="#ffffff" opacity="0.95" />
-          <path d="M-28 6 L28 6 L22 9 L-22 9 Z" fill="#ffffff" />
-        </g>
+      {pines.map(([x, scale]) => (
+        <Pine key={x} x={x} y={groundY(x) - 2 * scale} scale={scale} />
       ))}
+      <Snowman x={252} y={groundY(252) + 1} />
     </svg>
   );
 }
