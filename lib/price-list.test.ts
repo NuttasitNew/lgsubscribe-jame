@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { subscribeDayCombos } from "@/lib/subscribe-day";
 import {
   applyComboDiscount,
   buildInstallmentSchedule,
@@ -332,6 +333,19 @@ describe("averages and combos", () => {
     const all = [...combos, ...campaign];
     expect(findCombo(all, "new", 2, "2026-12-12").combo?.percent).toBe(15);
     expect(findCombo(all, "new", 2, "2026-12-20").combo?.percent).toBe(10);
+  });
+
+  it("shows the banner campaign when it ties with the PDF combo (Dec 2569: both 10%)", () => {
+    const pdf = getPriceList().combos.map((c) => ({ ...c, source: "pdf" as const }));
+    const all = [...pdf, ...subscribeDayCombos];
+    for (const [customer, units] of [["new", 2], ["existing", 1]] as const) {
+      const found = findCombo(all, customer, units, "2026-12-08");
+      expect(found).toMatchObject({ qualifies: true, combo: { percent: 10, source: "campaign" } });
+      const rule = pdf.find((c) => c.customer === customer)!;
+      expect(found.combo).toMatchObject({ minUnits: rule.minUnits, from: rule.from, to: rule.to });
+    }
+    expect(findCombo(all, "new", 2, "2026-12-07").combo).toBeNull();
+    expect(findCombo(all, "new", 2, "2027-01-01").combo).toBeNull();
   });
 });
 

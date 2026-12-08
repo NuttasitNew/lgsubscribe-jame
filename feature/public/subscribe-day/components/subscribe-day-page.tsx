@@ -20,9 +20,9 @@ import { subscribeDayImage } from "@/lib/subscribe-day-image";
  */
 export const metadata: Metadata = {
   ...createPageMetadata({
-    title: "LG Subscribe Day Year-End Special Promotion ลดเพิ่ม 15% | 30 พ.ย. – 7 ธ.ค. 69",
+    title: "LG Subscribe December Special Combo Promotion ลดเพิ่ม 10% | 8 – 31 ธ.ค. 69",
     description:
-      "LG Subscribe Day Year-End Special Promotion ลูกค้าเก่า Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 30 พ.ย. 69 – 7 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
+      "LG Subscribe December Special Combo Promotion ลูกค้าเก่า Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 10% ลูกค้าใหม่ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 10% โปรโมชัน 8 ธ.ค. 69 – 31 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
     path: subscribeDayCampaign.path,
   }),
   robots: { index: false, follow: true },
@@ -119,12 +119,12 @@ export default async function SubscribeDayPage({
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-base font-black text-red-700 shadow-[0_6px_0_#7f1d1d] sm:text-lg">
               <Gift aria-hidden="true" className="size-5" />
-              Year-End Special Promotion
+              December Special Combo Promotion
             </p>
             <h1 className="mt-5 font-black leading-tight">
-              <span className="block text-5xl [text-shadow:0_3px_0_#7f1d1d] sm:text-6xl">LG Subscribe Day</span>
+              <span className="block text-5xl [text-shadow:0_3px_0_#7f1d1d] sm:text-6xl">LG Subscribe</span>
               <span className="mt-2 block text-4xl text-amber-200 [text-shadow:0_2px_0_#7f1d1d] sm:text-5xl">
-                ส่งท้ายปี ลดเพิ่ม {subscribeDayCampaign.maxDiscountPercent}%
+                คอมโบส่งท้ายปี ลดเพิ่ม {subscribeDayCampaign.maxDiscountPercent}%
               </span>
               <span className="mt-3 block text-2xl font-bold sm:text-3xl">ทั้งลูกค้าเก่าและลูกค้าใหม่</span>
             </h1>
@@ -257,7 +257,7 @@ export default async function SubscribeDayPage({
             <ArrowRight />
           </Link>
         </Button>
-        <p className="mt-4 text-sm text-[#3b0a0a]/70">ราคาตาม Price List เดือนพฤศจิกายน 2569</p>
+        <p className="mt-4 text-sm text-[#3b0a0a]/70">ราคาตาม Price List เดือนธันวาคม 2569</p>
       </section>
 
       <section className="container-page pb-12 sm:pb-16" aria-labelledby="subscribe-day-reviews">
@@ -319,7 +319,7 @@ export default async function SubscribeDayPage({
         </ol>
         <div className="relative mt-10 flex flex-col items-start gap-5 overflow-hidden rounded-2xl bg-gradient-to-r from-red-600 to-red-700 p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <Snowflake aria-hidden="true" className="absolute -bottom-6 -right-6 size-24 opacity-30" />
-          <p className="text-2xl font-bold">โปรถึง 7 ธ.ค. 69 สนใจแอดไลน์ได้เลย</p>
+          <p className="text-2xl font-bold">โปรถึง {subscribeDayCampaign.endLabel} สนใจแอดไลน์ได้เลย</p>
           <LineButton className="relative bg-white text-red-700 hover:bg-red-50" />
         </div>
         <p className="mt-6 text-sm text-[#3b0a0a]/70">*เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด | เฉพาะรุ่นที่ร่วมรายการ</p>

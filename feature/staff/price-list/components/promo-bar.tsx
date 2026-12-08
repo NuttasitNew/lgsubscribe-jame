@@ -2,6 +2,7 @@
 
 import { BadgePercent } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { subscribeDayCampaign } from "@/lib/subscribe-day";
 import { findCombo, formatBaht, type ComboPromotion } from "@/lib/price-list";
 
 /** Which promotions are applied to the prices on screen (staff can switch them off to compare). */
@@ -73,7 +74,7 @@ export function PromoBar({
             on={qualifies && settings.combo}
             locked={!qualifies}
             onToggle={() => onChange({ ...settings, combo: !settings.combo })}
-            title={`${combo.source === "campaign" ? "Subscribe Day" : "โปรคอมโบ"} ลด ${combo.percent}% ทุกบิล`}
+            title={`${combo.source === "campaign" ? subscribeDayCampaign.comboLabel : "โปรคอมโบ"} ลด ${combo.percent}% ทุกบิล`}
             detail={
               qualifies
                 ? `เข้าเงื่อนไขแล้ว (${rule}) · ถึง ${thaiShortDate(combo.to)}`
