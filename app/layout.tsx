@@ -48,6 +48,7 @@ export const metadata: Metadata = {
     },
   },
   category: "shopping",
+  verification: { google: siteConfig.googleSiteVerification },
   icons: {
     icon: "/icon.svg",
   },

@@ -17,6 +17,11 @@ export const siteConfig = {
   ],
   email: "lgsubscribe.th@gmail.com",
   offerReviewedAt: "9 สิงหาคม 2569",
+  /**
+   * @why Search Console (property https://www.lgthailand-subscribe.com/) ยืนยันความเป็นเจ้าของด้วย meta tag นี้
+   * @invariant ห้ามลบ — ลบแล้ว Search Console เลิกยืนยัน และ cron seo-gsc-sync / seo-index-sync จะดึงข้อมูลไม่ได้
+   */
+  googleSiteVerification: "cw8FruujcoeZSdR6E9_OiErZsVWmQ3N5AZfHNvvWNPQ",
   keywords: [
     "LG Subscribe",
     "เช่าใช้เครื่องใช้ไฟฟ้า",
