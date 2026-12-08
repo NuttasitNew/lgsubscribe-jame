@@ -10,7 +10,7 @@ import { importPKCS8, SignJWT } from "jose";
  * - GSC_PRIVATE_KEY: private_key ของ service account (PKCS8, \n escape ได้)
  * - GSC_SITE_URL: property บน GSC เช่น "sc-domain:lgthailand-subscribe.com" หรือ "https://www.lgthailand-subscribe.com/"
  *
- * @used-by app/api/cron/seo-gsc-sync/route.ts
+ * @used-by app/api/cron/seo-gsc-sync/route.ts, lib/gsc/sync-page-index.helper.ts, lib/gsc/sync-product-queries.helper.ts
  */
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -111,4 +111,57 @@ export const gscSearchAnalytics = async (params: GscSearchAnalyticsParams): Prom
   }
   const data = (await res.json()) as { rows?: GscQueryRow[] };
   return data.rows ?? [];
+};
+
+export interface GscUrlInspectionResult {
+  verdict: string | null;
+  coverageState: string | null;
+  indexingState: string | null;
+  pageFetchState: string | null;
+  robotsTxtState: string | null;
+  googleCanonical: string | null;
+  lastCrawlTime: string | null;
+}
+
+/**
+ * @description เรียก URL Inspection API — สถานะ index ของ URL เดียวตามที่ Google เห็น (เหมือนกด "ตรวจสอบ URL" ใน Search Console)
+ * @logic POST urlInspection/index:inspect ด้วย GSC_SITE_URL เดียวกับ Search Analytics (scope webmasters.readonly ใช้ได้)
+ * @why โควตา 2,000 URL/วัน/property — เว็บนี้มี ~80 URL ใน sitemap ตรวจทุกวันได้สบาย
+ */
+export const gscInspectUrl = async (inspectionUrl: string): Promise<GscUrlInspectionResult> => {
+  const siteUrl = (process.env.GSC_SITE_URL || "").trim();
+  if (!siteUrl) throw new Error("[GSC-CLIENT-03] GSC_SITE_URL ไม่ถูกตั้งค่า");
+
+  const token = await getAccessToken();
+  const res = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ inspectionUrl, siteUrl, languageCode: "th-TH" }),
+  });
+  if (!res.ok) {
+    throw new Error(`[GSC-CLIENT-05] URL Inspection ไม่สำเร็จ: ${res.status} ${await res.text()}`);
+  }
+  const data = (await res.json()) as {
+    inspectionResult?: {
+      indexStatusResult?: {
+        verdict?: string;
+        coverageState?: string;
+        indexingState?: string;
+        pageFetchState?: string;
+        robotsTxtState?: string;
+        googleCanonical?: string;
+        lastCrawlTime?: string;
+      };
+    };
+  };
+  const status = data.inspectionResult?.indexStatusResult ?? {};
+  return {
+    verdict: status.verdict ?? null,
+    coverageState: status.coverageState ?? null,
+    indexingState: status.indexingState ?? null,
+    pageFetchState: status.pageFetchState ?? null,
+    robotsTxtState: status.robotsTxtState ?? null,
+    googleCanonical: status.googleCanonical ?? null,
+    lastCrawlTime: status.lastCrawlTime ?? null,
+  };
 };
