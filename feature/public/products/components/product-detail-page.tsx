@@ -17,7 +17,16 @@ import { allProducts } from "@/lib/catalog-products";
 import { getProductKnowledgeGuide } from "@/lib/product-knowledge";
 import { getProductSpecificationRecord } from "@/lib/product-specifications";
 import { buildProductGallery } from "@/lib/promotion-images";
+import {
+  buildProductModelFaq,
+  buildProductSeoDescription,
+  buildProductSeoHeading,
+  buildProductSeoTitle,
+  productModelAliases,
+  productSearchModel,
+} from "@/lib/product-seo";
 import { createPageMetadata, siteConfig } from "@/lib/site";
+import { ProductModelFaq } from "@/feature/public/products/components/product-model-faq";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
@@ -32,11 +41,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const product = allProducts.find((item) => item.slug === slug);
   if (!product) return {};
   return createPageMetadata({
-    title:
-      product.monthlyPrice !== null
-        ? `${product.name} ราคาในโปรโมชัน ฿${product.monthlyPrice.toLocaleString("th-TH")}/เดือน`
-        : `${product.name} ราคาและแพ็กเกจ LG Subscribe`,
-    description: `${product.description} ดูรายละเอียดแพ็กเกจ ${product.model} และปรึกษาตัวแทนขาย LG Subscribe ที่ได้รับอนุญาต`,
+    title: buildProductSeoTitle(product),
+    description: buildProductSeoDescription(product),
     path: `/products/${product.slug}/`,
     image: product.image,
   });
@@ -59,13 +65,21 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       : [];
 
   const gallery = buildProductGallery(product);
+  const heading = buildProductSeoHeading(product);
+  const searchModel = productSearchModel(product);
+  const modelCodes = productModelAliases(product).filter((alias) => !alias.includes(" "));
+  const modelFaq = buildProductModelFaq(product, siteConfig.offerReviewedAt);
+  const relatedProducts = allProducts
+    .filter((item) => item.category === product.category && item.slug !== product.slug)
+    .slice(0, 4);
 
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name,
-    model: specificationRecord?.sourceModel ?? product.model,
-    mpn: specificationRecord?.sourceModel ?? product.model,
+    name: `LG ${searchModel} ${product.name}`,
+    model: specificationRecord?.sourceModel ?? searchModel,
+    mpn: product.officialModel ?? specificationRecord?.sourceModel ?? searchModel,
+    sku: product.officialModel ?? searchModel,
     category: product.category,
     image: gallery.map((item) => `${siteConfig.url}${item.src}`),
     description: product.description,
@@ -101,15 +115,25 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       {
         "@type": "ListItem",
         position: 3,
-        name: product.name,
+        name: heading,
         item: `${siteConfig.url}/products/${product.slug}/`,
       },
     ],
   };
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: modelFaq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+
   return (
     <>
-      <JsonLd data={[productSchema, breadcrumbSchema]} />
+      <JsonLd data={[productSchema, breadcrumbSchema, faqSchema]} />
       <nav
         aria-label="สินค้าที่กำลังดู"
         className="sticky top-[76px] z-30 border-b border-black/[0.07] bg-white/95 backdrop-blur-xl"
@@ -171,8 +195,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 {product.model}
               </p>
               <h1 className="mt-3 text-4xl font-bold leading-tight text-neutral-950 sm:text-5xl">
-                {product.name}
+                {heading}
               </h1>
+              <p className="mt-4 text-base font-medium leading-7 text-neutral-700">{product.name}</p>
               <p className="mt-6 text-lg leading-8 text-muted-foreground">{product.description}</p>
 
               {product.monthlyPrice !== null ? (
@@ -323,6 +348,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           ))}
         </div>
       </section>
+      <ProductModelFaq
+        heading={`LG ${searchModel}`}
+        codes={modelCodes}
+        items={modelFaq}
+        related={relatedProducts}
+        category={product.category}
+      />
       <ContactCta />
     </>
   );

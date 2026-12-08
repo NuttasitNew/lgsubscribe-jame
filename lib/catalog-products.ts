@@ -770,6 +770,7 @@ export const catalogProducts: Product[] = productKnowledgeGuides.flatMap((guide)
       slug,
       name: source.name,
       model,
+      officialModel: source.officialModel,
       category: guide.category,
       description: source.description,
       monthlyPrice:

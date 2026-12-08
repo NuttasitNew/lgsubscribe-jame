@@ -92,6 +92,8 @@ export type Product = {
   slug: string;
   name: string;
   model: string;
+  /** Full LG code incl. regional suffix, e.g. `FX1414S2KA.AEBPETH`; shoppers search the part before the dot. */
+  officialModel?: string;
   category: string;
   description: string;
   monthlyPrice: number | null;
