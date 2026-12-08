@@ -480,6 +480,50 @@ model SeoKeywordRankDaily {
   @@index([date])
 }
 
+// Latest Google index status per sitemap URL (Search Console URL Inspection API, daily cron).
+model SeoPageIndexStatus {
+  url             String    @id
+  path            String
+  verdict         String? // PASS | NEUTRAL | FAIL | VERDICT_UNSPECIFIED
+  coverageState   String? // e.g. "Submitted and indexed", "Crawled - currently not indexed"
+  indexingState   String?
+  pageFetchState  String?
+  robotsTxtState  String?
+  googleCanonical String?
+  lastCrawlTime   DateTime?
+  firstIndexedAt  DateTime? // first inspection that came back PASS — measures time-to-index
+  error           String?
+  inspectedAt     DateTime
+  createdAt       DateTime  @default(now())
+
+  @@index([path])
+}
+
+// One row per day: how many sitemap URLs Google has indexed (trend of SeoPageIndexStatus).
+model SeoIndexCoverageDaily {
+  date           DateTime @id @db.Date
+  totalUrls      Int
+  indexedUrls    Int
+  productUrls    Int
+  productIndexed Int
+  syncedAt       DateTime
+}
+
+// Search Console query × page × day for /products/ pages — model-name searches and their positions.
+model SeoProductQueryDaily {
+  id          BigInt   @id @default(autoincrement())
+  date        DateTime @db.Date
+  page        String
+  query       String
+  clicks      Int      @default(0)
+  impressions Int      @default(0)
+  position    Float
+  syncedAt    DateTime
+
+  @@unique([date, page, query])
+  @@index([page, date])
+}
+
 // AI-proposed FAQ entries shown on /faq after a backoffice user publishes them.
 model AskAnswerFaq {
   askAnswerFaqId     Int                @id @default(autoincrement())
