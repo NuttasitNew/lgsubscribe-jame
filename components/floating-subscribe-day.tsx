@@ -115,7 +115,7 @@ export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
         >
           <Dialog.Title className="sr-only">{subscribeDayCampaign.dialogLabel}</Dialog.Title>
           <Dialog.Description className="sr-only">
-            Subscribe Day Year-End Special Promotion ลูกค้าเก่าและลูกค้าใหม่ลดเพิ่ม 15% โปรโมชัน 30 พฤศจิกายน – 7 ธันวาคม 2569 ตามเวลาไทย สอบถามรายละเอียดและเงื่อนไขผ่าน LINE
+            {subscribeDayCampaign.description}
           </Dialog.Description>
           <Dialog.Close asChild>
             <button

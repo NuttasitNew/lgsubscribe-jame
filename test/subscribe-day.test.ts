@@ -17,42 +17,42 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-describe("LG Subscribe Day Year-End window (30 Nov – 7 Dec)", () => {
+describe("LG Subscribe December Special Combo window (8 – 31 Dec)", () => {
   it.each([
-    ["2026-11-29T23:59:59.999+07:00", false],
-    ["2026-11-30T00:00:00+07:00", true],
-    ["2026-12-03T14:05:00+07:00", true],
-    ["2026-12-07T23:59:59.999+07:00", true],
-    ["2026-12-08T00:00:00+07:00", false],
+    ["2026-12-07T23:59:59.999+07:00", false],
+    ["2026-12-08T00:00:00+07:00", true],
+    ["2026-12-15T14:05:00+07:00", true],
+    ["2026-12-31T23:59:59.999+07:00", true],
+    ["2027-01-01T00:00:00+07:00", false],
   ])("has the expected visibility at %s", (timestamp, active) => {
     expect(isSubscribeDayActive(new Date(timestamp))).toBe(active);
   });
 
   it("uses Thailand offsets independent of the visitor's local timezone", () => {
-    expect(SUBSCRIBE_DAY_START).toBe("2026-11-30T00:00:00+07:00");
-    expect(SUBSCRIBE_DAY_END).toBe("2026-12-08T00:00:00+07:00");
-    expect(isSubscribeDayActive(new Date("2026-11-29T17:00:00.000Z"))).toBe(
+    expect(SUBSCRIBE_DAY_START).toBe("2026-12-08T00:00:00+07:00");
+    expect(SUBSCRIBE_DAY_END).toBe("2027-01-01T00:00:00+07:00");
+    expect(isSubscribeDayActive(new Date("2026-12-07T17:00:00.000Z"))).toBe(
       true,
     );
-    expect(isSubscribeDayActive(new Date("2026-12-07T17:00:00.000Z"))).toBe(
+    expect(isSubscribeDayActive(new Date("2026-12-31T17:00:00.000Z"))).toBe(
       false,
     );
   });
 
   it("uses the year-end poster on a campaign-specific public path", () => {
     expect(subscribeDayCampaign.image).toBe(
-      "/images/campaigns/lg-subscribe-year-end-15-2026-12.webp",
+      "/images/campaigns/lg-subscribe-december-combo-10-2026-12.webp",
     );
     expect(subscribeDayCampaign.path).toBe("/subscribe-year-end/");
     expect(subscribeDayCampaign.legacyPaths).toEqual(["/subscribe-day/", "/subscribe-anniversary/"]);
     expect(
       existsSync(join(process.cwd(), "public", subscribeDayCampaign.image)),
     ).toBe(true);
-    expect(subscribeDayCampaign.maxDiscountPercent).toBe(15);
-    expect(subscribeDayCampaign.dateLabel).toBe("30 พ.ย.69 – 7 ธ.ค.69");
-    expect(subscribeDayCampaign.alt).toContain("โปรโมชัน 30 พ.ย. 69 – 7 ธ.ค. 69");
-    expect(subscribeDayCampaign.alt).toContain("ลดเพิ่ม 15%");
-    expect(subscribeDayCampaign.alt).toContain("Year-End Special Promotion");
+    expect(subscribeDayCampaign.maxDiscountPercent).toBe(10);
+    expect(subscribeDayCampaign.dateLabel).toBe("8 ธ.ค.69 – 31 ธ.ค.69");
+    expect(subscribeDayCampaign.alt).toContain("โปรโมชัน 8 ธ.ค. 69 – 31 ธ.ค. 69");
+    expect(subscribeDayCampaign.alt).toContain("ลดเพิ่ม 10%");
+    expect(subscribeDayCampaign.alt).toContain("December Special Combo Promotion");
   });
 
   it("remembers a closed popup only for the current website session", () => {

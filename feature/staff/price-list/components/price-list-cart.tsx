@@ -6,6 +6,7 @@ import { BadgePercent, Eye, ImageDown, Merge, Plus, Split, Trash2, X } from "luc
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { subscribeDayCampaign } from "@/lib/subscribe-day";
 import {
   applyComboDiscount,
   buildInstallmentSchedule,
@@ -350,7 +351,7 @@ export function PriceListCart({
               parts={[
                 { label: "โปรรายรุ่น", amount: withoutCombo ? withoutCombo.savings : 0 },
                 {
-                  label: `${combo?.source === "campaign" ? "Subscribe Day" : "คอมโบ"} ${percent}%`,
+                  label: `${combo?.source === "campaign" ? subscribeDayCampaign.comboLabel : "คอมโบ"} ${percent}%`,
                   amount: comboSavings,
                 },
               ]}
@@ -569,7 +570,7 @@ function ComboStatus({
           {customer === "new"
             ? `ลูกค้าใหม่: ซื้อแบบผ่อนตั้งแต่ ${combo.minUnits} เครื่องขึ้นไป ติดตั้งที่อยู่เดียวกัน`
             : `ลูกค้าเดิม: ซื้อเพิ่มตั้งแต่ ${combo.minUnits} เครื่องขึ้นไป (เลือกสัญญาเดิมใน OSMS ด้วย)`}{" "}
-          · {combo.source === "campaign" ? "Subscribe Day ตามแบนเนอร์ " : ""}ถึง {thaiDate(combo.to)} ·
+          · {combo.source === "campaign" ? `${subscribeDayCampaign.comboLabel} ตามแบนเนอร์ ` : ""}ถึง {thaiDate(combo.to)} ·
           ยกเลิกบางเครื่อง ออเดอร์คอมโบทั้งหมดถูกยกเลิก
         </p>
       </div>

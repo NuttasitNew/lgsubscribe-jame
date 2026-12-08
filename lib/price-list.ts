@@ -369,6 +369,7 @@ export function combineSchedules(
  * Combo rule for this customer type on this date, and whether the order qualifies.
  * Only Subscription units count (PDF p.63: combo is not for Outright).
  * @why Several may overlap (PDF combo + LG campaign): the larger discount wins, as LG does not stack them.
+ * On a tie the campaign wins, so staff see the name on the customer's banner.
  */
 export function findCombo(
   combos: ComboPromotion[],
@@ -379,7 +380,11 @@ export function findCombo(
   const combo =
     activeCombos(combos, date)
       .filter((c) => c.customer === customer)
-      .sort((a, b) => b.percent - a.percent)[0] ?? null;
+      .sort(
+        (a, b) =>
+          b.percent - a.percent ||
+          Number(b.source === "campaign") - Number(a.source === "campaign"),
+      )[0] ?? null;
   if (!combo) return { combo, qualifies: false, unitsNeeded: 0 };
   const unitsNeeded = Math.max(0, combo.minUnits - subscriptionUnits);
   return { combo, qualifies: unitsNeeded === 0, unitsNeeded };
