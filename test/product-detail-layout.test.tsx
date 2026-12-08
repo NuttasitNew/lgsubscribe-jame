@@ -30,14 +30,15 @@ describe("product detail spacing", () => {
         params: Promise.resolve({ slug: "lg-saq13a" }),
       }),
     );
+    const hero = within(screen.getByRole("heading", { level: 1 }).closest("section")!);
 
     expect(screen.queryByText("ภาพโปรโมชัน")).not.toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /ภาพโปรโมชัน/ })).toHaveClass("object-contain");
+    expect(hero.getByRole("img", { name: /ภาพโปรโมชัน/ })).toHaveClass("object-contain");
     expect(screen.getByText("1 / 2")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /ดูภาพสินค้า/ }));
+    fireEvent.click(hero.getByRole("button", { name: /ดูภาพสินค้า/ }));
     expect(screen.queryByText("ภาพสินค้าทางการ")).not.toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /ภาพสินค้า/ })).toHaveClass("object-contain");
+    expect(hero.getByRole("img", { name: /ภาพสินค้า/ })).toHaveClass("object-contain");
     expect(screen.getByText("2 / 2")).toBeInTheDocument();
   });
 
@@ -47,11 +48,12 @@ describe("product detail spacing", () => {
         params: Promise.resolve({ slug: "lg-siq11b" }),
       }),
     );
+    const hero = within(screen.getByRole("heading", { level: 1 }).closest("section")!);
 
     expect(screen.queryByText("ภาพโปรโมชัน")).not.toBeInTheDocument();
     expect(screen.queryByText("ภาพสินค้าทางการ")).not.toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /ภาพโปรโมชัน/ })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /ภาพสินค้า/ })).toBeInTheDocument();
+    expect(hero.getByRole("img", { name: /ภาพโปรโมชัน/ })).toBeInTheDocument();
+    expect(hero.getByRole("img", { name: /ภาพสินค้า/ })).toBeInTheDocument();
     expect(screen.getByText("1 / 2")).toBeInTheDocument();
   });
 
@@ -63,13 +65,14 @@ describe("product detail spacing", () => {
     );
 
     const overviewSection = screen
-      .getByRole("heading", { name: /แอร์อินเวอร์เตอร์ 9,212 BTU LG DUALCOOL AI Air รุ่น SIQ11B/, level: 1 })
+      .getByRole("heading", { name: /^LG SIQ11B แอร์อินเวอร์เตอร์ 9,212 BTU/, level: 1 })
       .closest("section");
 
     expect(overviewSection).toHaveClass("pt-6", "sm:pt-8", "lg:pt-10");
     expect(overviewSection).not.toHaveClass("section-space");
-    expect(screen.getByTestId("product-view-count")).toHaveTextContent("ผู้เข้าชม");
-    expect(screen.getByTestId("product-view-count").parentElement).toHaveClass("left-3", "top-3", "z-20");
+    const viewCount = within(overviewSection!).getByTestId("product-view-count");
+    expect(viewCount).toHaveTextContent("ผู้เข้าชม");
+    expect(viewCount.parentElement).toHaveClass("left-3", "top-3", "z-20");
   });
 
   it("pins the model name to the right of the all-products back link under the site header", async () => {
@@ -129,7 +132,7 @@ describe("product detail spacing", () => {
     );
 
     const overview = screen.getByRole("heading", {
-      name: /เครื่องฟอกอากาศ LG PuriCare 360 รุ่น AS10GDBY0/,
+      name: /^LG AS10GDBY0 เครื่องฟอกอากาศ PuriCare/,
       level: 1,
     });
     const specifications = screen.getByRole("heading", { name: "ข้อมูลจำเพาะของรุ่นนี้", level: 2 });

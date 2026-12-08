@@ -50,7 +50,7 @@ export function ProductModelFaq({ heading, codes, items, related, category }: Pr
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="text-2xl font-bold text-neutral-950">รุ่นอื่นในหมวด{category}</h2>
               <Link href="/products/" className="text-sm font-semibold text-red-700 hover:underline">
-                ดูสินค้าทั้งหมด
+                ดูทุกรุ่น
               </Link>
             </div>
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
