@@ -18,10 +18,12 @@ export const siteConfig = {
   email: "lgsubscribe.th@gmail.com",
   offerReviewedAt: "9 สิงหาคม 2569",
   /**
-   * @why Search Console (property https://www.lgthailand-subscribe.com/) ยืนยันความเป็นเจ้าของด้วย meta tag นี้
-   * @invariant ห้ามลบ — ลบแล้ว Search Console เลิกยืนยัน และ cron seo-gsc-sync / seo-index-sync จะดึงข้อมูลไม่ได้
+   * @why Search Console (property https://www.lgthailand-subscribe.com/) ยืนยันความเป็นเจ้าของด้วย meta tag
+   * ตัวแรก = บัญชี Google ของเจ้าของเว็บ · ตัวที่สอง = service account gsc-reader@lg-jame-seo-12081537 ที่ cron ใช้
+   * (เพิ่มเป็นผู้ใช้ผ่านหน้า Users and permissions ไม่ได้ เพราะ GSC ตอบ UpdateUserPermissionError)
+   * @invariant ห้ามลบตัวใดตัวหนึ่ง — ลบแล้ว Search Console เลิกยืนยัน และ cron seo-gsc-sync / seo-index-sync จะดึงข้อมูลไม่ได้
    */
-  googleSiteVerification: "cw8FruujcoeZSdR6E9_OiErZsVWmQ3N5AZfHNvvWNPQ",
+  googleSiteVerification: ["cw8FruujcoeZSdR6E9_OiErZsVWmQ3N5AZfHNvvWNPQ", "L4aTtvONAg0NBdaY_806uoWsdX0xHxuUby_EF4uSVhY"],
   keywords: [
     "LG Subscribe",
     "เช่าใช้เครื่องใช้ไฟฟ้า",
