@@ -115,8 +115,8 @@ export default async function SubscribeDayPage({
     <div className="bg-[#fdf2f4] text-[#3b0a0a]">
       <header className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#3f3488_0%,#5a4aa6_35%,#7d68bf_65%,#c79bd3_100%)] text-white">
         <Snowfall crystal className="absolute inset-0 -z-10 text-white" />
-        <WinterHills className="absolute inset-x-0 bottom-0 -z-10 h-36 w-full sm:h-48" />
-        <div className="container-page grid items-center gap-10 pb-36 pt-10 sm:pb-44 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-14 lg:pt-16 lg:pb-44">
+        <WinterHills className="absolute inset-x-0 bottom-0 -z-10 h-40 w-full sm:h-56" />
+        <div className="container-page grid items-center gap-10 pb-40 pt-10 sm:pb-52 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-14 lg:pt-16 lg:pb-52">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-red-500 to-red-700 px-4 py-2 text-base font-black text-white shadow-[0_6px_16px_rgba(60,0,40,0.35)] ring-2 ring-amber-300 sm:text-lg">
               <Gift aria-hidden="true" className="size-5" />

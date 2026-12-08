@@ -121,17 +121,29 @@
 }
 
 /* Promotion page snow (feature/public/subscribe-day/components/year-end-decor.tsx). */
-@keyframes snow-drift {
-  0% { transform: translate3d(0, -12px, 0); }
-  50% { transform: translate3d(6px, 6px, 0); }
-  100% { transform: translate3d(0, 24px, 0); }
+@keyframes snow-fall {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(100% + 32px)); }
+}
+@keyframes snow-sway {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(10px); }
+}
+@keyframes snow-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
 }
 @keyframes snow-twinkle {
   0%, 100% { opacity: 0.35; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1.1); }
 }
-.snow-drift { animation: snow-drift 8s ease-in-out infinite alternate; }
+.snow-flake { top: var(--y); }
 .snow-twinkle { animation: snow-twinkle 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  .snow-column { animation-name: snow-fall; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+  .snow-flake { top: -24px; animation-name: snow-sway; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+  .snow-spin { animation-name: snow-sway, snow-spin; animation-timing-function: ease-in-out, linear; animation-direction: alternate, normal; animation-duration: 3s, 9s; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .snow-drift, .snow-twinkle { animation: none; }
+  .snow-twinkle { animation: none; }
 }
