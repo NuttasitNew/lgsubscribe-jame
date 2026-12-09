@@ -524,6 +524,61 @@ model SeoProductQueryDaily {
   @@index([page, date])
 }
 
+// Search Console query × page × day for every page on the site (not only /blog/ or /products/).
+model SeoSiteQueryDaily {
+  id          BigInt   @id @default(autoincrement())
+  date        DateTime @db.Date
+  page        String
+  query       String
+  clicks      Int      @default(0)
+  impressions Int      @default(0)
+  position    Float
+  syncedAt    DateTime
+
+  @@unique([date, page, query])
+  @@index([page, date])
+  @@index([query, date])
+}
+
+// Search Console page × day totals — include anonymized queries that SeoSiteQueryDaily never sees.
+model SeoSitePageDaily {
+  id          BigInt   @id @default(autoincrement())
+  date        DateTime @db.Date
+  page        String
+  clicks      Int      @default(0)
+  impressions Int      @default(0)
+  position    Float
+  syncedAt    DateTime
+
+  @@unique([date, page])
+  @@index([page, date])
+}
+
+// One row per day the site-wide sync finished with final data: a day without a row is "waiting for data", never zero.
+model SeoSiteSyncDay {
+  date        DateTime @id @db.Date
+  pageRows    Int
+  queryRows   Int
+  clicks      Int
+  impressions Int
+  syncedAt    DateTime
+}
+
+// Live check of pages under the 14-day watch (lib/seo/page-changes.ts): status, title, meta, canonical, JSON-LD.
+model SeoPageWatchCheck {
+  id          BigInt   @id @default(autoincrement())
+  path        String
+  httpStatus  Int
+  title       String?
+  description String?
+  canonical   String?
+  jsonLdTypes String[]
+  problems    String[]
+  checkedAt   DateTime @default(now())
+
+  @@index([path, checkedAt])
+}
+
 // AI-proposed FAQ entries shown on /faq after a backoffice user publishes them.
 model AskAnswerFaq {
   askAnswerFaqId     Int                @id @default(autoincrement())
