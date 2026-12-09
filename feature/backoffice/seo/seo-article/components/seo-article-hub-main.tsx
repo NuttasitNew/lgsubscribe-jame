@@ -26,6 +26,7 @@ import { SeoArticleOverviewSection } from "./seo-article-overview-section";
 import { AskAnswerFaqSection } from "../../ask-answer-faq/components/ask-answer-faq-section";
 import { SeoKeywordSection } from "../../keyword-research/components/seo-keyword-section";
 import { SeoProductSearchSection } from "../../product-search/components/seo-product-search-section";
+import { SeoSearchOpportunitySection } from "../../search-opportunity/components/seo-search-opportunity-section";
 
 /**
  * @description หน้า hub บทความ SEO — พื้นเทา + section การ์ดขาว + in-page sidebar (แทน tab เดิม)
@@ -87,7 +88,7 @@ export const SeoArticleHubMain = () => {
           </div>
         </div>
 
-        {section !== "metrics" && section !== "faq" && section !== "keywords" && section !== "products" && (
+        {section !== "metrics" && section !== "faq" && section !== "keywords" && section !== "products" && section !== "opportunities" && (
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={openCategoryDialog} className="gap-1.5">
               <Wand2 className="h-4 w-4" />
@@ -122,6 +123,7 @@ export const SeoArticleHubMain = () => {
           {section === "faq" && <AskAnswerFaqSection jobs={jobs} />}
           {section === "keywords" && <SeoKeywordSection />}
           {section === "products" && <SeoProductSearchSection />}
+          {section === "opportunities" && <SeoSearchOpportunitySection />}
           {section === "metrics" && <SeoArticleMetricsSection />}
           {listStatus != null && <SeoArticleListSection key={section} status={listStatus} />}
         </div>
