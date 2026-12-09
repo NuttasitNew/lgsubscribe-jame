@@ -26,7 +26,7 @@ export const seoPageChanges: SeoPageChange[] = [
   {
     id: "2026-12-09-what-is-lg-subscribe",
     path: "/what-is-lg-subscribe/",
-    publishedOn: "2026-12-10",
+    publishedOn: "2026-12-09",
     kinds: ["title"],
     summary:
       "title สั้นลงจาก 74 เป็น 59 ตัวอักษร (ตัด \"และเหมาะกับใคร\" ที่ไม่มีคนค้น) ให้ Google ไม่ตัดท้าย — หน้านี้อยู่อันดับ ~8.6 ของคำ \"lg subscribe\" / \"lg subscribe คือ\"",
@@ -35,7 +35,7 @@ export const seoPageChanges: SeoPageChange[] = [
   {
     id: "2026-12-09-faq",
     path: "/faq/",
-    publishedOn: "2026-12-10",
+    publishedOn: "2026-12-09",
     kinds: ["title", "h1"],
     summary:
       "H1 \"คำถามที่พบบ่อย\" → \"คำถามที่พบบ่อยเกี่ยวกับ LG Subscribe\" และ title ไม่ซ้ำคำ (\"FAQ LG Subscribe | คำถามที่พบบ่อย\" → \"คำถามที่พบบ่อย LG Subscribe\") — หน้านี้โผล่จากคำ \"lg subscribe ยกเลิกได้ไหม\", \"lg subscribe โทร\"",
