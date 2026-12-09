@@ -14,7 +14,7 @@ describe("FaqPage", () => {
     render(await FaqPage());
 
     expect(screen.getByText("FAQ LG Subscribe")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "คำถามที่พบบ่อย" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "คำถามที่พบบ่อยเกี่ยวกับ LG Subscribe" })).toBeInTheDocument();
 
     for (const faq of faqs) {
       expect(screen.getByRole("button", { name: faq.question })).toBeInTheDocument();

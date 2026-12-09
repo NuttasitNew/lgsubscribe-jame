@@ -22,4 +22,23 @@ export const WATCH_DAYS = 14;
  * @invariant agent ห้ามแก้ robots.txt, ลบหน้า live หรือเพิ่ม tracking ที่ยังไม่ทดสอบผ่านทะเบียนนี้ — ทะเบียนนี้มีไว้สำหรับงานแก้ที่ย้อนกลับได้เท่านั้น
  * @usedBy app/api/cron/seo-index-sync/route.ts (เช็คหน้า live), feature/backoffice/seo/search-opportunity (เทียบก่อน/หลัง)
  */
-export const seoPageChanges: SeoPageChange[] = [];
+export const seoPageChanges: SeoPageChange[] = [
+  {
+    id: "2026-12-09-what-is-lg-subscribe",
+    path: "/what-is-lg-subscribe/",
+    publishedOn: "2026-12-10",
+    kinds: ["title"],
+    summary:
+      "title สั้นลงจาก 74 เป็น 59 ตัวอักษร (ตัด \"และเหมาะกับใคร\" ที่ไม่มีคนค้น) ให้ Google ไม่ตัดท้าย — หน้านี้อยู่อันดับ ~8.6 ของคำ \"lg subscribe\" / \"lg subscribe คือ\"",
+    expect: { titleIncludes: "LG Subscribe คืออะไร", h1Includes: "LG Subscribe คืออะไร", jsonLdTypes: ["Article"] },
+  },
+  {
+    id: "2026-12-09-faq",
+    path: "/faq/",
+    publishedOn: "2026-12-10",
+    kinds: ["title", "h1"],
+    summary:
+      "H1 \"คำถามที่พบบ่อย\" → \"คำถามที่พบบ่อยเกี่ยวกับ LG Subscribe\" และ title ไม่ซ้ำคำ (\"FAQ LG Subscribe | คำถามที่พบบ่อย\" → \"คำถามที่พบบ่อย LG Subscribe\") — หน้านี้โผล่จากคำ \"lg subscribe ยกเลิกได้ไหม\", \"lg subscribe โทร\"",
+    expect: { titleIncludes: "LG Subscribe", h1Includes: "LG Subscribe", jsonLdTypes: ["FAQPage"] },
+  },
+];

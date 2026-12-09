@@ -11,7 +11,7 @@ import { WhoIsSubscribeFor } from "@/feature/public/what-is-lg-subscribe/compone
 import { createPageMetadata, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "LG Subscribe คืออะไร ดีไหม คุ้มไหม และเหมาะกับใคร",
+  title: "LG Subscribe คืออะไร ดีไหม คุ้มไหม",
   description:
     "เปรียบเทียบซื้อสดกับ LG Subscribe แบบชัด ๆ พร้อมสรุปรูปแบบเช่าซื้อรายเดือน ข้อดี ข้อควรรู้ ค่าใช้จ่าย บริการซ่อม และสิ่งที่ต้องอ่านก่อนทำสัญญา",
   path: "/what-is-lg-subscribe/",
