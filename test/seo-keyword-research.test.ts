@@ -169,6 +169,19 @@ describe("article source policy", () => {
     expect(table.rows[1].cells[2].runs[0].link).toBeUndefined();
     const list = blocks.find((b) => b.type === "bulletList");
     if (list?.type !== "bulletList") throw new Error("no list");
+    expect(list.items).toHaveLength(2);
+    expect(list.items[0].runs[0].link).toBe("https://www.lg.com/th/x/");
+    expect(list.items[1].runs[0]).toEqual({ text: "coway.co.th" });
+  });
+
+  it("drops other LG dealers from the sources list", () => {
+    const blocks = insertCompareBlocks(
+      [heading("h1", "สรุป"), heading("h2", "ปิด")],
+      { ...dataset, sources: [{ title: "lg.com", url: "https://www.lg.com/th/x/" }, { title: "ร้านอื่น", url: "https://www.lgshop-bkk.com/" }] },
+      () => "id"
+    );
+    const list = blocks.find((b) => b.type === "bulletList");
+    if (list?.type !== "bulletList") throw new Error("no list");
     expect(list.items).toHaveLength(1);
   });
 });
