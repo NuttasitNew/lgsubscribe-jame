@@ -1,6 +1,7 @@
 "use client";
 
-import { BadgePercent, ChevronDown } from "lucide-react";
+import { BadgePercent } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { subscribeDayCampaign } from "@/lib/subscribe-day";
 import { comboPercentChoices, findCombo, formatBaht, type ComboPromotion } from "@/lib/price-list";
@@ -91,30 +92,35 @@ export function PromoBar({
                 : `ยังไม่เข้าเงื่อนไข · เพิ่มอีก ${unitsNeeded} เครื่อง (${rule}) · ถึง ${thaiShortDate(combo.to)}`
             }
             trailing={
-              <label
-                title="เลือกส่วนลดคอมโบ"
-                className={cn(
-                  "relative grid w-11 shrink-0 cursor-pointer place-items-center rounded-r-xl border-l transition-colors hover:bg-black/5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring",
-                  custom ? "border-amber-300 text-amber-700" : "border-current/20 text-primary",
-                )}
+              <Select
+                value={String(percent)}
+                onValueChange={(value) => {
+                  const next = Number(value);
+                  onChange({ ...settings, comboPercent: next === combo.percent ? null : next });
+                }}
               >
-                <ChevronDown className="size-5" aria-hidden />
-                <select
-                  value={percent}
-                  onChange={(e) => {
-                    const next = Number(e.target.value);
-                    onChange({ ...settings, comboPercent: next === combo.percent ? null : next });
-                  }}
+                <SelectTrigger
                   aria-label={`เลือกส่วนลดคอมโบ (ตอนนี้ ${percent}%)`}
-                  className="absolute inset-0 cursor-pointer opacity-0"
-                >
+                  title="เลือกส่วนลดคอมโบ"
+                  className={cn(
+                    "h-auto w-11 shrink-0 justify-center rounded-none rounded-r-xl border-0 border-l bg-transparent p-0 shadow-none transition-colors hover:bg-black/5 focus:ring-2 focus:ring-inset data-[state=open]:bg-black/5 [&>svg]:size-5 [&>svg]:opacity-100",
+                    custom ? "border-amber-300 text-amber-700" : "border-primary/20 text-primary",
+                  )}
+                />
+                <SelectContent align="end" className="min-w-44 rounded-xl p-1">
+                  <p className="px-2 pb-1 pt-1.5 text-[11px] font-semibold text-muted-foreground">ส่วนลดคอมโบทุกบิล</p>
                   {choices.map((p) => (
-                    <option key={p} value={p}>
-                      ลด {p}%{p === combo.percent ? " (ตามโปร)" : ""}
-                    </option>
+                    <SelectItem key={p} value={String(p)} className="rounded-lg py-2 text-sm font-semibold">
+                      ลด {p}%
+                      {p === combo.percent && (
+                        <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                          ตามโปร
+                        </span>
+                      )}
+                    </SelectItem>
                   ))}
-                </select>
-              </label>
+                </SelectContent>
+              </Select>
             }
           />
         )}
