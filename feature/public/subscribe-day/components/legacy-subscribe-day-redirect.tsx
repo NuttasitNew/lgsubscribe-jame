@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { isSubscribeDayActive, subscribeDayCampaign } from "@/lib/subscribe-day";
+import { isSubscribeDayActive, subscribeDayPage } from "@/lib/subscribe-day";
 
 export default async function LegacySubscribeDayPage({
   searchParams,
@@ -14,5 +14,5 @@ export default async function LegacySubscribeDayPage({
     for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) query.append(key, item);
   }
   const search = query.toString();
-  redirect(search ? `${subscribeDayCampaign.path}?${search}` : subscribeDayCampaign.path);
+  redirect(search ? `${subscribeDayPage.path}?${search}` : subscribeDayPage.path);
 }

@@ -8,29 +8,31 @@ import { X } from "lucide-react";
 import { LineMark } from "@/components/line-mark";
 import { subscribeDayImage } from "@/lib/subscribe-day-image";
 import {
-  isSubscribeDayActive,
+  getSubscribeDayCampaign,
   isSubscribeDayPath,
   markSubscribeDayPopupDismissed,
-  subscribeDayCampaign,
-  SUBSCRIBE_DAY_END,
-  SUBSCRIBE_DAY_START,
+  subscribeDayBoundaries,
+  subscribeDayPage,
   wasSubscribeDayPopupDismissed,
+  type SubscribeDayCampaign,
 } from "@/lib/subscribe-day";
 import { siteConfig } from "@/lib/site";
 import { useTrackingConsent } from "@/lib/analytics/consent";
 
 /**
  * @invariant Cached/server HTML stays closed; only the browser's current time can open it.
+ * @why A page left open switches to the next campaign's poster at its start time, and shows it again even if the previous one was closed.
  * @why The modal makes the page inert, so it must wait until the cookie banner has been answered.
  * @invariant The campaign page already shows this artwork, so the modal would only cover it.
  * @why Live counters can keep background sections exposed by aria-hidden. Native inert also removes those sections from assistive technology and interaction.
  */
 export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [campaign, setCampaign] = useState<SubscribeDayCampaign | null>(null);
   const consent = useTrackingConsent();
   const pathname = usePathname();
   const onCampaignPage = isSubscribeDayPath(pathname);
-  const dismissed = useRef(false);
+  const dismissed = useRef<string | null>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const closeButton = useRef<HTMLButtonElement | null>(null);
   const background = useRef<Array<{ element: HTMLElement; inert: boolean }>>([]);
@@ -44,16 +46,17 @@ export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
 
   useEffect(() => {
     let timeout: number | undefined;
-    const start = new Date(SUBSCRIBE_DAY_START).getTime();
-    const end = new Date(SUBSCRIBE_DAY_END).getTime();
 
     function updateVisibility() {
       window.clearTimeout(timeout);
       const now = Date.now();
-      const active = isSubscribeDayActive(new Date(now));
-      setIsOpen(active && !dismissed.current && !wasSubscribeDayPopupDismissed());
+      const current = getSubscribeDayCampaign(new Date(now));
+      setCampaign(current);
+      setIsOpen(
+        current !== null && dismissed.current !== current.end && !wasSubscribeDayPopupDismissed(current),
+      );
 
-      const nextBoundary = now < start ? start : now < end ? end : undefined;
+      const nextBoundary = subscribeDayBoundaries.find((t) => t > now);
       if (nextBoundary !== undefined) {
         timeout = window.setTimeout(updateVisibility, Math.min(nextBoundary - now, 2_147_483_647));
       }
@@ -75,10 +78,14 @@ export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
   }, []);
 
   const dismiss = useCallback(() => {
-    dismissed.current = true;
-    markSubscribeDayPopupDismissed();
+    if (campaign) {
+      dismissed.current = campaign.end;
+      markSubscribeDayPopupDismissed(campaign);
+    }
     setIsOpen(false);
-  }, []);
+  }, [campaign]);
+
+  if (!campaign) return null;
 
   return (
     <Dialog.Root open={isOpen && consent !== "pending" && !onCampaignPage} onOpenChange={(open) => !open && dismiss()}>
@@ -113,15 +120,15 @@ export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
             if (previousFocus.current?.isConnected) previousFocus.current.focus({ preventScroll: true });
           }}
         >
-          <Dialog.Title className="sr-only">{subscribeDayCampaign.dialogLabel}</Dialog.Title>
+          <Dialog.Title className="sr-only">{campaign.dialogLabel}</Dialog.Title>
           <Dialog.Description className="sr-only">
-            {subscribeDayCampaign.description}
+            {campaign.description}
           </Dialog.Description>
           <Dialog.Close asChild>
             <button
               ref={closeButton}
               type="button"
-              aria-label={subscribeDayCampaign.closeLabel}
+              aria-label={campaign.closeLabel}
               className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-red-600 text-white shadow-lg ring-2 ring-amber-200 transition-colors hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:-right-3 sm:-top-3"
             >
               <X className="size-5" strokeWidth={3} aria-hidden="true" />
@@ -137,9 +144,9 @@ export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
             >
               {image ?? (
                 <Image
-                  {...subscribeDayImage}
+                  {...subscribeDayImage(campaign)}
                   unoptimized
-                  alt={subscribeDayCampaign.alt}
+                  alt={campaign.alt}
                   loading="eager"
                   fetchPriority="high"
                   className="h-auto w-full"
@@ -154,7 +161,7 @@ export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
               className="flex items-center justify-center gap-2 bg-[#06C755] px-4 py-3.5 text-[15px] font-bold text-neutral-950 transition-colors hover:bg-[#06C755]/90 sm:py-4 sm:text-base"
             >
               <LineMark className="size-6 shrink-0 text-white" />
-              {subscribeDayCampaign.ctaLabel}
+              {subscribeDayPage.ctaLabel}
             </a>
           </div>
         </Dialog.Content>

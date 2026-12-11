@@ -337,7 +337,7 @@ describe("averages and combos", () => {
     expect(findCombo(all, "new", 2, "2026-12-20").combo?.percent).toBe(10);
   });
 
-  it("Happy Subscribe Day 15% outranks the PDF combo 10% on 11–20 Dec, then the PDF combo returns", () => {
+  it("Happy Subscribe Day 15% outranks the PDF combo 10% on 11–20 Dec, then December Combo (10%, ties the PDF) shows", () => {
     const pdf = getPriceList().combos.map((c) => ({ ...c, source: "pdf" as const }));
     const all = [...pdf, ...subscribeDayCombos];
     for (const [customer, units] of [["new", 2], ["existing", 1]] as const) {
@@ -346,7 +346,11 @@ describe("averages and combos", () => {
       expect(found.combo?.minUnits).toBe(pdf.find((c) => c.customer === customer)!.minUnits);
       expect(findCombo(all, customer, units, "2026-12-20").combo).toMatchObject({ percent: 15, source: "campaign" });
       expect(findCombo(all, customer, units, "2026-12-10").combo).toMatchObject({ percent: 10, source: "pdf" });
-      expect(findCombo(all, customer, units, "2026-12-21").combo).toMatchObject({ percent: 10, source: "pdf" });
+      expect(findCombo(all, customer, units, "2026-12-21").combo).toMatchObject({
+        percent: 10,
+        source: "campaign",
+        label: "December Combo",
+      });
     }
   });
 

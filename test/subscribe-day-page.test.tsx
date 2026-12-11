@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import SubscribeDayPage, { metadata } from "@/feature/public/subscribe-day/components/subscribe-day-page";
+import SubscribeDayPage, { generateMetadata } from "@/feature/public/subscribe-day/components/subscribe-day-page";
 import { getSubscribeDayProducts } from "@/feature/public/subscribe-day/subscribe-day-products";
 
 import { getSubscriptionFirstBillPrice } from "@/lib/subscription-starting-prices";
@@ -41,7 +41,19 @@ describe("LG Subscribe Happy Subscribe Day page", () => {
     expect(screen.getByText("โปรถึง 20 ธ.ค. 69 สนใจแอดไลน์ได้เลย")).toBeTruthy();
   });
 
-  it.each(["2026-12-10T23:59:59+07:00", "2026-12-21T00:00:00+07:00"])(
+  it("switches to the December Combo poster and 10% from 21 Dec", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-21T00:00:00+07:00") });
+    render(await page("ตู้เย็น lg รายเดือน"));
+    const heading = screen.getByRole("heading", { level: 1 }).textContent;
+    expect(heading).toContain("คอมโบส่งท้ายปี");
+    expect(heading).toContain("ลดเพิ่ม 10%");
+    expect(screen.getByText("December Special Combo Promotion")).toBeTruthy();
+    expect(screen.getAllByText("จาก ฿149 ลดเพิ่ม 10%")).toHaveLength(4);
+    expect(screen.getByText("โปรถึง 31 ธ.ค. 69 สนใจแอดไลน์ได้เลย")).toBeTruthy();
+    expect(String((await generateMetadata()).title)).toContain("December Special Combo");
+  });
+
+  it.each(["2026-12-10T23:59:59+07:00", "2027-01-01T00:00:00+07:00"])(
     "redirects home at %s",
     async (now) => {
       vi.useFakeTimers({ now: new Date(now) });
@@ -102,13 +114,16 @@ describe("LG Subscribe Happy Subscribe Day page", () => {
     expect(screen.getByText(/ไม่ใช่ LG Electronics/)).toBeTruthy();
   });
 
-  it("uses the campaign dates in the page metadata", () => {
+  it("uses the campaign dates in the page metadata", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-15T12:00:00+07:00") });
+    const metadata = await generateMetadata();
     expect(String(metadata.title)).toContain("11 – 20 ธ.ค. 69");
     expect(metadata.description).toContain("Happy Subscribe Day");
   });
 
-  it("stays out of search results", () => {
-    expect(metadata.robots).toEqual({ index: false, follow: true });
+  it("stays out of search results", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-15T12:00:00+07:00") });
+    expect((await generateMetadata()).robots).toEqual({ index: false, follow: true });
   });
 });
 
@@ -123,7 +138,7 @@ describe.each(["subscribe-day", "subscribe-anniversary"])("legacy /%s/ path", (l
 
   it("sends visitors home outside the campaign", async () => {
     const { default: LegacyPage } = await import(`@/app/(public)/${legacy}/page.tsx`);
-    vi.useFakeTimers({ now: new Date("2026-12-21T00:00:00+07:00") });
+    vi.useFakeTimers({ now: new Date("2027-01-01T00:00:00+07:00") });
     await expect(LegacyPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("redirect:/");
   });
 });

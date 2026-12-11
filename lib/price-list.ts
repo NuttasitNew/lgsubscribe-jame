@@ -39,6 +39,8 @@ export type ComboPromotion = {
   to: string;
   /** "pdf" = combo pages of the price list; "campaign" = current LG campaign (banner), entered by hand. */
   source?: "pdf" | "campaign";
+  /** Short name staff see for a campaign combo, e.g. "Happy Subscribe Day". */
+  label?: string;
 };
 
 export type PriceList = {

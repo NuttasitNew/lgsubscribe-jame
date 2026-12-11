@@ -11,22 +11,26 @@ import { verifiedInstallPhotos } from "@/feature/public/products/components/wash
 import { Snowfall, WinterHills } from "@/feature/public/subscribe-day/components/year-end-decor";
 import { getSubscribeDayProducts } from "@/feature/public/subscribe-day/subscribe-day-products";
 import { authorizedAgent, createPageMetadata, siteConfig, type Product } from "@/lib/site";
-import { isSubscribeDayActive, subscribeDayCampaign } from "@/lib/subscribe-day";
+import { getSubscribeDayCampaign, subscribeDayPage } from "@/lib/subscribe-day";
 import { getSubscriptionFirstBillPrice } from "@/lib/subscription-starting-prices";
 import { subscribeDayImage } from "@/lib/subscribe-day-image";
 
 /**
  * @why The page redirects away when the campaign ends, so it should not linger in search results.
+ * @why Title and description follow the campaign running at request time.
  */
-export const metadata: Metadata = {
-  ...createPageMetadata({
-    title: "LG Subscribe Happy Subscribe Day ลดเพิ่ม 15% | 11 – 20 ธ.ค. 69",
-    description:
-      "LG Subscribe Happy Subscribe Day ส่งท้ายปีด้วยดีลสุดปัง ลูกค้าเก่า Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 11 ธ.ค. 69 – 20 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
-    path: subscribeDayCampaign.path,
-  }),
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  await connection();
+  const campaign = getSubscribeDayCampaign();
+  return {
+    ...createPageMetadata({
+      title: campaign?.pageTitle ?? "LG Subscribe โปรโมชัน",
+      description: campaign?.pageDescription ?? "",
+      path: subscribeDayPage.path,
+    }),
+    robots: { index: false, follow: true },
+  };
+}
 
 /**
  * @why Same order and wording as the poster: existing customers first.
@@ -61,7 +65,7 @@ function categoryHref(category: string) {
   return `/products/?category=${encodeURIComponent(category)}`;
 }
 
-function ProductPrice({ product }: { product: Product }) {
+function ProductPrice({ product, discount }: { product: Product; discount: number }) {
   const firstBill = getSubscriptionFirstBillPrice(product.model);
   if (firstBill === null) {
     if (product.monthlyPrice === null) return null;
@@ -69,7 +73,6 @@ function ProductPrice({ product }: { product: Product }) {
       <span className="text-sm font-bold text-red-700">เริ่มต้น {baht(product.monthlyPrice)}/เดือน</span>
     );
   }
-  const discount = subscribeDayCampaign.maxDiscountPercent;
   return (
     <span className="grid gap-0.5">
       <span className="text-xs font-semibold text-neutral-600">เดือนแรก</span>
@@ -91,7 +94,7 @@ function LineButton({ className }: { className?: string }) {
     <Button asChild size="lg" className={className}>
       <a href={siteConfig.lineUrl} target="_blank" rel="noreferrer">
         <LineMark className="size-5" />
-        {subscribeDayCampaign.ctaLabel.replace("กดปุ่มนี้เพื่อ", "")}
+        {subscribeDayPage.ctaLabel.replace("กดปุ่มนี้เพื่อ", "")}
       </a>
     </Button>
   );
@@ -106,7 +109,8 @@ export default async function SubscribeDayPage({
   searchParams: Promise<{ kw?: string | string[] }>;
 }) {
   await connection();
-  if (!isSubscribeDayActive()) redirect("/");
+  const campaign = getSubscribeDayCampaign();
+  if (!campaign) redirect("/");
 
   const { kw } = await searchParams;
   const { label, category, products } = getSubscribeDayProducts(typeof kw === "string" ? kw : undefined);
@@ -120,22 +124,22 @@ export default async function SubscribeDayPage({
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-red-500 to-red-700 px-4 py-2 text-base font-black text-white shadow-[0_6px_16px_rgba(60,0,40,0.35)] ring-2 ring-amber-300 sm:text-lg">
               <Gift aria-hidden="true" className="size-5" />
-              Happy Subscribe Day
+              {campaign.badge}
             </p>
             <h1 className="mt-5 font-black leading-tight">
               <span className="block text-5xl [text-shadow:0_3px_12px_rgba(30,10,70,0.45)] sm:text-6xl">LG Subscribe</span>
               <span className="mt-3 inline-block rounded-2xl bg-gradient-to-b from-red-600 to-red-800 px-5 py-2 text-4xl text-amber-200 shadow-[0_8px_20px_rgba(60,0,40,0.4)] ring-4 ring-amber-300 sm:text-5xl">
-                <span className="whitespace-nowrap">ส่งท้ายปีดีลสุดปัง</span>{" "}
-                <span className="whitespace-nowrap">ลดเพิ่ม {subscribeDayCampaign.maxDiscountPercent}%</span>
+                <span className="whitespace-nowrap">{campaign.headline}</span>{" "}
+                <span className="whitespace-nowrap">ลดเพิ่ม {campaign.maxDiscountPercent}%</span>
               </span>
               <span className="mt-4 block text-2xl font-bold [text-shadow:0_2px_8px_rgba(30,10,70,0.45)] sm:text-3xl">ทั้งลูกค้าเก่าและลูกค้าใหม่</span>
             </h1>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-lg font-bold text-red-700 shadow-[0_6px_16px_rgba(30,10,70,0.3)] ring-2 ring-red-600">
               <CalendarDays aria-hidden="true" className="size-5" />
-              โปรโมชัน {subscribeDayCampaign.dateLabel}
+              โปรโมชัน {campaign.dateLabel}
             </p>
             <p className="mt-4 max-w-xl leading-7 text-white/90">
-              ลูกค้าเก่าและลูกค้าใหม่รับส่วนลดเพิ่ม {subscribeDayCampaign.maxDiscountPercent}% เมื่อ Subscribe ตามจำนวนเครื่องที่กำหนด เฉพาะรุ่นที่ร่วมรายการ
+              ลูกค้าเก่าและลูกค้าใหม่รับส่วนลดเพิ่ม {campaign.maxDiscountPercent}% เมื่อ Subscribe ตามจำนวนเครื่องที่กำหนด เฉพาะรุ่นที่ร่วมรายการ
             </p>
             <p className="mt-3 max-w-xl rounded-xl bg-white/15 px-4 py-3 text-sm leading-6 text-white ring-1 ring-white/25">
               สมัครผ่านคุณ{authorizedAgent.nameTh} ตัวแทนขาย LG Subscribe ที่ได้รับอนุญาต รหัส {authorizedAgent.code}{" "}
@@ -161,9 +165,9 @@ export default async function SubscribeDayPage({
           </div>
           <div className="relative mx-auto w-full max-w-md">
             <Image
-              {...subscribeDayImage}
+              {...subscribeDayImage(campaign)}
               unoptimized
-              alt={subscribeDayCampaign.alt}
+              alt={campaign.alt}
               priority
               className="w-full rounded-2xl shadow-[0_24px_48px_rgba(30,10,70,0.5)] ring-4 ring-amber-300"
             />
@@ -188,7 +192,7 @@ export default async function SubscribeDayPage({
               <p className="relative mt-3 text-lg font-semibold">{offer.condition}</p>
               <p className="relative mt-2 text-6xl font-black text-red-600">
                 <span className="mr-2 align-middle text-2xl font-bold">ลดเพิ่ม</span>
-                {subscribeDayCampaign.maxDiscountPercent}%
+                {campaign.maxDiscountPercent}%
               </p>
             </article>
           ))}
@@ -241,7 +245,7 @@ export default async function SubscribeDayPage({
                   </span>
                   <span className="text-xs font-semibold text-neutral-600">{product.model}</span>
                   <span className="mt-auto pt-2">
-                    <ProductPrice product={product} />
+                    <ProductPrice product={product} discount={campaign.maxDiscountPercent} />
                   </span>
                 </span>
               </Link>
@@ -321,7 +325,7 @@ export default async function SubscribeDayPage({
         </ol>
         <div className="relative mt-10 flex flex-col items-start gap-5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#3f3488,#5a4aa6_45%,#c8102e)] p-6 text-white ring-4 ring-amber-300 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <Snowflake aria-hidden="true" className="absolute -bottom-6 -right-6 size-24 opacity-30" />
-          <p className="text-2xl font-bold">โปรถึง {subscribeDayCampaign.endLabel} สนใจแอดไลน์ได้เลย</p>
+          <p className="text-2xl font-bold">โปรถึง {campaign.endLabel} สนใจแอดไลน์ได้เลย</p>
           <LineButton className="relative bg-white text-red-700 hover:bg-red-50" />
         </div>
         <p className="mt-6 text-sm text-[#3b0a0a]/70">*เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด | เฉพาะรุ่นที่ร่วมรายการ</p>

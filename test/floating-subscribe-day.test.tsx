@@ -10,7 +10,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FloatingSubscribeDay } from "@/components/floating-subscribe-day";
 import {
-  subscribeDayCampaign,
+  subscribeDayCampaigns,
+  subscribeDayPage,
   subscribeDayPopupStorageKey,
   SUBSCRIBE_DAY_END,
   SUBSCRIBE_DAY_START,
@@ -24,6 +25,8 @@ vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 const dialogName = "โปรโมชัน LG Subscribe Happy Subscribe Day";
 const closeName = "ปิดโปรโมชัน LG Subscribe Happy Subscribe Day";
 const duringCampaign = "2026-12-15T14:05:00+07:00";
+const [happy, december] = subscribeDayCampaigns;
+const happyKey = subscribeDayPopupStorageKey(happy);
 
 beforeEach(() => {
   window.localStorage.setItem("lg_tracking_consent_v1", "necessary");
@@ -48,7 +51,7 @@ describe("FloatingSubscribeDay", () => {
     setDate(duringCampaign);
     const html = renderToString(<FloatingSubscribeDay />);
     expect(html).not.toContain('role="dialog"');
-    expect(html).not.toContain(subscribeDayCampaign.image);
+    expect(html).not.toContain(happy.image);
   });
 
   it("waits for the cookie banner to be answered before opening", async () => {
@@ -72,24 +75,24 @@ describe("FloatingSubscribeDay", () => {
     expect(
       await screen.findByRole("dialog", { name: dialogName }),
     ).toBeInTheDocument();
-    const promo = screen.getByRole("link", { name: subscribeDayCampaign.alt });
+    const promo = screen.getByRole("link", { name: happy.alt });
     expect(promo).toHaveAttribute("href", siteConfig.lineUrl);
     expect(promo).toHaveAttribute("target", "_blank");
     expect(
-      screen.getByRole("img", { name: subscribeDayCampaign.alt }),
-    ).toHaveAttribute("src", subscribeDayCampaign.image);
+      screen.getByRole("img", { name: happy.alt }),
+    ).toHaveAttribute("src", happy.image);
     expect(
-      screen.getByRole("img", { name: subscribeDayCampaign.alt }),
+      screen.getByRole("img", { name: happy.alt }),
     ).not.toHaveAttribute("srcset");
     expect(
-      screen.getByRole("link", { name: subscribeDayCampaign.ctaLabel }),
+      screen.getByRole("link", { name: subscribeDayPage.ctaLabel }),
     ).toHaveAttribute("href", siteConfig.lineUrl);
 
     await user.click(screen.getByRole("button", { name: closeName }));
     expect(
       screen.queryByRole("dialog", { name: dialogName }),
     ).not.toBeInTheDocument();
-    expect(window.sessionStorage.getItem(subscribeDayPopupStorageKey)).toBe(
+    expect(window.sessionStorage.getItem(happyKey)).toBe(
       "1",
     );
   });
@@ -109,7 +112,7 @@ describe("FloatingSubscribeDay", () => {
 
   it("stays closed on the campaign page, which already shows the artwork", async () => {
     setDate(duringCampaign);
-    navigation.pathname = subscribeDayCampaign.path;
+    navigation.pathname = subscribeDayPage.path;
     render(<FloatingSubscribeDay />);
     await act(async () => {});
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -117,7 +120,7 @@ describe("FloatingSubscribeDay", () => {
 
   it("stays closed on the old /subscribe-day/ path, which forwards to the campaign page", async () => {
     setDate(duringCampaign);
-    navigation.pathname = subscribeDayCampaign.legacyPaths[1];
+    navigation.pathname = subscribeDayPage.legacyPaths[1];
     render(<FloatingSubscribeDay />);
     await act(async () => {});
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -125,14 +128,14 @@ describe("FloatingSubscribeDay", () => {
 
   it("does not open when this campaign was dismissed before hydration", () => {
     setDate(duringCampaign);
-    window.sessionStorage.setItem(subscribeDayPopupStorageKey, "1");
+    window.sessionStorage.setItem(happyKey, "1");
     render(<FloatingSubscribeDay />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("opens again in a new session and ignores September's dismissal", async () => {
     setDate(duringCampaign);
-    window.localStorage.setItem(subscribeDayPopupStorageKey, "1");
+    window.localStorage.setItem(happyKey, "1");
     window.sessionStorage.setItem(
       "lg-subscribe-day-popup:2026-09-21T00:00:00+07:00",
       "1",
@@ -172,17 +175,31 @@ describe("FloatingSubscribeDay", () => {
     ).toBeInTheDocument();
   });
 
+  it("switches a page left open to the December Combo poster at 21 Dec, even after closing Happy Subscribe Day", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(new Date(december.start).getTime() - 1));
+    render(<FloatingSubscribeDay />);
+    expect(screen.getByRole("dialog", { name: dialogName })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: closeName }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole("dialog", { name: december.dialogLabel })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: december.alt })).toHaveAttribute("src", december.image);
+    expect(window.sessionStorage.getItem(happyKey)).toBe("1");
+    expect(window.sessionStorage.getItem(subscribeDayPopupStorageKey(december))).toBeNull();
+  });
+
   it("closes an already-open popup at the exact end boundary", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(new Date(SUBSCRIBE_DAY_END).getTime() - 1));
     render(<FloatingSubscribeDay />);
     expect(
-      screen.getByRole("dialog", { name: dialogName }),
+      screen.getByRole("dialog", { name: december.dialogLabel }),
     ).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
-      window.sessionStorage.getItem(subscribeDayPopupStorageKey),
+      window.sessionStorage.getItem(subscribeDayPopupStorageKey(december)),
     ).toBeNull();
   });
 
@@ -215,7 +232,7 @@ describe("FloatingSubscribeDay", () => {
     ).toHaveFocus();
     await user.tab({ shift: true });
     expect(
-      screen.getByRole("link", { name: subscribeDayCampaign.ctaLabel }),
+      screen.getByRole("link", { name: subscribeDayPage.ctaLabel }),
     ).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("button", { name: closeName })).toHaveFocus();
