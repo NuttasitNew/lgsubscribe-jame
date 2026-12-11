@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgePercent } from "lucide-react";
+import { BadgePercent, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { subscribeDayCampaign } from "@/lib/subscribe-day";
 import { comboPercentChoices, findCombo, formatBaht, type ComboPromotion } from "@/lib/price-list";
@@ -80,40 +80,43 @@ export function PromoBar({
           detail={`ราคาโปรในตารางบิลของ Price list (${period})`}
         />
         {combo && (
-          <div className="flex min-w-0 flex-1 basis-64 gap-2">
-            <PromoSwitch
-              on={qualifies && settings.combo}
-              locked={!qualifies}
-              onToggle={() => onChange({ ...settings, combo: !settings.combo })}
-              title={`${combo.source === "campaign" ? subscribeDayCampaign.comboLabel : "โปรคอมโบ"} ลด ${percent}% ทุกบิล`}
-              detail={
-                qualifies
-                  ? `เข้าเงื่อนไขแล้ว (${rule}) · ถึง ${thaiShortDate(combo.to)}`
-                  : `ยังไม่เข้าเงื่อนไข · เพิ่มอีก ${unitsNeeded} เครื่อง (${rule}) · ถึง ${thaiShortDate(combo.to)}`
-              }
-            />
-            <label className="flex shrink-0 flex-col justify-center gap-0.5 rounded-xl border border-border bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-ring">
-              <span className="text-[11px] font-medium leading-tight text-muted-foreground">ส่วนลดคอมโบ</span>
-              <select
-                value={percent}
-                onChange={(e) => {
-                  const next = Number(e.target.value);
-                  onChange({ ...settings, comboPercent: next === combo.percent ? null : next });
-                }}
-                aria-label="เลือกส่วนลดคอมโบ"
+          <PromoSwitch
+            on={qualifies && settings.combo}
+            locked={!qualifies}
+            onToggle={() => onChange({ ...settings, combo: !settings.combo })}
+            title={`${combo.source === "campaign" ? subscribeDayCampaign.comboLabel : "โปรคอมโบ"} ลด ${percent}% ทุกบิล`}
+            detail={
+              qualifies
+                ? `เข้าเงื่อนไขแล้ว (${rule}) · ถึง ${thaiShortDate(combo.to)}`
+                : `ยังไม่เข้าเงื่อนไข · เพิ่มอีก ${unitsNeeded} เครื่อง (${rule}) · ถึง ${thaiShortDate(combo.to)}`
+            }
+            trailing={
+              <label
+                title="เลือกส่วนลดคอมโบ"
                 className={cn(
-                  "h-7 cursor-pointer bg-transparent pr-1 text-sm font-semibold focus-visible:outline-none",
-                  custom ? "text-amber-700" : "text-primary",
+                  "relative grid w-11 shrink-0 cursor-pointer place-items-center rounded-r-xl border-l transition-colors hover:bg-black/5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring",
+                  custom ? "border-amber-300 text-amber-700" : "border-current/20 text-primary",
                 )}
               >
-                {choices.map((p) => (
-                  <option key={p} value={p}>
-                    {p}%{p === combo.percent ? " (ตามโปร)" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+                <ChevronDown className="size-5" aria-hidden />
+                <select
+                  value={percent}
+                  onChange={(e) => {
+                    const next = Number(e.target.value);
+                    onChange({ ...settings, comboPercent: next === combo.percent ? null : next });
+                  }}
+                  aria-label={`เลือกส่วนลดคอมโบ (ตอนนี้ ${percent}%)`}
+                  className="absolute inset-0 cursor-pointer opacity-0"
+                >
+                  {choices.map((p) => (
+                    <option key={p} value={p}>
+                      ลด {p}%{p === combo.percent ? " (ตามโปร)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            }
+          />
         )}
       </div>
       {custom && (
@@ -136,6 +139,7 @@ function PromoSwitch({
   onToggle,
   title,
   detail,
+  trailing,
 }: {
   on: boolean;
   /** Not available for this order yet: shown off and cannot be switched. */
@@ -143,56 +147,66 @@ function PromoSwitch({
   onToggle: () => void;
   title: string;
   detail: string;
+  /** Extra control at the card's right end (e.g. the combo percent picker), outside the switch button. */
+  trailing?: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-disabled={locked || undefined}
-      onClick={locked ? undefined : onToggle}
+    <div
       className={cn(
-        "flex min-h-11 min-w-0 flex-1 basis-64 items-center gap-2.5 rounded-xl border px-3 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex min-h-11 min-w-0 flex-1 basis-64 rounded-xl border transition-colors",
         locked
-          ? "cursor-not-allowed border-dashed border-amber-300 bg-amber-50/60"
+          ? "border-dashed border-amber-300 bg-amber-50/60"
           : on
             ? "border-primary/40 bg-primary/5"
             : "border-border bg-white",
       )}
     >
-      <span
-        aria-hidden
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-disabled={locked || undefined}
+        onClick={locked ? undefined : onToggle}
         className={cn(
-          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-          on ? "bg-primary" : locked ? "bg-muted-foreground/15" : "bg-muted-foreground/30",
+          "flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          locked && "cursor-not-allowed",
         )}
       >
         <span
+          aria-hidden
           className={cn(
-            "absolute top-0.5 size-4 rounded-full bg-white shadow transition-[left]",
-            on ? "left-[18px]" : "left-0.5",
-          )}
-        />
-      </span>
-      <span className="min-w-0">
-        <span
-          className={cn(
-            "block text-sm font-semibold",
-            on ? "text-primary" : locked ? "text-muted-foreground" : "text-muted-foreground line-through",
+            "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+            on ? "bg-primary" : locked ? "bg-muted-foreground/15" : "bg-muted-foreground/30",
           )}
         >
-          {title}
+          <span
+            className={cn(
+              "absolute top-0.5 size-4 rounded-full bg-white shadow transition-[left]",
+              on ? "left-[18px]" : "left-0.5",
+            )}
+          />
         </span>
-        <span
-          className={cn(
-            "block text-[11px] leading-tight",
-            locked ? "font-medium text-amber-800" : "text-muted-foreground",
-          )}
-        >
-          {detail}
+        <span className="min-w-0">
+          <span
+            className={cn(
+              "block text-sm font-semibold",
+              on ? "text-primary" : locked ? "text-muted-foreground" : "text-muted-foreground line-through",
+            )}
+          >
+            {title}
+          </span>
+          <span
+            className={cn(
+              "block text-[11px] leading-tight",
+              locked ? "font-medium text-amber-800" : "text-muted-foreground",
+            )}
+          >
+            {detail}
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
+      {trailing}
+    </div>
   );
 }
 
