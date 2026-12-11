@@ -2,43 +2,44 @@ import type { ComboPromotion } from "@/lib/price-list";
 
 /**
  * Current LG Subscribe promotion (popup + landing page). The module keeps its Subscribe Day name,
- * but the campaign is now "December Special Combo Promotion" ลดเพิ่ม 10%:
- * 8 – 31 December 2569 (2026), Asia/Bangkok, ending at midnight on 1 January 2570.
+ * campaign "Happy Subscribe Day ส่งท้ายปีด้วยดีลสุดปัง" ลดเพิ่ม 15%:
+ * 11 – 20 December 2569 (2026), Asia/Bangkok, ending at midnight on 21 December 2569.
  */
-export const SUBSCRIBE_DAY_START = "2026-12-08T00:00:00+07:00";
-export const SUBSCRIBE_DAY_END = "2027-01-01T00:00:00+07:00";
+export const SUBSCRIBE_DAY_START = "2026-12-11T00:00:00+07:00";
+export const SUBSCRIBE_DAY_END = "2026-12-21T00:00:00+07:00";
 /** Last campaign day (inclusive, Bangkok) for the staff price-list combo rules. */
-const SUBSCRIBE_DAY_LAST_DAY = "2026-12-31";
+const SUBSCRIBE_DAY_LAST_DAY = "2026-12-20";
 
 export const subscribeDayCampaign = {
-  image: "/images/campaigns/lg-subscribe-december-combo-10-2026-12.webp",
+  image: "/images/campaigns/lg-happy-subscribe-day-15-2026-12.webp",
   imageWidth: 1254,
   imageHeight: 1254,
   path: "/subscribe-year-end/",
   /** Paths used by previous promotions and older ads; they forward to `path` while active. */
   legacyPaths: ["/subscribe-day/", "/subscribe-anniversary/"],
-  maxDiscountPercent: 10,
+  maxDiscountPercent: 15,
   /** Short name staff see on the price list (/price-list/) for this campaign's combo. */
-  comboLabel: "December Combo",
-  dateLabel: "8 ธ.ค.69 – 31 ธ.ค.69",
-  endLabel: "31 ธ.ค. 69",
+  comboLabel: "Happy Subscribe Day",
+  dateLabel: "11 ธ.ค.69 – 20 ธ.ค.69",
+  endLabel: "20 ธ.ค. 69",
   ctaLabel: "กดปุ่มนี้เพื่อแอดไลน์รับโปรโมชั่น",
-  dialogLabel: "โปรโมชัน LG Subscribe December Special Combo Promotion",
-  closeLabel: "ปิดโปรโมชัน LG Subscribe December Special Combo Promotion",
+  dialogLabel: "โปรโมชัน LG Subscribe Happy Subscribe Day",
+  closeLabel: "ปิดโปรโมชัน LG Subscribe Happy Subscribe Day",
   description:
-    "December Special Combo Promotion ลูกค้าเก่าและลูกค้าใหม่ลดเพิ่ม 10% โปรโมชัน 8 – 31 ธันวาคม 2569 ตามเวลาไทย สอบถามรายละเอียดและเงื่อนไขผ่าน LINE",
-  alt: "LG Subscribe December Special Combo Promotion ลูกค้าเก่า เมื่อ Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 10% ลูกค้าใหม่ เมื่อ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 10% โปรโมชัน 8 ธ.ค. 69 – 31 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
+    "Happy Subscribe Day ส่งท้ายปีด้วยดีลสุดปัง ลูกค้าเก่าและลูกค้าใหม่ลดเพิ่ม 15% โปรโมชัน 11 – 20 ธันวาคม 2569 ตามเวลาไทย สอบถามรายละเอียดและเงื่อนไขผ่าน LINE",
+  alt: "LG Subscribe Happy Subscribe Day ส่งท้ายปีด้วยดีลสุดปัง ลูกค้าเก่า เมื่อ Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ เมื่อ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 11 ธ.ค. 69 – 20 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
 } as const;
 
 /**
  * The banner's offer as combo rules for the staff price list (/price-list/):
- * new customer 2+ Subscription units or existing customer 1+ added unit → 10% off each bill,
+ * new customer 2+ Subscription units or existing customer 1+ added unit → 15% off each bill,
  * applied like the PDF combo (after the single-product promotion). Inclusive Bangkok dates.
- * @see Price list Dec_V1 p.58 (COMBO_DEC_NEW / COMBO_DEC_ADD) — same rule, LG does not stack them.
+ * @why It outranks the PDF combo (Price list Dec_V1 p.58, 10%) while both run; LG does not stack them,
+ * so from 21 Dec the PDF combo applies again on its own.
  */
 export const subscribeDayCombos: ComboPromotion[] = [
   {
-    name: "December Special Combo (แบนเนอร์)",
+    name: "Happy Subscribe Day (แบนเนอร์)",
     page: 0,
     customer: "new",
     minUnits: 2,
@@ -48,7 +49,7 @@ export const subscribeDayCombos: ComboPromotion[] = [
     source: "campaign",
   },
   {
-    name: "December Special Combo (แบนเนอร์)",
+    name: "Happy Subscribe Day (แบนเนอร์)",
     page: 0,
     customer: "existing",
     minUnits: 1,

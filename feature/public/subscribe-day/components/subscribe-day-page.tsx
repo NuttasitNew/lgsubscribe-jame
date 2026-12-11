@@ -20,9 +20,9 @@ import { subscribeDayImage } from "@/lib/subscribe-day-image";
  */
 export const metadata: Metadata = {
   ...createPageMetadata({
-    title: "LG Subscribe December Special Combo Promotion ลดเพิ่ม 10% | 8 – 31 ธ.ค. 69",
+    title: "LG Subscribe Happy Subscribe Day ลดเพิ่ม 15% | 11 – 20 ธ.ค. 69",
     description:
-      "LG Subscribe December Special Combo Promotion ลูกค้าเก่า Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 10% ลูกค้าใหม่ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 10% โปรโมชัน 8 ธ.ค. 69 – 31 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
+      "LG Subscribe Happy Subscribe Day ส่งท้ายปีด้วยดีลสุดปัง ลูกค้าเก่า Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 11 ธ.ค. 69 – 20 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
     path: subscribeDayCampaign.path,
   }),
   robots: { index: false, follow: true },
@@ -120,12 +120,12 @@ export default async function SubscribeDayPage({
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-red-500 to-red-700 px-4 py-2 text-base font-black text-white shadow-[0_6px_16px_rgba(60,0,40,0.35)] ring-2 ring-amber-300 sm:text-lg">
               <Gift aria-hidden="true" className="size-5" />
-              December Special Combo Promotion
+              Happy Subscribe Day
             </p>
             <h1 className="mt-5 font-black leading-tight">
               <span className="block text-5xl [text-shadow:0_3px_12px_rgba(30,10,70,0.45)] sm:text-6xl">LG Subscribe</span>
               <span className="mt-3 inline-block rounded-2xl bg-gradient-to-b from-red-600 to-red-800 px-5 py-2 text-4xl text-amber-200 shadow-[0_8px_20px_rgba(60,0,40,0.4)] ring-4 ring-amber-300 sm:text-5xl">
-                <span className="whitespace-nowrap">คอมโบส่งท้ายปี</span>{" "}
+                <span className="whitespace-nowrap">ส่งท้ายปีดีลสุดปัง</span>{" "}
                 <span className="whitespace-nowrap">ลดเพิ่ม {subscribeDayCampaign.maxDiscountPercent}%</span>
               </span>
               <span className="mt-4 block text-2xl font-bold [text-shadow:0_2px_8px_rgba(30,10,70,0.45)] sm:text-3xl">ทั้งลูกค้าเก่าและลูกค้าใหม่</span>

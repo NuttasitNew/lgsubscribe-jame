@@ -21,8 +21,8 @@ import { siteConfig } from "@/lib/site";
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 
-const dialogName = "โปรโมชัน LG Subscribe December Special Combo Promotion";
-const closeName = "ปิดโปรโมชัน LG Subscribe December Special Combo Promotion";
+const dialogName = "โปรโมชัน LG Subscribe Happy Subscribe Day";
+const closeName = "ปิดโปรโมชัน LG Subscribe Happy Subscribe Day";
 const duringCampaign = "2026-12-15T14:05:00+07:00";
 
 beforeEach(() => {
@@ -152,7 +152,7 @@ describe("FloatingSubscribeDay", () => {
     ).toBeInTheDocument();
   });
 
-  it.each(["2026-12-07T23:59:59.999+07:00", SUBSCRIBE_DAY_END])(
+  it.each(["2026-12-10T23:59:59.999+07:00", SUBSCRIBE_DAY_END])(
     "does not open outside the window at %s",
     (timestamp) => {
       setDate(timestamp);
