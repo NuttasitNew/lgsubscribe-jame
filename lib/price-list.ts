@@ -390,6 +390,17 @@ export function findCombo(
   return { combo, qualifies: unitsNeeded === 0, unitsNeeded };
 }
 
+/** Combo discounts staff can pick on the price list instead of today's rule. */
+export const comboPercentChoices = [5, 10, 15] as const;
+
+/**
+ * Same combo rules with the discount the staff member picked; null keeps each rule's own percent.
+ * @invariant Only the percent changes: who qualifies (customer type, units, dates) still follows the rule.
+ */
+export function withComboPercent(combos: ComboPromotion[], percent: number | null): ComboPromotion[] {
+  return percent === null ? combos : combos.map((c) => ({ ...c, percent }));
+}
+
 /** Combos running on this date (YYYY-MM-DD). */
 export function activeCombos(combos: ComboPromotion[], date: string): ComboPromotion[] {
   return combos.filter((c) => c.from <= date && date <= c.to);

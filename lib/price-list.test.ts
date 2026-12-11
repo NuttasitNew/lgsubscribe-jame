@@ -4,6 +4,8 @@ import {
   applyComboDiscount,
   buildInstallmentSchedule,
   combineSchedules,
+  comboPercentChoices,
+  withComboPercent,
   findCombo,
   floorBaht,
   searchModels,
@@ -335,17 +337,28 @@ describe("averages and combos", () => {
     expect(findCombo(all, "new", 2, "2026-12-20").combo?.percent).toBe(10);
   });
 
-  it("shows the banner campaign when it ties with the PDF combo (Dec 2569: both 10%)", () => {
+  it("Happy Subscribe Day 15% outranks the PDF combo 10% on 11–20 Dec, then the PDF combo returns", () => {
     const pdf = getPriceList().combos.map((c) => ({ ...c, source: "pdf" as const }));
     const all = [...pdf, ...subscribeDayCombos];
     for (const [customer, units] of [["new", 2], ["existing", 1]] as const) {
-      const found = findCombo(all, customer, units, "2026-12-08");
-      expect(found).toMatchObject({ qualifies: true, combo: { percent: 10, source: "campaign" } });
-      const rule = pdf.find((c) => c.customer === customer)!;
-      expect(found.combo).toMatchObject({ minUnits: rule.minUnits, from: rule.from, to: rule.to });
+      const found = findCombo(all, customer, units, "2026-12-11");
+      expect(found).toMatchObject({ qualifies: true, combo: { percent: 15, source: "campaign" } });
+      expect(found.combo?.minUnits).toBe(pdf.find((c) => c.customer === customer)!.minUnits);
+      expect(findCombo(all, customer, units, "2026-12-20").combo).toMatchObject({ percent: 15, source: "campaign" });
+      expect(findCombo(all, customer, units, "2026-12-10").combo).toMatchObject({ percent: 10, source: "pdf" });
+      expect(findCombo(all, customer, units, "2026-12-21").combo).toMatchObject({ percent: 10, source: "pdf" });
     }
-    expect(findCombo(all, "new", 2, "2026-12-07").combo).toBeNull();
-    expect(findCombo(all, "new", 2, "2027-01-01").combo).toBeNull();
+  });
+
+  it("applies the combo percent staff picked without changing who qualifies", () => {
+    const all = [...getPriceList().combos.map((c) => ({ ...c, source: "pdf" as const })), ...subscribeDayCombos];
+    expect(withComboPercent(all, null)).toBe(all);
+    for (const percent of comboPercentChoices) {
+      const picked = withComboPercent(all, percent);
+      expect(findCombo(picked, "new", 2, "2026-12-15")).toMatchObject({ qualifies: true, combo: { percent } });
+      expect(findCombo(picked, "new", 1, "2026-12-15")).toMatchObject({ qualifies: false, unitsNeeded: 1 });
+      expect(findCombo(picked, "existing", 1, "2026-12-25")).toMatchObject({ qualifies: true, combo: { percent } });
+    }
   });
 });
 

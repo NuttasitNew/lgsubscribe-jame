@@ -46,7 +46,7 @@ export function describeActivity(kind: string, raw: unknown): string {
     case "schedule":
       return `เปิดตารางผ่อน ${item(d)}`;
     case "promo":
-      return `โปรรายรุ่น ${d.item ? "เปิด" : "ปิด"} · คอมโบ ${d.combo ? "เปิด" : "ปิด"}`;
+      return `โปรรายรุ่น ${d.item ? "เปิด" : "ปิด"} · คอมโบ ${d.combo ? "เปิด" : "ปิด"}${typeof d.comboPercent === "number" ? ` (เลือกลด ${d.comboPercent}%)` : ""}`;
     case "clear":
       return `ล้างรายการ ${d.units ?? 0} เครื่อง (ก่อนล้าง: ${items(d.items) || "-"})`;
     case "reset":

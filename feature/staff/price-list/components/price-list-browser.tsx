@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   contractLabel,
+  withComboPercent,
   type ComboPromotion,
   type PriceListItem,
   type PriceListModel,
@@ -14,7 +15,7 @@ import { currentStart } from "./installment-timeline";
 import { PriceListCart, type CartLine } from "./price-list-cart";
 import { PriceListPicker } from "./price-list-picker";
 import { CustomerBadge, CustomerChooser, type CustomerType } from "./customer-profile";
-import { PromoBar, type PromoSettings } from "./promo-bar";
+import { defaultPromo, PromoBar, type PromoSettings } from "./promo-bar";
 import { describeItem, useActivityLog } from "./use-activity-log";
 import { ConfirmDialog } from "./confirm-dialog";
 import { InfographicDialog } from "./infographic/infographic-dialog";
@@ -74,7 +75,7 @@ export function PriceListBrowser({
   const [chooserOpen, setChooserOpen] = useState(customer === null);
   const [pickerOpen, setPickerOpen] = useState(cart.length === 0 && customer !== null);
   const start = currentStart(today);
-  const [promo, setPromo] = useState<PromoSettings>({ item: true, combo: true });
+  const [promo, setPromo] = useState<PromoSettings>(defaultPromo);
   const [confirming, setConfirming] = useState<"clear" | "reset" | null>(null);
   const [imageOpen, setImageOpen] = useState(false);
   const log = useActivityLog();
@@ -84,9 +85,10 @@ export function PriceListBrowser({
       units: ls.length,
     }));
   const changePromo = (next: PromoSettings) => {
-    log("promo", { item: next.item, combo: next.combo });
+    log("promo", { item: next.item, combo: next.combo, comboPercent: next.comboPercent });
     setPromo(next);
   };
+  const quotedCombos = useMemo(() => withComboPercent(combos, promo.comboPercent), [combos, promo.comboPercent]);
   const subscriptionUnits = cart.filter(
     (l) => l.item.saleType !== "Outright" && l.item.contractMonths,
   ).length;
@@ -154,7 +156,7 @@ export function PriceListBrowser({
     setCustomer(null);
     setPickerOpen(false);
     setChooserOpen(true);
-    setPromo({ item: true, combo: true });
+    setPromo(defaultPromo);
     window.history.replaceState(null, "", window.location.pathname);
     window.scrollTo({ top: 0 });
   };
@@ -237,7 +239,7 @@ export function PriceListBrowser({
           {cart.length > 0 ? (
             <PriceListCart
               lines={cart}
-              combos={combos}
+              combos={quotedCombos}
               today={today}
               start={start}
               wide
@@ -296,7 +298,7 @@ export function PriceListBrowser({
           imageOpen
             ? buildInfographicData({
                 lines: cart,
-                combos,
+                combos: quotedCombos,
                 customer: customer ?? "new",
                 today,
                 promo,

@@ -3,10 +3,15 @@
 import { BadgePercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { subscribeDayCampaign } from "@/lib/subscribe-day";
-import { findCombo, formatBaht, type ComboPromotion } from "@/lib/price-list";
+import { comboPercentChoices, findCombo, formatBaht, type ComboPromotion } from "@/lib/price-list";
 
-/** Which promotions are applied to the prices on screen (staff can switch them off to compare). */
-export type PromoSettings = { item: boolean; combo: boolean };
+/**
+ * Which promotions are applied to the prices on screen (staff can switch them off to compare).
+ * `comboPercent`: combo discount picked by staff; null = today's rule.
+ */
+export type PromoSettings = { item: boolean; combo: boolean; comboPercent: number | null };
+
+export const defaultPromo: PromoSettings = { item: true, combo: true, comboPercent: null };
 
 export const thaiShortDate = (iso: string) =>
   new Date(`${iso}T00:00:00+07:00`).toLocaleDateString("th-TH", {
@@ -26,6 +31,8 @@ export function bestCombo(
 
 /**
  * @invariant The combo switch is live only once this order meets the rule for this customer type.
+ * @why Staff can pick 5/10/15% for the combo next to its switch (`combos` here are the rules as published,
+ * the picked percent is applied by the caller); a pick that differs from today's rule shows a warning.
  */
 export function PromoBar({
   combos,
@@ -55,6 +62,9 @@ export function PromoBar({
       : `ลูกค้าเดิมเพิ่ม ${combo.minUnits} เครื่องขึ้นไป`
     : "";
   const off = !settings.item || (combo && qualifies && !settings.combo);
+  const percent = settings.comboPercent ?? combo?.percent ?? 0;
+  const custom = combo !== null && settings.comboPercent !== null && settings.comboPercent !== combo.percent;
+  const choices = combo ? [...new Set([...comboPercentChoices, combo.percent])].sort((a, b) => a - b) : [];
 
   return (
     <div className={cn("space-y-1.5", className)}>
@@ -70,19 +80,47 @@ export function PromoBar({
           detail={`ราคาโปรในตารางบิลของ Price list (${period})`}
         />
         {combo && (
-          <PromoSwitch
-            on={qualifies && settings.combo}
-            locked={!qualifies}
-            onToggle={() => onChange({ ...settings, combo: !settings.combo })}
-            title={`${combo.source === "campaign" ? subscribeDayCampaign.comboLabel : "โปรคอมโบ"} ลด ${combo.percent}% ทุกบิล`}
-            detail={
-              qualifies
-                ? `เข้าเงื่อนไขแล้ว (${rule}) · ถึง ${thaiShortDate(combo.to)}`
-                : `ยังไม่เข้าเงื่อนไข · เพิ่มอีก ${unitsNeeded} เครื่อง (${rule}) · ถึง ${thaiShortDate(combo.to)}`
-            }
-          />
+          <div className="flex min-w-0 flex-1 basis-64 gap-2">
+            <PromoSwitch
+              on={qualifies && settings.combo}
+              locked={!qualifies}
+              onToggle={() => onChange({ ...settings, combo: !settings.combo })}
+              title={`${combo.source === "campaign" ? subscribeDayCampaign.comboLabel : "โปรคอมโบ"} ลด ${percent}% ทุกบิล`}
+              detail={
+                qualifies
+                  ? `เข้าเงื่อนไขแล้ว (${rule}) · ถึง ${thaiShortDate(combo.to)}`
+                  : `ยังไม่เข้าเงื่อนไข · เพิ่มอีก ${unitsNeeded} เครื่อง (${rule}) · ถึง ${thaiShortDate(combo.to)}`
+              }
+            />
+            <label className="flex shrink-0 flex-col justify-center gap-0.5 rounded-xl border border-border bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-ring">
+              <span className="text-[11px] font-medium leading-tight text-muted-foreground">ส่วนลดคอมโบ</span>
+              <select
+                value={percent}
+                onChange={(e) => {
+                  const next = Number(e.target.value);
+                  onChange({ ...settings, comboPercent: next === combo.percent ? null : next });
+                }}
+                aria-label="เลือกส่วนลดคอมโบ"
+                className={cn(
+                  "h-7 cursor-pointer bg-transparent pr-1 text-sm font-semibold focus-visible:outline-none",
+                  custom ? "text-amber-700" : "text-primary",
+                )}
+              >
+                {choices.map((p) => (
+                  <option key={p} value={p}>
+                    {p}%{p === combo.percent ? " (ตามโปร)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         )}
       </div>
+      {custom && (
+        <p className="text-xs font-medium text-amber-700">
+          เลือกส่วนลดคอมโบ {percent}% เอง (โปรวันนี้ {combo.percent}%) — ตรวจเงื่อนไขกับ LG ก่อนเสนอราคาลูกค้า
+        </p>
+      )}
       {off && (
         <p className="text-xs font-medium text-amber-700">
           กำลังดูราคาแบบไม่รวมโปรที่ปิดไว้ — อย่าใช้เสนอราคาลูกค้า
