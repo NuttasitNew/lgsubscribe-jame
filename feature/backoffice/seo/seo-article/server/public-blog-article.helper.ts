@@ -5,8 +5,7 @@ import { SeoArticleStatus, type SeoArticle } from "@prisma/client";
 
 import prisma from "@/lib/seo/prisma";
 import { seoArticleBlockContentSchema } from "../constant/seo-article-block-schema";
-import { convertLegacyArticle } from "../helper/convert-legacy-article.helper";
-import { isBlockArticleContent, isLegacyArticleContent } from "../helper/is-legacy-article-content.helper";
+import { normalizeArticleContent } from "../helper/normalize-article-content.helper";
 import type { SeoArticleBlockContent } from "../type/seo-article-block.type";
 import { buildHurryWebBlogFile, type BuildHurryWebBlogFileResult } from "./build-hurry-web-blog-file.helper";
 import { renderBlocksToSections } from "./render-blocks-to-sections.helper";
@@ -18,20 +17,6 @@ import { renderBlocksToSections } from "./render-blocks-to-sections.helper";
  */
 
 const bangkokDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(date);
-
-export type NormalizeArticleContentResult =
-  | { success: true; content: SeoArticleBlockContent }
-  | { success: false; detail: string };
-
-/** Converts legacy v1 content to blocks and validates v2 content against the block schema. */
-export function normalizeArticleContent(raw: unknown): NormalizeArticleContentResult {
-  if (isLegacyArticleContent(raw)) return { success: true, content: convertLegacyArticle(raw).content };
-  if (!isBlockArticleContent(raw)) return { success: false, detail: "โครงเนื้อหาอ่านไม่ได้" };
-  const parsed = seoArticleBlockContentSchema.safeParse(raw);
-  if (parsed.success) return { success: true, content: parsed.data };
-  const issue = parsed.error.issues[0];
-  return { success: false, detail: issue ? `${issue.path.join(".")}: ${issue.message}` : "โครงเนื้อหาไม่ตรงสเปก" };
-}
 
 type PublicArticleSource = Pick<
   SeoArticle,
