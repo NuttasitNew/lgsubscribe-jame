@@ -7,6 +7,7 @@
     { "path": "/api/cron/seo-gsc-sync/", "schedule": "30 2 * * *" },
     { "path": "/api/cron/seo-index-sync/", "schedule": "45 2 * * *" },
     { "path": "/api/cron/seo-keyword-ideas/", "schedule": "0 3 1 * *" },
-    { "path": "/api/cron/seo-daily-articles/", "schedule": "0 1 * * *" }
+    { "path": "/api/cron/seo-daily-articles/", "schedule": "0 1 * * *" },
+    { "path": "/api/cron/seo-auto-publish/", "schedule": "0 2 * * *" }
   ]
 }
