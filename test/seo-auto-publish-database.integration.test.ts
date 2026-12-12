@@ -5,12 +5,30 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/seo/prisma", async () => {
+  const { getPrisma } = await import("@/lib/db/prisma");
+  return {
+    default: new Proxy(
+      {},
+      {
+        get(_target, key) {
+          if (key === "seoKeyword") return { findMany: async () => [] };
+          const client = getPrisma();
+          const value = Reflect.get(client, key, client);
+          return typeof value === "function" ? value.bind(client) : value;
+        },
+      },
+    ),
+  };
+});
 
 const enabled = process.env.RUN_SEO_AUTO_PUBLISH_INTEGRATION === "true";
 
 /**
  * @why รันบน dev DB เท่านั้น (DATABASE_ENV=development) — สร้างร่างทดสอบ 3 เรื่อง (เก่าสุดในกลุ่มที่ไม่ผูกคำค้น)
  *      ร่างอื่นใน dev DB ที่อยู่หน้าคิวจะถูกเผยแพร่ระหว่างเทสต์ จึงเก็บสถานะเดิมไว้แล้วคืนให้หลังจบ พร้อมลบร่างทดสอบและคืนค่าตั้ง
+ * @why ตาราง SeoKeyword ของ dev DB เป็นโครงของงานทดลองอีกสาย (ไม่มี seoArticleId/priority) จึงตอบคำค้นว่างแทน
+ *      — การเรียงตาม priority คุมด้วย unit test ของ evaluateAutoPublishQueue
  */
 describe.skipIf(!enabled)("seo auto publish on the development database", () => {
   const tag = randomUUID().slice(0, 8);
@@ -82,7 +100,7 @@ describe.skipIf(!enabled)("seo auto publish on the development database", () => 
           slug: `zz-auto-publish-${tag}-${suffix}`,
           title: `ทดสอบทยอยเผยแพร่ ${suffix}`,
           metaDescription: "ทดสอบ",
-          keywords: [],
+          keywords: ["ทดสอบ"],
           contentJson,
           sourceDate: "2040-01-01",
           sourceTopics: [],
@@ -102,6 +120,7 @@ describe.skipIf(!enabled)("seo auto publish on the development database", () => 
       "ยังไม่มีรูปปก",
     );
     const ready = queue.filter((item) => item.blockedReason == null).map((item) => item.seoArticleId);
+    expect(queue.find((item) => item.seoArticleId === first.seoArticleId)?.blockedReason).toBeNull();
     const firstIndex = ready.indexOf(first.seoArticleId);
     expect(ready[firstIndex + 1]).toBe(second.seoArticleId);
     const perDay = firstIndex + 1;
