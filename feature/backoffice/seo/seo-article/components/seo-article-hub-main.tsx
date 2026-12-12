@@ -27,6 +27,7 @@ import { AskAnswerFaqSection } from "../../ask-answer-faq/components/ask-answer-
 import { SeoKeywordSection } from "../../keyword-research/components/seo-keyword-section";
 import { SeoProductSearchSection } from "../../product-search/components/seo-product-search-section";
 import { SeoSearchOpportunitySection } from "../../search-opportunity/components/seo-search-opportunity-section";
+import { SeoAutoPublishCard } from "../../auto-publish/components/seo-auto-publish-card";
 
 /**
  * @description หน้า hub บทความ SEO — พื้นเทา + section การ์ดขาว + in-page sidebar (แทน tab เดิม)
@@ -50,6 +51,7 @@ import { SeoSearchOpportunitySection } from "../../search-opportunity/components
  * - รายการบทความ: {@link seo-article-list-section.tsx}
  * - ภาพรวม: {@link seo-article-overview-section.tsx}
  * - ผลบน Google: {@link seo-article-metrics-section.tsx}
+ * - ทยอยเผยแพร่อัตโนมัติ (หัว section รอรีวิว): {@link ../../auto-publish/components/seo-auto-publish-card.tsx}
  * @why เฝ้าคิวที่ระดับหน้า — ทุกงานที่จบ (รวมงานที่หน้าแก้ไขสั่งไว้แล้วกด back ออกมา) sync cache ผ่านจุดนี้จุดเดียว
  * @why โหมดแก้ไข = หน้าเต็ม แทนที่ทั้งหน้า hub (ไม่ใช่ dialog ซ้อน — โปรแกรมแก้ไขมี popup ของตัวเองที่ชนกับ focus trap)
  * @why m-2 ทะลุ padding การ์ดขาวของ layout → พื้นหลังหน้าเป็นสีเทา แล้วแต่ละ section เป็นการ์ดขาวลอย
@@ -125,6 +127,11 @@ export const SeoArticleHubMain = () => {
           {section === "products" && <SeoProductSearchSection />}
           {section === "opportunities" && <SeoSearchOpportunitySection />}
           {section === "metrics" && <SeoArticleMetricsSection />}
+          {section === "draft" && (
+            <div className="mb-3">
+              <SeoAutoPublishCard />
+            </div>
+          )}
           {listStatus != null && <SeoArticleListSection key={section} status={listStatus} />}
         </div>
       </div>

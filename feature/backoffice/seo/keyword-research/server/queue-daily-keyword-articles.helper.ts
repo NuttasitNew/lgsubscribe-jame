@@ -6,6 +6,7 @@ import { r2Configured } from "@/lib/r2/media-upload";
 import { enqueueSeoArticleJob } from "../../seo-article/server/enqueue-seo-article-job.helper";
 import { failStaleSeoArticleJobs } from "../../seo-article/server/fail-stale-seo-article-jobs.helper";
 import type { SeoWriteFromKeywordPayload } from "../../seo-article/type/seo-article-job-payload.type";
+import { readAutoPublishSetting } from "../../auto-publish/server/read-auto-publish-setting";
 
 export const DAILY_ARTICLE_COUNT = 2;
 /** รอบแรกสุด (ยังไม่เคยเขียนบทความจากคำค้นเลย) เขียนชุดตั้งต้นให้มากกว่ารายวัน */
@@ -21,6 +22,8 @@ export interface QueueDailyKeywordArticlesResult {
   researchQueued: boolean;
   backlog: number;
   generateImages: boolean;
+  /** true = ปิดการเขียนร่างรายวันในหลังบ้าน วันนี้ไม่สั่งงานใด ๆ */
+  paused: boolean;
 }
 
 /**
@@ -33,10 +36,14 @@ export interface QueueDailyKeywordArticlesResult {
  * - เรียง priority มาก → น้อย แล้วคำที่เข้าระบบก่อน
  * - คำเหลือน้อยกว่า {@link MIN_KEYWORD_BACKLOG} → สั่ง RESEARCH_KEYWORDS เติมคลังให้วันถัดไป (ถ้ายังไม่มีงาน research ค้าง)
  * - วาดรูปเฉพาะเมื่อตั้ง R2 แล้ว — ไม่มีที่เก็บรูป สั่งวาดไปก็เสียเงินฟรีแล้วงานพัง
- * - บทความออกมาเป็นร่างเสมอ คนต้องตรวจแล้วกดเผยแพร่เอง (ตัวเลขในตารางเทียบควรมีคนดูก่อนขึ้นเว็บ)
+ * - ปิด "เขียนร่างรายวัน" ในหลังบ้าน (SeoAutoPublishSetting.dailyDraftEnabled) → ไม่สั่งเขียนและไม่สั่ง research
+ * - บทความออกมาเป็นร่างเสมอ — ขึ้นเว็บเมื่อคนกดเผยแพร่ หรือระบบทยอยเผยแพร่ (feature/backoffice/seo/auto-publish)
  * @used-by app/api/cron/seo-daily-articles/route.ts
  */
 export const queueDailyKeywordArticles = async (params?: { count?: number }): Promise<QueueDailyKeywordArticlesResult> => {
+  if (!(await readAutoPublishSetting()).dailyDraftEnabled) {
+    return { queued: [], researchQueued: false, backlog: 0, generateImages: false, paused: true };
+  }
   await failStaleSeoArticleJobs();
   const everWritten = await prisma.seoArticleJob.count({ where: { jobType: SeoArticleJobType.WRITE_FROM_KEYWORD } });
   const defaultCount = everWritten === 0 ? STARTER_ARTICLE_COUNT : DAILY_ARTICLE_COUNT;
@@ -92,5 +99,5 @@ export const queueDailyKeywordArticles = async (params?: { count?: number }): Pr
     researchQueued = true;
   }
 
-  return { queued, researchQueued, backlog, generateImages };
+  return { queued, researchQueued, backlog, generateImages, paused: false };
 };

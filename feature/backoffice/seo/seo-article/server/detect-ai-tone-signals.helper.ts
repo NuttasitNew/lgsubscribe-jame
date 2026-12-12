@@ -78,6 +78,21 @@ const blockToText = (block: SeoArticleBlock): string => {
   }
 };
 
+const blocksToText = (blocks: SeoArticleBlock[]): string => blocks.map(blockToText).join("\n");
+
+/**
+ * @description สำนวนที่เจ้าของเว็บห้ามเด็ดขาด (maxCount 0) ที่พบในบทความ
+ * @used-by {@link ../../auto-publish/helper/evaluate-auto-publish-queue.helper.ts}
+ * @why ระบบทยอยเผยแพร่ไม่มีคนอ่านก่อน — บทความที่มีคำต้องห้ามจึงต้องรอคนแก้ ไม่ขึ้นเว็บเอง
+ */
+export const findBannedPhrases = (blocks: SeoArticleBlock[]): string[] => {
+  if (!Array.isArray(blocks) || blocks.length === 0) return [];
+  const fullText = blocksToText(blocks);
+  return AI_TONE_PHRASES.filter(({ phrase, maxCount }) => maxCount === 0 && fullText.includes(phrase)).map(
+    ({ phrase }) => phrase
+  );
+};
+
 /** นับจำนวนครั้งที่ needle โผล่ใน haystack (ไม่ทับซ้อนกัน) */
 const countOccurrences = (haystack: string, needle: string): number => {
   if (needle.length === 0) return 0;
@@ -157,7 +172,7 @@ export const detectAiToneSignals = (blocks: SeoArticleBlock[]): string[] => {
     }
   }
 
-  const fullText = blocks.map(blockToText).join("\n");
+  const fullText = blocksToText(blocks);
   for (const { phrase, maxCount } of AI_TONE_PHRASES) {
     const count = countOccurrences(fullText, phrase);
     if (count > maxCount) {
