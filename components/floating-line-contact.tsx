@@ -17,6 +17,7 @@ export function FloatingLineContact() {
   return (
     <aside
       className="fixed bottom-6 right-6 z-[55] hidden select-none lg:block"
+      data-cta="floating_line"
       aria-label="ติดต่อฝ่ายขายทาง LINE"
     >
       <div className="relative">

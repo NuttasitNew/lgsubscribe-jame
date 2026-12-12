@@ -41,7 +41,7 @@ export default function ContactPage() {
         </div>
       </header>
 
-      <section className="section-space">
+      <section className="section-space" data-cta="contact_page">
         <div className="container-page grid max-w-5xl gap-5 md:grid-cols-2">
           <Card>
             <CardContent className="p-8">

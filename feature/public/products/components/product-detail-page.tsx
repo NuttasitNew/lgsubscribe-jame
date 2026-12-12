@@ -231,7 +231,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 ))}
               </ul>
 
-              <div className="mt-9">
+              <div className="mt-9" data-cta="product_detail">
                 <Button asChild size="lg" className="rounded-full bg-red-600 px-7 hover:bg-red-700">
                   <a href={siteConfig.lineUrl} target="_blank" rel="noreferrer">
                     สอบถามรุ่นนี้

@@ -2,7 +2,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { contactMethodForLink } from "@/lib/analytics/attribution";
+import { contactMethodForLink, ctaLocationFor } from "@/lib/analytics/attribution";
 import { useTrackingConsent } from "@/lib/analytics/consent";
 const subscribe = () => () => {};
 const productionHost = () =>
@@ -101,6 +101,7 @@ export function GoogleAnalytics() {
       if (method)
         analytics.gtag?.("event", "contact_click", {
           contact_method: method,
+          cta_location: ctaLocationFor(link),
           page_path: window.location.pathname,
           page_location: clean.href,
           transport_type: "beacon",

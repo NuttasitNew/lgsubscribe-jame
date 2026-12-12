@@ -21,11 +21,17 @@ it("tracks nested contact clicks once, without sending addresses or query string
   const view = render(
     <>
       <GoogleAnalytics />
-      <a href="https://line.me/R/ti/p/%40lgsubscribe">
-        <span>LINE</span>
-      </a>
-      <a href="tel:+66849748429">Phone</a>
-      <a href="mailto:lgsubscribe.th@gmail.com?subject=private">Email</a>
+      <div data-cta="floating_line">
+        <a href="https://line.me/R/ti/p/%40lgsubscribe">
+          <span>LINE</span>
+        </a>
+      </div>
+      <header>
+        <a href="tel:+66849748429">Phone</a>
+      </header>
+      <div data-cta="Bad Value!">
+        <a href="mailto:lgsubscribe.th@gmail.com?subject=private">Email</a>
+      </div>
       <a href="https://www.lg.com/">Products</a>
       <a href="tel:+6620575757">LG verification hotline</a>
     </>,
@@ -40,11 +46,16 @@ it("tracks nested contact clicks once, without sending addresses or query string
     .map((entry) => Array.from(entry))
     .filter((entry) => entry[0] === "event" && entry[1] === "contact_click");
   expect(events).toEqual(
-    ["line", "phone", "email"].map((method) => [
+    [
+      ["line", "floating_line"],
+      ["phone", "header"],
+      ["email", "content"],
+    ].map(([method, location]) => [
       "event",
       "contact_click",
       {
         contact_method: method,
+        cta_location: location,
         page_path: "/contact/",
         page_location: "https://www.lgthailand-subscribe.com/contact/",
         transport_type: "beacon",

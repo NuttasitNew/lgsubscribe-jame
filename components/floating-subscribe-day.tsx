@@ -134,7 +134,10 @@ export function FloatingSubscribeDay({ image }: { image?: ReactNode }) {
               <X className="size-5" strokeWidth={3} aria-hidden="true" />
             </button>
           </Dialog.Close>
-          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_24px_64px_rgba(0,0,0,0.45)] ring-4 ring-amber-200">
+          <div
+            className="overflow-hidden rounded-2xl bg-white shadow-[0_24px_64px_rgba(0,0,0,0.45)] ring-4 ring-amber-200"
+            data-cta="promo_popup"
+          >
             <a
               className="block aspect-square"
               href={siteConfig.lineUrl}

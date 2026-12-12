@@ -58,6 +58,7 @@ export function SubscribeSteps({ className }: { className?: string }) {
   return (
     <section
       id="subscribe-steps"
+      data-cta="subscribe_steps"
       aria-labelledby="subscribe-steps-heading"
       className={cn("scroll-mt-32", className)}
     >

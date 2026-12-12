@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site";
 
 export function ContactCta() {
   return (
-    <section className="bg-red-700 text-white">
+    <section className="bg-red-700 text-white" data-cta="contact_banner">
       <div className="container-page flex flex-col items-start justify-between gap-8 py-14 md:flex-row md:items-center">
         <div className="max-w-2xl">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-red-100">ปรึกษาฟรีก่อนสมัคร</p>

@@ -140,6 +140,18 @@ export function normalizeAttribution(input: unknown): Attribution {
   return result;
 }
 
+/**
+ * @why Lets GA4 reports compare which contact button produces leads.
+ * @invariant Only short lowercase slugs leave the page; anything else falls back to a page landmark.
+ */
+export function ctaLocationFor(element: Element) {
+  const tagged = element.closest("[data-cta]")?.getAttribute("data-cta");
+  if (tagged && /^[a-z_]{1,32}$/.test(tagged)) return tagged;
+  if (element.closest("header")) return "header";
+  if (element.closest("footer")) return "footer";
+  return "content";
+}
+
 export function contactMethodForLink(href: string) {
   try {
     const url = new URL(href);
