@@ -1,7 +1,8 @@
 import { siteConfig } from "@/lib/site";
 
 /**
- * นโยบายแหล่งอ้างอิงของบทความ — ลิงก์ออกได้เฉพาะเว็บทางการของ LG (lg.com) และเว็บเราเอง
+ * นโยบายแหล่งอ้างอิงของบทความ — ลิงก์ออกได้เฉพาะเว็บทางการของ LG (lg.com), เว็บเราเอง
+ * และแหล่งข้อมูลกลางที่ไม่ขายของ (หน่วยงานรัฐ สถาบันการศึกษา องค์กรไม่แสวงกำไร) เช่น กฟผ. กรมอนามัย
  *
  * ตัวแทน LG Subscribe เจ้าอื่นทุกเจ้าคือคู่แข่ง (เช่น lgsubscribeofficial.com, lgdealer.com) ห้ามลิงก์/อ้างถึง
  * เว็บแบรนด์อื่นก็ไม่ลิงก์ — ใช้เป็นข้อมูลประกอบตารางเทียบได้ แต่ไม่ส่งคนอ่านออกไปหน้าคู่แข่ง
@@ -22,11 +23,28 @@ export const isOfficialLgUrl = (url: string | null | undefined): boolean => {
   return host === "lg.com" || Boolean(host?.endsWith(".lg.com"));
 };
 
-/** ลิงก์ที่อนุญาตในบทความ: path ภายใน (/faq/), เว็บเรา, lg.com */
+/** โดเมนแหล่งข้อมูลกลางที่ไม่ได้อยู่ใต้ .go.th/.ac.th ฯลฯ แต่เป็นหน่วยงานรัฐ/องค์กรระหว่างประเทศ */
+const REFERENCE_HOSTS = ["egat.co.th", "pea.co.th", "mea.or.th", "who.int", "wikipedia.org"];
+const REFERENCE_SUFFIXES = [".go.th", ".ac.th", ".or.th", ".gov", ".edu", ".int"];
+
+/**
+ * แหล่งอ้างอิงกลาง: หน่วยงานรัฐ สถาบันการศึกษา องค์กรไม่แสวงกำไร (เช่น ค่าไฟจาก กฟผ., คุณภาพน้ำจากกรมอนามัย)
+ * @why บทความที่อ้างแต่ lg.com ดูเป็นโฆษณา — ข้อเท็จจริงทั่วไปควรอ้างแหล่งกลางได้ และแหล่งพวกนี้ไม่ใช่คู่แข่ง
+ */
+export const isReferenceSourceUrl = (url: string | null | undefined): boolean => {
+  const host = url && /^https:\/\//i.test(url) ? hostOf(url) : null;
+  if (!host) return false;
+  return (
+    REFERENCE_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`)) ||
+    REFERENCE_SUFFIXES.some((suffix) => host.endsWith(suffix))
+  );
+};
+
+/** ลิงก์ที่อนุญาตในบทความ: path ภายใน (/faq/), เว็บเรา, lg.com, แหล่งอ้างอิงกลาง (รัฐ/การศึกษา) */
 export const isAllowedArticleLink = (url: string | null | undefined): boolean => {
   if (!url) return false;
   if (url.startsWith("/") && !url.startsWith("//")) return true;
-  return isOfficialLgUrl(url) || (OWN_HOST != null && hostOf(url) === OWN_HOST);
+  return isOfficialLgUrl(url) || (OWN_HOST != null && hostOf(url) === OWN_HOST) || isReferenceSourceUrl(url);
 };
 
 /**

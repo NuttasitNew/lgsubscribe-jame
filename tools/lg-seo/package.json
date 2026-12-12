@@ -1,0 +1,9 @@
+{
+  "name": "lg-seo-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Terminal client for the LG Subscribe SEO back office MCP server (no dependencies)",
+  "type": "module",
+  "bin": { "lg-seo": "bin/lg-seo.mjs" },
+  "engines": { "node": ">=20" }
+}

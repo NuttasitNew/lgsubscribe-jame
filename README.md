@@ -86,6 +86,10 @@ Run the real-database integration test only against a disposable or development 
 RUN_DATABASE_INTEGRATION=true pnpm test -- test/line-webhook-database.integration.test.ts
 ```
 
+## SEO back office MCP server and CLI
+
+`/api/mcp/` is an MCP server for SEO articles (OAuth sign-in with a back office account that has `seo.manage`), and `tools/lg-seo` is a terminal client for it. Apply the migration with `ALLOW_PRODUCTION_DATABASE=yes pnpm prisma migrate deploy` before deploying. Details: [feature/backoffice/mcp/README.md](feature/backoffice/mcp/README.md).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -8,6 +8,11 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function BackofficeLoginPage() {
-  return <BackofficeLogin configured={authConfigured()} />;
+export default async function BackofficeLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { next } = await searchParams;
+  return <BackofficeLogin configured={authConfigured()} next={typeof next === "string" ? next : undefined} />;
 }

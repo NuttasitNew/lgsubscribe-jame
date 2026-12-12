@@ -11,6 +11,7 @@ import {
 } from "./build-site-context.helper";
 import { isVisitedUrl, runWebResearch } from "./run-web-research.helper";
 import { isAllowedArticleLink, isCompetingLgDealerUrl } from "../helper/source-policy.helper";
+import { buildSourceList } from "../helper/build-source-list.helper";
 import type { BuyVsRentDataset, CompareDataset, SerpBrief } from "../type/seo-keyword.type";
 
 /** ชื่อคอลัมน์ของเราในตาราง — ต้องเป็นช่องแรกเสมอ */
@@ -166,21 +167,12 @@ export const researchComparison = async (keyword: string, serp?: SerpBrief): Pro
   }
 
   const buyVsRent = rawBuyVsRent ? verifyBuyVsRent(rawBuyVsRent, products, research.visitedUrls) : null;
-  const sourceUrls = [
-    ...new Set(
-      [
-        ...rows.flatMap((row) => row.cells.map((cell) => cell.sourceUrl)),
-        buyVsRent?.buy?.sourceUrl,
-        ...(buyVsRent?.rows.flatMap((row) => row.cells.map((cell) => cell.sourceUrl)) ?? []),
-      ].filter(Boolean)
-    ),
-  ] as string[];
   return {
     kind: "compare",
     brands,
     rows,
     verdicts,
-    sources: sourceUrls.map((url) => ({ title: hostnameOf(url), url })),
+    sources: buildSourceList({ brands, rows, buyVsRent: buyVsRent ?? undefined }),
     asOf: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date()),
     ...(buyVsRent ? { buyVsRent } : {}),
     ...(serp ? { serp } : {}),
@@ -254,6 +246,7 @@ const hostnameOf = (url: string) => {
 
 /**
  * @description ตรวจชุดข้อมูลตารางเทียบที่บันทึกไว้แล้วซ้ำด้วยนโยบายแหล่งปัจจุบัน (ใช้ก่อนเขียนจากผลที่ cache ไว้)
+ * @logic ชื่อแหล่งอ้างอิงสร้างใหม่จากตารางทุกครั้ง (ผลเก่าที่เก็บไว้ใช้ชื่อโดเมนล้วน เช่น "lg.com" ซ้ำ ๆ)
  * @logic ผลที่เก็บก่อนมีกฎ "ห้ามใช้ตัวแทน LG เจ้าอื่น" อาจมีช่องที่มาจากเว็บคู่แข่ง → เปลี่ยนเป็น "ไม่มีข้อมูลเปิดเผย"
  *   ช่อง LG ต้องมาจาก lg.com / เว็บเรา, ช่องอื่นต้องไม่ใช่ตัวแทน LG เจ้าอื่น
  */
@@ -274,17 +267,10 @@ export const applySourcePolicy = (dataset: CompareDataset): CompareDataset => {
           .filter((row) => row.cells.some((cell) => cell.sourceUrl)),
       }
     : undefined;
-  const used = new Set(
-    [
-      ...rows.flatMap((row) => row.cells.map((cell) => cell.sourceUrl)),
-      buyVsRent?.buy?.sourceUrl,
-      ...(buyVsRent?.rows.flatMap((row) => row.cells.map((cell) => cell.sourceUrl)) ?? []),
-    ].filter(Boolean)
-  );
   return {
     ...dataset,
     rows,
-    sources: dataset.sources.filter((source) => used.has(source.url)),
+    sources: buildSourceList({ brands: dataset.brands, rows, buyVsRent }),
     ...(buyVsRent ? { buyVsRent } : {}),
   };
 };
