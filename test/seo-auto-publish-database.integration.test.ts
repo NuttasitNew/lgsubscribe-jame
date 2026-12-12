@@ -9,13 +9,12 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 const enabled = process.env.RUN_SEO_AUTO_PUBLISH_INTEGRATION === "true";
 
 /**
- * @why รันบน dev DB เท่านั้น (DATABASE_ENV=development) — สร้างร่างทดสอบ 3 เรื่องผูกคำค้น priority สูงให้อยู่หัวคิว
- *      แล้วลบทิ้งพร้อมคืนค่าตั้งเดิมหลังจบ
+ * @why รันบน dev DB เท่านั้น (DATABASE_ENV=development) — สร้างร่างทดสอบ 3 เรื่อง (เก่าสุดในกลุ่มที่ไม่ผูกคำค้น)
+ *      ร่างอื่นใน dev DB ที่อยู่หน้าคิวจะถูกเผยแพร่ระหว่างเทสต์ จึงเก็บสถานะเดิมไว้แล้วคืนให้หลังจบ พร้อมลบร่างทดสอบและคืนค่าตั้ง
  */
 describe.skipIf(!enabled)("seo auto publish on the development database", () => {
   const tag = randomUUID().slice(0, 8);
   const now = new Date("2040-01-01T02:00:00Z");
-  const createdIds: number[] = [];
   let restore: (() => Promise<void>) | null = null;
 
   afterAll(async () => {
@@ -27,17 +26,30 @@ describe.skipIf(!enabled)("seo auto publish on the development database", () => 
     const { getPrisma } = await import("@/lib/db/prisma");
     const { runAutoPublish } =
       await import("@/feature/backoffice/seo/auto-publish/server/run-auto-publish.helper");
-    const { readAutoPublishSetting } =
-      await import("@/feature/backoffice/seo/auto-publish/server/read-auto-publish-setting");
+    const { loadAutoPublishQueue } =
+      await import("@/feature/backoffice/seo/auto-publish/server/load-auto-publish-queue.helper");
     const { AUTO_PUBLISH_ACTOR, AUTO_PUBLISH_SETTING_ID } =
       await import("@/feature/backoffice/seo/auto-publish/constant/auto-publish.constant");
     const prisma = getPrisma();
 
     const before = await prisma.seoAutoPublishSetting.findUnique({ where: { id: AUTO_PUBLISH_SETTING_ID } });
-    const keywordIds: number[] = [];
+    const draftsBefore = await prisma.seoArticle.findMany({
+      where: { status: SeoArticleStatus.DRAFT, deletedAt: null },
+      select: { seoArticleId: true, publishedAt: true, approvedBy: true },
+    });
+    const createdIds: number[] = [];
     restore = async () => {
-      await prisma.seoKeyword.deleteMany({ where: { seoKeywordId: { in: keywordIds } } });
       await prisma.seoArticle.deleteMany({ where: { seoArticleId: { in: createdIds } } });
+      for (const draft of draftsBefore) {
+        await prisma.seoArticle.updateMany({
+          where: { seoArticleId: draft.seoArticleId, approvedBy: AUTO_PUBLISH_ACTOR },
+          data: {
+            status: SeoArticleStatus.DRAFT,
+            publishedAt: draft.publishedAt,
+            approvedBy: draft.approvedBy,
+          },
+        });
+      }
       if (before) {
         await prisma.seoAutoPublishSetting.update({
           where: { id: AUTO_PUBLISH_SETTING_ID },
@@ -54,19 +66,6 @@ describe.skipIf(!enabled)("seo auto publish on the development database", () => 
       }
     };
 
-    await prisma.seoAutoPublishSetting.upsert({
-      where: { id: AUTO_PUBLISH_SETTING_ID },
-      create: {
-        id: AUTO_PUBLISH_SETTING_ID,
-        autoPublishEnabled: true,
-        articlesPerDay: 1,
-        dailyDraftEnabled: false,
-        updatedBy: "integration-test",
-      },
-      update: { autoPublishEnabled: true, articlesPerDay: 1 },
-    });
-    expect((await readAutoPublishSetting()).articlesPerDay).toBe(1);
-
     const content = (coverImage?: string) => ({
       version: 2,
       category: "careTips",
@@ -77,8 +76,8 @@ describe.skipIf(!enabled)("seo auto publish on the development database", () => 
       ],
       faq: [],
     });
-    const make = (suffix: string, contentJson: object, createdAt: string) =>
-      prisma.seoArticle.create({
+    const make = async (suffix: string, contentJson: object, createdAt: string) => {
+      const article = await prisma.seoArticle.create({
         data: {
           slug: `zz-auto-publish-${tag}-${suffix}`,
           title: `ทดสอบทยอยเผยแพร่ ${suffix}`,
@@ -91,32 +90,43 @@ describe.skipIf(!enabled)("seo auto publish on the development database", () => 
           createdAt: new Date(createdAt),
         },
       });
-    const noCover = await make("no-cover", content(), "2000-01-01T00:00:00Z");
-    const first = await make("first", content("https://cdn.example.com/a.webp"), "2000-01-02T00:00:00Z");
-    const second = await make("second", content("https://cdn.example.com/b.webp"), "2000-01-03T00:00:00Z");
-    createdIds.push(noCover.seoArticleId, first.seoArticleId, second.seoArticleId);
-    for (const article of [noCover, first, second]) {
-      const keyword = await prisma.seoKeyword.create({
-        data: {
-          keyword: `zz-auto-publish-${tag}-${article.seoArticleId}`,
-          intent: "informational",
-          priority: 99,
-          seoArticleId: article.seoArticleId,
-          createdBy: "integration-test",
-        },
-      });
-      keywordIds.push(keyword.seoKeywordId);
-    }
+      createdIds.push(article.seoArticleId);
+      return article;
+    };
+    const noCover = await make("no-cover", content(), "1990-01-01T00:00:00Z");
+    const first = await make("first", content("https://cdn.example.com/a.webp"), "1990-01-02T00:00:00Z");
+    const second = await make("second", content("https://cdn.example.com/b.webp"), "1990-01-03T00:00:00Z");
+
+    const queue = await loadAutoPublishQueue(now);
+    expect(queue.find((item) => item.seoArticleId === noCover.seoArticleId)?.blockedReason).toBe(
+      "ยังไม่มีรูปปก",
+    );
+    const ready = queue.filter((item) => item.blockedReason == null).map((item) => item.seoArticleId);
+    const firstIndex = ready.indexOf(first.seoArticleId);
+    expect(ready[firstIndex + 1]).toBe(second.seoArticleId);
+    const perDay = firstIndex + 1;
+
+    await prisma.seoAutoPublishSetting.upsert({
+      where: { id: AUTO_PUBLISH_SETTING_ID },
+      create: {
+        id: AUTO_PUBLISH_SETTING_ID,
+        autoPublishEnabled: true,
+        articlesPerDay: perDay,
+        dailyDraftEnabled: false,
+        updatedBy: "integration-test",
+      },
+      update: { autoPublishEnabled: true, articlesPerDay: perDay },
+    });
 
     const run1 = await runAutoPublish(now);
-    expect(run1.published.map((item) => item.seoArticleId)).toEqual([first.seoArticleId]);
+    expect(run1.published.map((item) => item.seoArticleId)).toEqual(ready.slice(0, perDay));
 
     const run2 = await runAutoPublish(new Date(now.getTime() + 60_000));
     expect(run2.published).toEqual([]);
 
     const rows = await prisma.seoArticle.findMany({
       where: { seoArticleId: { in: createdIds } },
-      select: { seoArticleId: true, status: true, approvedBy: true, publishedAt: true },
+      select: { seoArticleId: true, status: true, approvedBy: true },
     });
     const byId = new Map(rows.map((row) => [row.seoArticleId, row]));
     expect(byId.get(first.seoArticleId)).toMatchObject({
@@ -127,7 +137,7 @@ describe.skipIf(!enabled)("seo auto publish on the development database", () => 
     expect(byId.get(second.seoArticleId)?.status).toBe(SeoArticleStatus.DRAFT);
 
     const run3 = await runAutoPublish(new Date("2040-01-02T02:00:00Z"));
-    expect(run3.published.map((item) => item.seoArticleId)).toEqual([second.seoArticleId]);
+    expect(run3.published[0]?.seoArticleId).toBe(second.seoArticleId);
     const setting = await prisma.seoAutoPublishSetting.findUniqueOrThrow({
       where: { id: AUTO_PUBLISH_SETTING_ID },
     });
