@@ -106,9 +106,13 @@ export async function listPublishedBlogArticlesForCachedPage(label: string) {
   }
 }
 
-/** Refreshes the cached public pages after publish / edit / delete. */
+/**
+ * Refreshes the cached public pages after publish / edit / delete.
+ * @invariant /sitemap.xml must be revalidated with type "layout": under `trailingSlash: true` Next tags it
+ * "/sitemap.xml/" while revalidatePath strips the trailing slash, so the plain path never matches and Google keeps the old list.
+ */
 export function revalidateBlog(slug?: string) {
   revalidatePath("/blog/");
   if (slug) revalidatePath(`/blog/${slug}/`);
-  revalidatePath("/sitemap.xml");
+  revalidatePath("/sitemap.xml", "layout");
 }
