@@ -14,7 +14,7 @@ import {
   wasSubscribeDayPopupDismissed,
 } from "@/lib/subscribe-day";
 
-const [happy, december] = subscribeDayCampaigns;
+const [happy, december, yearEnd] = subscribeDayCampaigns;
 const happyKey = subscribeDayPopupStorageKey(happy);
 
 afterEach(() => {
@@ -23,14 +23,16 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-describe("LG Subscribe banner campaigns: Happy Subscribe Day 11 – 20 Dec, then December Combo to 31 Dec", () => {
+describe("LG Subscribe banner campaigns: Happy Subscribe Day 11 – 20 Dec, December Combo to 25 Dec, Year-End Celebration to 31 Dec", () => {
   it.each([
     ["2026-12-10T23:59:59.999+07:00", null],
     ["2026-12-11T00:00:00+07:00", "Happy Subscribe Day"],
     ["2026-12-15T14:05:00+07:00", "Happy Subscribe Day"],
     ["2026-12-20T23:59:59.999+07:00", "Happy Subscribe Day"],
     ["2026-12-21T00:00:00+07:00", "December Combo"],
-    ["2026-12-31T23:59:59.999+07:00", "December Combo"],
+    ["2026-12-25T23:59:59.999+07:00", "December Combo"],
+    ["2026-12-26T00:00:00+07:00", "Year-End Celebration"],
+    ["2026-12-31T23:59:59.999+07:00", "Year-End Celebration"],
     ["2027-01-01T00:00:00+07:00", null],
   ])("runs the expected campaign at %s", (timestamp, label) => {
     expect(getSubscribeDayCampaign(new Date(timestamp))?.comboLabel ?? null).toBe(label);
@@ -68,14 +70,20 @@ describe("LG Subscribe banner campaigns: Happy Subscribe Day 11 – 20 Dec, then
     expect(december.maxDiscountPercent).toBe(10);
     expect(december.alt).toContain("ลดเพิ่ม 10%");
     expect(december.endLabel).toBe("31 ธ.ค. 69");
+    expect(yearEnd.image).toBe("/images/campaigns/lg-subscribe-year-end-celebration-15-2026-12.webp");
+    expect(yearEnd.maxDiscountPercent).toBe(15);
+    expect(yearEnd.dateLabel).toBe("26 ธ.ค.69 – 31 ธ.ค.69");
+    expect(yearEnd.alt).toContain("ลดเพิ่ม 15%");
   });
 
   it("turns each campaign into staff combo rules on its own Bangkok dates", () => {
     expect(subscribeDayCombos.map((c) => [c.label, c.customer, c.minUnits, c.percent, c.from, c.to])).toEqual([
       ["Happy Subscribe Day", "new", 2, 15, "2026-12-11", "2026-12-20"],
       ["Happy Subscribe Day", "existing", 1, 15, "2026-12-11", "2026-12-20"],
-      ["December Combo", "new", 2, 10, "2026-12-21", "2026-12-31"],
-      ["December Combo", "existing", 1, 10, "2026-12-21", "2026-12-31"],
+      ["December Combo", "new", 2, 10, "2026-12-21", "2026-12-25"],
+      ["December Combo", "existing", 1, 10, "2026-12-21", "2026-12-25"],
+      ["Year-End Celebration", "new", 2, 15, "2026-12-26", "2026-12-31"],
+      ["Year-End Celebration", "existing", 1, 15, "2026-12-26", "2026-12-31"],
     ]);
   });
 

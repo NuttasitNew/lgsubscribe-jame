@@ -38,7 +38,8 @@ export const subscribeDayPage = {
 /**
  * Banner campaigns in date order; the popup, landing page and staff combo follow whichever runs now.
  * @invariant Windows must not overlap: `getSubscribeDayCampaign` returns the first match.
- * @why Happy Subscribe Day (15%) interrupts December Special Combo (10%, Price list Dec_V1 p.58), which resumes on 21 Dec.
+ * @why Happy Subscribe Day (15%) interrupts December Special Combo (10%, Price list Dec_V1 p.58), which resumes on 21 Dec
+ * until Year-End Celebration (15%) replaces it on 26 Dec.
  */
 export const subscribeDayCampaigns: readonly SubscribeDayCampaign[] = [
   {
@@ -64,7 +65,7 @@ export const subscribeDayCampaigns: readonly SubscribeDayCampaign[] = [
   },
   {
     start: "2026-12-21T00:00:00+07:00",
-    end: "2027-01-01T00:00:00+07:00",
+    end: "2026-12-26T00:00:00+07:00",
     image: "/images/campaigns/lg-subscribe-december-combo-10-2026-12.webp",
     imageWidth: 1254,
     imageHeight: 1254,
@@ -82,6 +83,27 @@ export const subscribeDayCampaigns: readonly SubscribeDayCampaign[] = [
     description:
       "December Special Combo Promotion ลูกค้าเก่าและลูกค้าใหม่ลดเพิ่ม 10% โปรโมชันถึง 31 ธันวาคม 2569 ตามเวลาไทย สอบถามรายละเอียดและเงื่อนไขผ่าน LINE",
     alt: "LG Subscribe December Special Combo Promotion ลูกค้าเก่า เมื่อ Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 10% ลูกค้าใหม่ เมื่อ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 10% โปรโมชัน 8 ธ.ค. 69 – 31 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
+  },
+  {
+    start: "2026-12-26T00:00:00+07:00",
+    end: "2027-01-01T00:00:00+07:00",
+    image: "/images/campaigns/lg-subscribe-year-end-celebration-15-2026-12.webp",
+    imageWidth: 1254,
+    imageHeight: 1254,
+    maxDiscountPercent: 15,
+    comboLabel: "Year-End Celebration",
+    badge: "Year-End Celebration",
+    headline: "ฉลองส่งท้ายปี",
+    pageTitle: "LG Subscribe Year-End Celebration ลดเพิ่ม 15% | 26 – 31 ธ.ค. 69",
+    pageDescription:
+      "LG Subscribe Year-End Celebration ลูกค้าเก่า Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 26 ธ.ค. 69 – 31 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
+    dateLabel: "26 ธ.ค.69 – 31 ธ.ค.69",
+    endLabel: "31 ธ.ค. 69",
+    dialogLabel: "โปรโมชัน LG Subscribe Year-End Celebration",
+    closeLabel: "ปิดโปรโมชัน LG Subscribe Year-End Celebration",
+    description:
+      "Year-End Celebration ลูกค้าเก่าและลูกค้าใหม่ลดเพิ่ม 15% โปรโมชัน 26 – 31 ธันวาคม 2569 ตามเวลาไทย สอบถามรายละเอียดและเงื่อนไขผ่าน LINE",
+    alt: "LG Subscribe Year-End Celebration ลูกค้าเก่า เมื่อ Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ เมื่อ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 26 ธ.ค. 69 – 31 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
   },
 ];
 
@@ -132,10 +154,11 @@ export const subscribeDayCombos: ComboPromotion[] = subscribeDayCampaigns.flatMa
 );
 
 /**
- * @why Keyed by the campaign's end, so dismissing one poster does not hide the next one.
+ * @why Keyed by the campaign's start, which stays unique when a running campaign is cut short by a new one
+ * that ends on the same day; dismissing one poster must not hide the next.
  */
 export function subscribeDayPopupStorageKey(campaign: SubscribeDayCampaign): string {
-  return `lg-subscribe-day-popup:${campaign.end}`;
+  return `lg-subscribe-day-popup:${campaign.start}`;
 }
 
 export function isSubscribeDayPath(pathname: string | null | undefined): boolean {

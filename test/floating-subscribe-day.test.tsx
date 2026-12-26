@@ -25,7 +25,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 const dialogName = "โปรโมชัน LG Subscribe Happy Subscribe Day";
 const closeName = "ปิดโปรโมชัน LG Subscribe Happy Subscribe Day";
 const duringCampaign = "2026-12-15T14:05:00+07:00";
-const [happy, december] = subscribeDayCampaigns;
+const [happy, december, yearEnd] = subscribeDayCampaigns;
 const happyKey = subscribeDayPopupStorageKey(happy);
 
 beforeEach(() => {
@@ -189,17 +189,25 @@ describe("FloatingSubscribeDay", () => {
     expect(window.sessionStorage.getItem(subscribeDayPopupStorageKey(december))).toBeNull();
   });
 
+  it("shows Year-End Celebration from 26 Dec even when a popup keyed by the 31 Dec end was closed", async () => {
+    setDate(yearEnd.start);
+    window.sessionStorage.setItem(`lg-subscribe-day-popup:${yearEnd.end}`, "1");
+    render(<FloatingSubscribeDay />);
+    expect(await screen.findByRole("dialog", { name: yearEnd.dialogLabel })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: yearEnd.alt })).toHaveAttribute("src", yearEnd.image);
+  });
+
   it("closes an already-open popup at the exact end boundary", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(new Date(SUBSCRIBE_DAY_END).getTime() - 1));
     render(<FloatingSubscribeDay />);
     expect(
-      screen.getByRole("dialog", { name: december.dialogLabel }),
+      screen.getByRole("dialog", { name: yearEnd.dialogLabel }),
     ).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
-      window.sessionStorage.getItem(subscribeDayPopupStorageKey(december)),
+      window.sessionStorage.getItem(subscribeDayPopupStorageKey(yearEnd)),
     ).toBeNull();
   });
 

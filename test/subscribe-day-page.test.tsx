@@ -53,6 +53,16 @@ describe("LG Subscribe Happy Subscribe Day page", () => {
     expect(String((await generateMetadata()).title)).toContain("December Special Combo");
   });
 
+  it("switches to Year-End Celebration and 15% from 26 Dec", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-26T00:00:00+07:00") });
+    render(await page("ตู้เย็น lg รายเดือน"));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("ลดเพิ่ม 15%");
+    expect(screen.getByText("Year-End Celebration")).toBeTruthy();
+    expect(screen.getByText(/26 ธ.ค.69 – 31 ธ.ค.69/)).toBeTruthy();
+    expect(screen.getAllByText("จาก ฿149 ลดเพิ่ม 15%")).toHaveLength(4);
+    expect(String((await generateMetadata()).title)).toContain("26 – 31 ธ.ค. 69");
+  });
+
   it.each(["2026-12-10T23:59:59+07:00", "2027-01-01T00:00:00+07:00"])(
     "redirects home at %s",
     async (now) => {
