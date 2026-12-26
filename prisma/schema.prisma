@@ -610,6 +610,31 @@ enum AskAnswerFaqStatus {
   REJECTED
 }
 
+// Singleton (id "default"): daily drip publishing of AI drafts + whether the daily drafting cron runs.
+// Every change writes a SeoAutoPublishSettingAudit row with the new values.
+model SeoAutoPublishSetting {
+  id                 String    @id
+  autoPublishEnabled Boolean   @default(false)
+  articlesPerDay     Int       @default(2)
+  dailyDraftEnabled  Boolean   @default(true)
+  revision           Int       @default(1)
+  updatedBy          String
+  updatedAt          DateTime  @updatedAt
+  lastRunAt          DateTime?
+  lastRunResult      Json? // { published: [{ seoArticleId, slug, title }], skipped: number, error? }
+}
+
+model SeoAutoPublishSettingAudit {
+  id                 Int      @id @default(autoincrement())
+  autoPublishEnabled Boolean
+  articlesPerDay     Int
+  dailyDraftEnabled  Boolean
+  changedBy          String
+  createdAt          DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 // Singleton brand guidance + reference photos for AI article images.
 model SeoBrandProfile {
   id           String   @id
