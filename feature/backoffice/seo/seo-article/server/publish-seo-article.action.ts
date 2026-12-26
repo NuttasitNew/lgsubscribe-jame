@@ -20,7 +20,7 @@ interface PublishSeoArticleParams {
  * 1. เผยแพร่ได้ทั้ง DRAFT (ครั้งแรก) และ PUBLISHED (แก้แล้วเผยแพร่ซ้ำ)
  * 2. ประกอบหน้าเว็บด้วย buildPublicBlogArticle ตัวเดียวกับที่หน้า /blog ใช้ — ไม่ผ่าน = ไม่เผยแพร่
  * 3. วันเผยแพร่ครั้งแรกไม่ขยับเมื่อเผยแพร่ซ้ำ
- * 4. สำเร็จแล้ว revalidate /blog, /blog/<slug> และ sitemap ให้หน้าเว็บเห็นทันที
+ * 4. สำเร็จแล้ว revalidate /blog, /blog/<slug> ให้หน้าเว็บเห็นทันที (sitemap อ่านสดทุกครั้ง)
  * @used-by {@link publish-seo-article.mutation.ts}
  * @why เผยแพร่ซ้ำไม่ขยับวันเผยแพร่ครั้งแรก
  */

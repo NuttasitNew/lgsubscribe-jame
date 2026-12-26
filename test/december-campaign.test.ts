@@ -8,7 +8,7 @@ import ProductDetailPage, {
 import sitemap from "@/app/sitemap";
 
 vi.mock("@/feature/backoffice/seo/seo-article/server/public-blog-article.helper", () => ({
-  listPublishedBlogArticlesForCachedPage: async () => [],
+  listPublishedBlogArticles: async () => [],
 }));
 
 const removedModels = ["100QNED86BS", "DFC335HM", "DFC533FV", "GRAB", "BOUNCE"];
