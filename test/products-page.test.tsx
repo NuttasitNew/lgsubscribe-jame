@@ -33,12 +33,12 @@ afterEach(() => {
 });
 
 describe("ProductsPage knowledge visibility", () => {
-  it("renders every current October model as a visible catalog card", () => {
+  it("renders every current model as a visible catalog card", () => {
     render(<ProductsPage />);
 
     expect(screen.getAllByTestId("catalog-model-card")).toHaveLength(catalogProducts.length);
     expect(screen.getAllByText("AS10GDBY0")[0]).toBeVisible();
-    expect(screen.getAllByText("32U889SA")[0]).toBeVisible();
+    expect(screen.getAllByText("OLED55C6PSA")[0]).toBeVisible();
 
     const itemListJson = document.querySelector('script[type="application/ld+json"]')?.textContent;
     expect(itemListJson).toBeTruthy();
@@ -48,7 +48,7 @@ describe("ProductsPage knowledge visibility", () => {
   it("renders the catalog models as real product cards with local artwork and detail links", () => {
     render(<ProductsPage />);
 
-    expect(catalogProducts).toHaveLength(65);
+    expect(catalogProducts).toHaveLength(57);
     expect(
       screen.queryByRole("heading", { name: `สินค้า LG ทั้ง ${catalogProducts.length} รุ่น` }),
     ).not.toBeInTheDocument();

@@ -22,6 +22,7 @@ import { bestSellerProducts, catalogProducts } from "@/lib/catalog-products";
 import { buildProductsSearchHref } from "@/lib/catalog-search";
 import { isWaterPurifierPromoActive } from "@/lib/water-purifier-promo";
 import { authorizedAgent, customerStories, faqs } from "@/lib/site";
+import { lowestMonthlyPrice } from "@/lib/subscription-starting-prices";
 
 const categoryCards = [
   {
@@ -218,7 +219,7 @@ export function HomePage() {
           <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#fff0f2] via-[#fff7f7] to-[#f8e8eb] px-6 py-7 sm:px-9 lg:grid lg:grid-cols-[0.7fr_1.65fr] lg:items-center lg:gap-8">
             <div>
               <p className="text-lg font-bold text-neutral-900">สิทธิประโยชน์ LG Subscribe</p>
-              <p className="mt-1 text-4xl font-black leading-tight text-primary">เริ่มต้น ฿149</p>
+              <p className="mt-1 text-4xl font-black leading-tight text-primary">เริ่มต้น ฿{lowestMonthlyPrice.toLocaleString("th-TH")}</p>
               <p className="text-sm font-semibold text-primary">ต่อเดือน ตามรุ่นและแพ็กเกจ*</p>
             </div>
             <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:mt-0">

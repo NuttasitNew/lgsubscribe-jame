@@ -204,7 +204,7 @@ export default async function SubscribeDayPage({
           <Snowfall className="absolute inset-0 text-white/40" />
           <p className="relative inline-flex items-center gap-2 text-lg font-bold text-amber-200">
             <Sparkles aria-hidden="true" className="size-5" />
-            ส่งท้ายปีกับ LG Subscribe
+            ต้อนรับปีใหม่กับ LG Subscribe
           </p>
           <h2 id="subscribe-day-everything" className="relative mt-2 text-4xl font-black leading-tight sm:text-5xl">
             LG has Everything
@@ -263,7 +263,7 @@ export default async function SubscribeDayPage({
             <ArrowRight />
           </Link>
         </Button>
-        <p className="mt-4 text-sm text-[#3b0a0a]/70">ราคาตาม Price List เดือนธันวาคม 2569</p>
+        <p className="mt-4 text-sm text-[#3b0a0a]/70">ราคาตาม Price List เดือนมกราคม 2570</p>
       </section>
 
       <section className="container-page pb-12 sm:pb-16" aria-labelledby="subscribe-day-reviews">

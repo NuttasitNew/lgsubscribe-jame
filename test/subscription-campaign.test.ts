@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { allProducts, catalogProducts } from "@/lib/catalog-products";
 import { filterCatalogProducts } from "@/lib/catalog-search";
-import { decSubscriptionCampaignProducts } from "@/lib/dec-subscription-campaign";
+import { subscriptionCampaignProducts } from "@/lib/subscription-campaign";
 import ProductDetailPage, {
   generateStaticParams,
 } from "@/feature/public/products/components/product-detail-page";
@@ -11,17 +11,17 @@ vi.mock("@/feature/backoffice/seo/seo-article/server/public-blog-article.helper"
   listPublishedBlogArticles: async () => [],
 }));
 
-const removedModels = ["100QNED86BS", "DFC335HM", "DFC533FV", "GRAB", "BOUNCE"];
+const removedModels = ["100QNED86BS", "DFC335HM", "DFC533FV", "GRAB", "BOUNCE", "100MRGB96BS", "27GX704A-B", "MD19GQGA1S", "MS4295", "SAQ24B", "SIQ11B"];
 
-const keptModels = ["FX1414R2KA", "FX1414S2KA", "GN-V389FQEF", "B52APGAM", "FV1413S2BA", "75QNED86BSA", "27GX704A-B", "STAGE301", "STAGE501", "100MRGB96BS"];
+const keptModels = ["FX1414R2KA", "FX1414S2KA", "GN-V389FQEF", "B52APGAM", "FV1413S2BA", "75QNED86BSA", "STAGE301", "STAGE501"];
 
 /**
  * @invariant "GRAB" still finds the monitor bundle 32U889.GRAB, so check the exact model only.
  */
-describe("December sales catalog", () => {
-  it("publishes only the models still in the December price list", () => {
-    expect(decSubscriptionCampaignProducts).toHaveLength(64);
-    expect(catalogProducts).toHaveLength(65);
+describe("January 2027 sales catalog", () => {
+  it("publishes only the models still on sale in the January price list", () => {
+    expect(subscriptionCampaignProducts).toHaveLength(56);
+    expect(catalogProducts).toHaveLength(57);
   });
 
   it.each(keptModels)("keeps %s listed and searchable", (model) => {
@@ -41,13 +41,13 @@ describe("December sales catalog", () => {
     await expect(ProductDetailPage({ params: Promise.resolve({ slug }) })).rejects.toThrow();
   });
 
-  it("uses the December prices", () => {
+  it("uses the January prices", () => {
     const price = (model: string) => catalogProducts.find((product) => product.model === model)?.monthlyPrice;
-    expect(price("FV1413S2BA")).toBe(499);
-    expect(price("STAGE301")).toBe(199);
-    expect(price("OLED55C6PSA")).toBe(1099);
-    expect(price("MD19GQGA1S")).toBe(399);
-    expect(price("FX1414R2KA")).toBe(699);
-    expect(price("FX1414S2KA")).toBe(649);
+    expect(price("FV1413S2BA")).toBe(649);
+    expect(price("STAGE301")).toBe(249);
+    expect(price("OLED55C6PSA")).toBe(1199);
+    expect(price("MD19GQGA1")).toBe(449);
+    expect(price("FX1414R2KA")).toBe(749);
+    expect(price("FX1414S2KA")).toBe(699);
   });
 });

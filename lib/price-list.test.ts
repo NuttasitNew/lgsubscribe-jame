@@ -45,6 +45,17 @@ const base: PriceListItem = {
   controlStock: false,
 };
 
+/** December 2569 PDF combo, fixed here so the overlap rules do not depend on this month's import. */
+const decemberPdfCombos = (["new", "existing"] as const).map((customer) => ({
+  name: `COMBO_DEC_${customer}`,
+  page: 2,
+  customer,
+  minUnits: customer === "new" ? 2 : 1,
+  percent: 10,
+  from: "2026-12-08",
+  to: "2026-12-31",
+}));
+
 describe("buildInstallmentSchedule", () => {
   it("follows the PDF bill ranges and totals the contract", () => {
     const s = buildInstallmentSchedule(base)!;
@@ -319,8 +330,8 @@ describe("averages and combos", () => {
   });
 
   it("finds the combo for the date and counts units still needed", () => {
-    const combos = getPriceList().combos;
-    expect(combos.length).toBeGreaterThan(0);
+    expect(getPriceList().combos.length).toBeGreaterThan(0);
+    const combos = decemberPdfCombos;
     const newer = findCombo(combos, "new", 1, "2026-12-20");
     expect(newer.combo?.percent).toBe(10);
     expect(newer).toMatchObject({ qualifies: false, unitsNeeded: 1 });
@@ -330,7 +341,7 @@ describe("averages and combos", () => {
   });
 
   it("picks the larger discount when a campaign overlaps the PDF combo", () => {
-    const combos = getPriceList().combos;
+    const combos = decemberPdfCombos;
     const campaign = combos.map((c) => ({ ...c, percent: 15, from: "2026-12-10", to: "2026-12-15" }));
     const all = [...combos, ...campaign];
     expect(findCombo(all, "new", 2, "2026-12-12").combo?.percent).toBe(15);
@@ -338,7 +349,7 @@ describe("averages and combos", () => {
   });
 
   it("Happy Subscribe Day 15% outranks the PDF combo 10% on 11–20 Dec, December Combo (10%, ties the PDF) to 25 Dec, then Year-End Celebration 15%", () => {
-    const pdf = getPriceList().combos.map((c) => ({ ...c, source: "pdf" as const }));
+    const pdf = decemberPdfCombos.map((c) => ({ ...c, source: "pdf" as const }));
     const all = [...pdf, ...subscribeDayCombos];
     for (const [customer, units] of [["new", 2], ["existing", 1]] as const) {
       const found = findCombo(all, customer, units, "2026-12-11");

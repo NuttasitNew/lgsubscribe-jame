@@ -26,6 +26,7 @@ const dialogName = "โปรโมชัน LG Subscribe Happy Subscribe Day";
 const closeName = "ปิดโปรโมชัน LG Subscribe Happy Subscribe Day";
 const duringCampaign = "2026-12-15T14:05:00+07:00";
 const [happy, december, yearEnd] = subscribeDayCampaigns;
+const last = subscribeDayCampaigns[subscribeDayCampaigns.length - 1];
 const happyKey = subscribeDayPopupStorageKey(happy);
 
 beforeEach(() => {
@@ -202,12 +203,12 @@ describe("FloatingSubscribeDay", () => {
     vi.setSystemTime(new Date(new Date(SUBSCRIBE_DAY_END).getTime() - 1));
     render(<FloatingSubscribeDay />);
     expect(
-      screen.getByRole("dialog", { name: yearEnd.dialogLabel }),
+      screen.getByRole("dialog", { name: last.dialogLabel }),
     ).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
-      window.sessionStorage.getItem(subscribeDayPopupStorageKey(yearEnd)),
+      window.sessionStorage.getItem(subscribeDayPopupStorageKey(last)),
     ).toBeNull();
   });
 

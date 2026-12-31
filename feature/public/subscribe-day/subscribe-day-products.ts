@@ -33,7 +33,7 @@ const productGroups: readonly ProductGroup[] = [
     label: "แอร์",
     category: "เครื่องปรับอากาศ",
     keywords: /แอร์|ปรับอากาศ/,
-    slugs: ["lg-saq11a", "lg-siq11b", "lg-siq13b", "lg-saq13a"],
+    slugs: ["lg-saq11a", "lg-siq13b", "lg-siq18b", "lg-saq13a"],
   },
   { label: "เครื่องฟอกอากาศ", category: "เครื่องฟอกอากาศ", keywords: /ฟอกอากาศ/ },
   { label: "เครื่องลดความชื้น", category: "เครื่องลดความชื้น", keywords: /ลดความชื้น/ },

@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 describe("official LG product specifications", () => {
   it("accounts for every static product detail route without borrowing another model's data", () => {
-    expect(allProducts).toHaveLength(65);
+    expect(allProducts).toHaveLength(57);
     expect(Object.keys(productSpecificationRecords).length).toBeGreaterThanOrEqual(allProducts.length);
 
     for (const product of allProducts) {
@@ -61,7 +61,7 @@ describe("official LG product specifications", () => {
 
     expect(grabProduct).toBeUndefined();
     expect(bounceProduct).toBeUndefined();
-    expect(stageProduct?.monthlyPrice).toBe(199);
+    expect(stageProduct?.monthlyPrice).toBe(249);
     expect(stageProduct?.category).toBe("ลำโพง");
 
     expect(grab?.groups[0]?.items).toEqual(

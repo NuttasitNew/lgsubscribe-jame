@@ -22,13 +22,13 @@ describe("ProductCard", () => {
     expect(image.closest("[data-image-slot=image]")).toHaveClass("aspect-square", "rounded-none", "border-0");
   });
 
-  it("shows the regular monthly price from the October price list", () => {
+  it("shows the regular monthly price from the January price list", () => {
     const product = catalogProducts.find((item) => item.model === "WD516AN");
-    expect(product?.monthlyPrice).toBe(499);
+    expect(product?.monthlyPrice).toBe(549);
 
     render(<ProductCard product={product!} />);
     expect(screen.getAllByText("เริ่มต้น")[0]).toBeInTheDocument();
-    expect(screen.getByText(/฿499/)).toBeInTheDocument();
+    expect(screen.getByText(/฿549/)).toBeInTheDocument();
     expect(screen.queryByText("สอบถามราคาล่าสุด")).not.toBeInTheDocument();
     const orderCount = screen.getByTestId("product-order-count");
     expect(orderCount).toHaveTextContent("สั่งซื้อ");

@@ -125,8 +125,8 @@ describe("product gallery promotion stills", () => {
 describe("synced catalog promotion stills", () => {
   it("exposes a December promotion still for every current catalog card", () => {
     const matched = catalogProducts.filter((product) => product.promotionImage);
-    expect(promotionImageAssets).toHaveLength(64);
-    expect(catalogProducts).toHaveLength(65);
+    expect(promotionImageAssets).toHaveLength(56);
+    expect(catalogProducts).toHaveLength(57);
     expect(matched).toHaveLength(catalogProducts.length);
     expect(matched.map((product) => product.model).sort()).toEqual(
       catalogProducts.map((product) => product.model).sort(),

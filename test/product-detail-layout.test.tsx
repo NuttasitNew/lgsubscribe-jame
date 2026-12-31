@@ -13,7 +13,7 @@ vi.mock("@/components/floating-subscribe-day", () => ({
 const navigation = vi.hoisted(() => ({ searchParams: new URLSearchParams() }));
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/products/lg-siq11b/",
+  usePathname: () => "/products/lg-siq13b/",
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
   useSearchParams: () => navigation.searchParams,
 }));
@@ -42,10 +42,10 @@ describe("product detail spacing", () => {
     expect(screen.getByText("2 / 2")).toBeInTheDocument();
   });
 
-  it("keeps the official packshot after the promotion still for every October model", async () => {
+  it("keeps the official packshot after the promotion still for every listed model", async () => {
     render(
       await ProductDetailPage({
-        params: Promise.resolve({ slug: "lg-siq11b" }),
+        params: Promise.resolve({ slug: "lg-siq13b" }),
       }),
     );
     const hero = within(screen.getByRole("heading", { level: 1 }).closest("section")!);
@@ -60,12 +60,12 @@ describe("product detail spacing", () => {
   it("keeps the product overview close to the site header", async () => {
     render(
       await ProductDetailPage({
-        params: Promise.resolve({ slug: "lg-siq11b" }),
+        params: Promise.resolve({ slug: "lg-siq13b" }),
       }),
     );
 
     const overviewSection = screen
-      .getByRole("heading", { name: /^LG SIQ11B แอร์อินเวอร์เตอร์ 9,212 BTU/, level: 1 })
+      .getByRole("heading", { name: /^LG SIQ13B /, level: 1 })
       .closest("section");
 
     expect(overviewSection).toHaveClass("pt-6", "sm:pt-8", "lg:pt-10");

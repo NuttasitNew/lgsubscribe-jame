@@ -48,7 +48,6 @@ describe("LG Subscribe Happy Subscribe Day page", () => {
     expect(heading).toContain("คอมโบส่งท้ายปี");
     expect(heading).toContain("ลดเพิ่ม 10%");
     expect(screen.getByText("December Special Combo Promotion")).toBeTruthy();
-    expect(screen.getAllByText("จาก ฿149 ลดเพิ่ม 10%")).toHaveLength(4);
     expect(screen.getByText("โปรถึง 31 ธ.ค. 69 สนใจแอดไลน์ได้เลย")).toBeTruthy();
     expect(String((await generateMetadata()).title)).toContain("December Special Combo");
   });
@@ -59,11 +58,10 @@ describe("LG Subscribe Happy Subscribe Day page", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("ลดเพิ่ม 15%");
     expect(screen.getByText("Year-End Celebration")).toBeTruthy();
     expect(screen.getByText(/26 ธ.ค.69 – 31 ธ.ค.69/)).toBeTruthy();
-    expect(screen.getAllByText("จาก ฿149 ลดเพิ่ม 15%")).toHaveLength(4);
     expect(String((await generateMetadata()).title)).toContain("26 – 31 ธ.ค. 69");
   });
 
-  it.each(["2026-12-10T23:59:59+07:00", "2027-01-01T00:00:00+07:00"])(
+  it.each(["2026-12-10T23:59:59+07:00", "2027-02-01T00:00:00+07:00"])(
     "redirects home at %s",
     async (now) => {
       vi.useFakeTimers({ now: new Date(now) });
@@ -72,12 +70,13 @@ describe("LG Subscribe Happy Subscribe Day page", () => {
   );
 
   it("shows products of the category in the ad keyword", async () => {
-    vi.useFakeTimers({ now: new Date("2026-12-15T12:00:00+07:00") });
+    vi.useFakeTimers({ now: new Date("2027-01-15T12:00:00+07:00") });
     render(await page("ตู้เย็น lg รายเดือน"));
     expect(screen.getByRole("heading", { name: "ตู้เย็นแนะนำ" })).toBeTruthy();
-    expect(screen.getAllByText("฿126.65")).toHaveLength(4);
-    expect(screen.getAllByText("จาก ฿149 ลดเพิ่ม 15%")).toHaveLength(4);
-    expect(screen.getByText("ราคาปกติ ฿399/เดือน")).toBeTruthy();
+    expect(screen.getByText("จาก ฿524 ลดเพิ่ม 15%")).toBeTruthy();
+    expect(screen.getByText("฿445.4")).toBeTruthy();
+    expect(screen.getByText("เริ่มต้น ฿449/เดือน")).toBeTruthy();
+    expect(screen.getByText("ราคาตาม Price List เดือนมกราคม 2570")).toBeTruthy();
     expect(screen.getByRole("link", { name: "ดูตู้เย็นทุกรุ่น" }).getAttribute("href")).toContain(
       `?category=${encodeURIComponent("ตู้เย็น")}`,
     );
@@ -110,8 +109,8 @@ describe("LG Subscribe Happy Subscribe Day page", () => {
   });
 
   it("reads first-bill prices from the price list", () => {
-    expect(getSubscriptionFirstBillPrice("WD110MN")).toBe(99);
-    expect(getSubscriptionFirstBillPrice("WT1410NHEG")).toBe(149);
+    expect(getSubscriptionFirstBillPrice("WD110MN")).toBe(224);
+    expect(getSubscriptionFirstBillPrice("WT1410NHEG")).toBe(699);
     expect(getSubscriptionFirstBillPrice("NOT-A-MODEL")).toBeNull();
   });
 

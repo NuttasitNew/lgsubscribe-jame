@@ -774,7 +774,7 @@ export const catalogProducts: Product[] = productKnowledgeGuides.flatMap((guide)
       category: guide.category,
       description: source.description,
       monthlyPrice:
-        getSubscriptionStartingPrice(model, guide.category) ?? featuredProduct?.monthlyPrice ?? null,
+        getSubscriptionStartingPrice(model) ?? featuredProduct?.monthlyPrice ?? null,
       contractMonths: featuredProduct?.contractMonths ?? null,
       warrantyYears: featuredProduct?.warrantyYears ?? null,
       image: source.image,
@@ -798,7 +798,7 @@ export const allProducts = [
     .map((product) =>
       attachPromotionImage({
         ...product,
-        monthlyPrice: getSubscriptionStartingPrice(product.model, product.category) ?? product.monthlyPrice,
+        monthlyPrice: getSubscriptionStartingPrice(product.model) ?? product.monthlyPrice,
       }),
     ),
 ];

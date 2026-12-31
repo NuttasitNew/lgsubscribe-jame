@@ -6,28 +6,12 @@ export type PromotionImageAsset = {
 /** Filled by `npm run sync:promotion-images`. Do not edit by hand. */
 export const promotionImageAssets: PromotionImageAsset[] = [
   {
-    sourceFolder: "100MRGB96BS.ATM",
-    publicPath: "/images/products/promotions/dec-2026/100mrgb96bs-atm__price-list-dec-2026.png",
-  },
-  {
-    sourceFolder: "27GX704A-B.ATM",
-    publicPath: "/images/products/promotions/dec-2026/27gx704a-b-atm__price-list-dec-2026.png",
-  },
-  {
     sourceFolder: "27LX6TDGA.ATM",
     publicPath: "/images/products/promotions/dec-2026/27lx6tdga-atm__price-list-dec-2026.png",
   },
   {
     sourceFolder: "32LX6BDGA.ATM",
     publicPath: "/images/products/promotions/dec-2026/32lx6bdga-atm__price-list-dec-2026.png",
-  },
-  {
-    sourceFolder: "32U889.GRAB",
-    publicPath: "/images/products/promotions/dec-2026/32u889-grab__price-list-dec-2026.png",
-  },
-  {
-    sourceFolder: "32U889SA-W.ATM",
-    publicPath: "/images/products/promotions/dec-2026/32u889sa-w-atm__price-list-dec-2026.png",
   },
   {
     sourceFolder: "55QNED80BSA.ATM",
@@ -130,14 +114,6 @@ export const promotionImageAssets: PromotionImageAsset[] = [
     publicPath: "/images/products/promotions/dec-2026/md19gqga1-ath__price-list-dec-2026.png",
   },
   {
-    sourceFolder: "MD19GQGA1S.ATH",
-    publicPath: "/images/products/promotions/dec-2026/md19gqga1s-ath__price-list-dec-2026.png",
-  },
-  {
-    sourceFolder: "MS4295DIS.BBKPETH",
-    publicPath: "/images/products/promotions/dec-2026/ms4295dis-bbkpeth__price-list-dec-2026.png",
-  },
-  {
     sourceFolder: "OLED55C6PSA.ATM",
     publicPath: "/images/products/promotions/dec-2026/oled55c6psa-atm__price-list-dec-2026.png",
   },
@@ -176,14 +152,6 @@ export const promotionImageAssets: PromotionImageAsset[] = [
   {
     sourceFolder: "SAQ18B",
     publicPath: "/images/products/promotions/dec-2026/saq18b__price-list-dec-2026.png",
-  },
-  {
-    sourceFolder: "SAQ24B",
-    publicPath: "/images/products/promotions/dec-2026/saq24b__price-list-dec-2026.png",
-  },
-  {
-    sourceFolder: "SIQ11B",
-    publicPath: "/images/products/promotions/dec-2026/siq11b__price-list-dec-2026.png",
   },
   {
     sourceFolder: "SIQ13B",

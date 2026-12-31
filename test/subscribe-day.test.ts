@@ -23,7 +23,7 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-describe("LG Subscribe banner campaigns: Happy Subscribe Day 11 – 20 Dec, December Combo to 25 Dec, Year-End Celebration to 31 Dec", () => {
+describe("LG Subscribe banner campaigns: Happy Subscribe Day 11 – 20 Dec, December Combo to 25 Dec, Year-End Celebration to 31 Dec, Happy Subscribe Day in Jan 2027", () => {
   it.each([
     ["2026-12-10T23:59:59.999+07:00", null],
     ["2026-12-11T00:00:00+07:00", "Happy Subscribe Day"],
@@ -33,7 +33,9 @@ describe("LG Subscribe banner campaigns: Happy Subscribe Day 11 – 20 Dec, Dece
     ["2026-12-25T23:59:59.999+07:00", "December Combo"],
     ["2026-12-26T00:00:00+07:00", "Year-End Celebration"],
     ["2026-12-31T23:59:59.999+07:00", "Year-End Celebration"],
-    ["2027-01-01T00:00:00+07:00", null],
+    ["2027-01-01T00:00:00+07:00", "Happy Subscribe Day"],
+    ["2027-01-31T23:59:59.999+07:00", "Happy Subscribe Day"],
+    ["2027-02-01T00:00:00+07:00", null],
   ])("runs the expected campaign at %s", (timestamp, label) => {
     expect(getSubscribeDayCampaign(new Date(timestamp))?.comboLabel ?? null).toBe(label);
     expect(isSubscribeDayActive(new Date(timestamp))).toBe(label !== null);
@@ -41,10 +43,10 @@ describe("LG Subscribe banner campaigns: Happy Subscribe Day 11 – 20 Dec, Dece
 
   it("uses Thailand offsets independent of the visitor's local timezone", () => {
     expect(SUBSCRIBE_DAY_START).toBe("2026-12-11T00:00:00+07:00");
-    expect(SUBSCRIBE_DAY_END).toBe("2027-01-01T00:00:00+07:00");
+    expect(SUBSCRIBE_DAY_END).toBe("2027-02-01T00:00:00+07:00");
     expect(getSubscribeDayCampaign(new Date("2026-12-10T17:00:00.000Z"))).toBe(happy);
     expect(getSubscribeDayCampaign(new Date("2026-12-20T17:00:00.000Z"))).toBe(december);
-    expect(isSubscribeDayActive(new Date("2026-12-31T17:00:00.000Z"))).toBe(false);
+    expect(isSubscribeDayActive(new Date("2027-01-31T17:00:00.000Z"))).toBe(false);
   });
 
   it("keeps campaign windows back to back without overlap", () => {
@@ -84,6 +86,8 @@ describe("LG Subscribe banner campaigns: Happy Subscribe Day 11 – 20 Dec, Dece
       ["December Combo", "existing", 1, 10, "2026-12-21", "2026-12-25"],
       ["Year-End Celebration", "new", 2, 15, "2026-12-26", "2026-12-31"],
       ["Year-End Celebration", "existing", 1, 15, "2026-12-26", "2026-12-31"],
+      ["Happy Subscribe Day", "new", 2, 15, "2027-01-01", "2027-01-31"],
+      ["Happy Subscribe Day", "existing", 1, 15, "2027-01-01", "2027-01-31"],
     ]);
   });
 

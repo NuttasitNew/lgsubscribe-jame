@@ -39,7 +39,7 @@ export const subscribeDayPage = {
  * Banner campaigns in date order; the popup, landing page and staff combo follow whichever runs now.
  * @invariant Windows must not overlap: `getSubscribeDayCampaign` returns the first match.
  * @why Happy Subscribe Day (15%) interrupts December Special Combo (10%, Price list Dec_V1 p.58), which resumes on 21 Dec
- * until Year-End Celebration (15%) replaces it on 26 Dec.
+ * until Year-End Celebration (15%) replaces it on 26 Dec; Happy Subscribe Day (15%) runs all of January 2027.
  */
 export const subscribeDayCampaigns: readonly SubscribeDayCampaign[] = [
   {
@@ -104,6 +104,27 @@ export const subscribeDayCampaigns: readonly SubscribeDayCampaign[] = [
     description:
       "Year-End Celebration ลูกค้าเก่าและลูกค้าใหม่ลดเพิ่ม 15% โปรโมชัน 26 – 31 ธันวาคม 2569 ตามเวลาไทย สอบถามรายละเอียดและเงื่อนไขผ่าน LINE",
     alt: "LG Subscribe Year-End Celebration ลูกค้าเก่า เมื่อ Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ เมื่อ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 26 ธ.ค. 69 – 31 ธ.ค. 69 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
+  },
+  {
+    start: "2027-01-01T00:00:00+07:00",
+    end: "2027-02-01T00:00:00+07:00",
+    image: "/images/campaigns/lg-happy-subscribe-day-15-2027-01.webp",
+    imageWidth: 1254,
+    imageHeight: 1254,
+    maxDiscountPercent: 15,
+    comboLabel: "Happy Subscribe Day",
+    badge: "Happy Subscribe Day",
+    headline: "ต้อนรับปีใหม่",
+    pageTitle: "LG Subscribe Happy Subscribe Day ลดเพิ่ม 15% | 1 – 31 ม.ค. 70",
+    pageDescription:
+      "LG Subscribe Happy Subscribe Day ต้อนรับปีใหม่ ลูกค้าเก่า Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 1 ม.ค. 70 – 31 ม.ค. 70 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
+    dateLabel: "1 ม.ค.70 – 31 ม.ค.70",
+    endLabel: "31 ม.ค. 70",
+    dialogLabel: "โปรโมชัน LG Subscribe Happy Subscribe Day",
+    closeLabel: "ปิดโปรโมชัน LG Subscribe Happy Subscribe Day",
+    description:
+      "Happy Subscribe Day ต้อนรับปีใหม่ ลูกค้าเก่าและลูกค้าใหม่ลดเพิ่ม 15% โปรโมชัน 1 – 31 มกราคม 2570 ตามเวลาไทย สอบถามรายละเอียดและเงื่อนไขผ่าน LINE",
+    alt: "LG Subscribe Happy Subscribe Day ลูกค้าเดิม เมื่อ Subscribe ตั้งแต่ 1 เครื่องขึ้นไป ลดเพิ่ม 15% ลูกค้าใหม่ เมื่อ Subscribe ตั้งแต่ 2 เครื่องขึ้นไป ลดเพิ่ม 15% โปรโมชัน 1 ม.ค. 70 – 31 ม.ค. 70 เงื่อนไขเป็นไปตามที่บริษัทฯ กำหนด เฉพาะรุ่นที่ร่วมรายการ",
   },
 ];
 
