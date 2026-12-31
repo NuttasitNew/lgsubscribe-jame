@@ -249,6 +249,25 @@ describe("averages and combos", () => {
     expect(combo.total).toBe(145296);
   });
 
+  it("pays back exactly the advance when the PDF prints the half price rounded down (Jan PDF p.44: OLED77C6)", () => {
+    const s = buildInstallmentSchedule({
+      ...base,
+      contract: "No Service / 5Y",
+      regularPrice: 2199,
+      advancePayment: 6594,
+      bills: [
+        { from: 1, to: 6, amount: 1099 },
+        { from: 7, to: 12, amount: 1099 },
+        { from: 13, to: 60, amount: 2199 },
+      ],
+    })!;
+    expect(applyComboDiscount(s, 15).rows.map((r) => [r.from, r.to, r.amount])).toEqual([
+      [1, 6, 934],
+      [7, 12, 770],
+      [13, 60, 1869],
+    ]);
+  });
+
   it("treats a 12-bill half price with a 6-month advance as pay-back only (27GX704A-B)", () => {
     const s = buildInstallmentSchedule({
       ...base,

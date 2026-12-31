@@ -191,8 +191,8 @@ export function buildInstallmentSchedule(
 
 /**
  * Which bill ranges pay back the advance: the last reduced ranges whose reductions add up to
- * the advance (the PDF prints e.g. 1,349 in bills 7–12 for an 8,094 advance, so allow ~1 baht/bill).
- * Returns the per-bill deduction keyed by index in the sorted bills.
+ * the advance. Returns the per-bill deduction keyed by index in the sorted bills.
+ * @invariant A range never pays back more than the advance left: the PDF prints half prices rounded either way (1,099 or 1,100 of 2,199), so the printed reduction can exceed advance ÷ bills by a baht.
  */
 function advanceDeductions(item: PriceListItem, bills: PriceListItem["bills"]): Map<number, number> {
   const result = new Map<number, number>();
@@ -202,7 +202,7 @@ function advanceDeductions(item: PriceListItem, bills: PriceListItem["bills"]): 
     const reduction = item.regularPrice - bill.amount;
     if (reduction <= 0) continue;
     const count = bill.to - bill.from + 1;
-    const perBill = reduction * count - remaining <= count ? reduction : round2(remaining / count);
+    const perBill = Math.min(reduction, round2(remaining / count));
     result.set(i, perBill);
     remaining = round2(remaining - perBill * count);
   }
@@ -245,6 +245,7 @@ function finishSchedule(
  * bills 1–6 2,999 − 1,499 promo − 225 = 1,275 · bills 7–12 2,999 − 450 − 1,499 advance = 1,050.
  * A fixed first bill ("ราคา 149.-" or a 1-month advance) is collected as is and its discount comes off bill 2.
  * Advance payment itself is unchanged.
+ * @why A pay-back bill printed rounded down (1,099 + 1,099 of 2,199) still takes the % off the regular fee, as in the Jan PDF p.44 example: 1,869 − 1,099 = 770.
  */
 export function applyComboDiscount(schedule: InstallmentSchedule, percent: number): InstallmentSchedule {
   if (!percent) return schedule;
@@ -253,9 +254,10 @@ export function applyComboDiscount(schedule: InstallmentSchedule, percent: numbe
   );
   let carry = 0;
   const rows: ScheduleRow[] = [];
+  const regular = schedule.regularTotal / schedule.months;
   for (const { bill, row } of bills) {
     const deduction = row.advanceDeduction ?? 0;
-    const before = row.amount + deduction;
+    const before = deduction && regular - row.amount - deduction <= 1 ? regular : row.amount + deduction;
     let amount = floorBaht((before * (100 - percent)) / 100) - deduction;
     if (bill === 1 && schedule.fixedFirstBill) {
       carry = row.amount - amount;
