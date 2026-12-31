@@ -25,7 +25,7 @@ describe("January 2027 sales catalog", () => {
   });
 
   it.each(keptModels)("keeps %s listed and searchable", (model) => {
-    expect(catalogProducts.find((item) => item.model === model)?.promotionImage).toMatch(/\/dec-2026\//);
+    expect(catalogProducts.find((item) => item.model === model)?.promotionImage).toMatch(/\/jan-2027\//);
     expect(filterCatalogProducts(model).some((item) => item.model === model)).toBe(true);
   });
 
