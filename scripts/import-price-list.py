@@ -172,6 +172,27 @@ def crop_text(pdf_path, number, bbox, am_is_aa):
     return [fix_thai(l, am_is_aa) for l in lines if l]
 
 
+def btu_label(pdf_path, number, bbox):
+    """BTU badge in the image column. Old badges ("9200 Btu") stay hidden under the new one and garble the cropped text (Jan p.30-31)."""
+    x0, top, x1, bottom = bbox
+    out = subprocess.run(['pdftotext', '-f', str(number), '-l', str(number), '-bbox', str(pdf_path), '-'],
+                         capture_output=True, text=True, check=True).stdout
+    for wx, wy, value in re.findall(r'xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>(\d{1,2}[.,]\d{3})</word>', out):
+        if x0 <= float(wx) < x1 and top <= float(wy) < bottom:
+            return f"{value.replace('.', ',')} Btu"
+    return None
+
+
+def tidy_details(lines, code):
+    """Drop table leftovers (sale type, repeated code, stray tone marks) and restore the tone mark they came from."""
+    tidy = []
+    for line in lines:
+        line = re.sub(r'^Subscription\s*', '', line).replace('เครือง', 'เครื่อง').strip(' •')
+        if re.search(r'[A-Za-z0-9ก-ฮ★]', line) and line.rstrip('.') != code and 'Temporary Closed' not in line:
+            tidy.append(line)
+    return list(dict.fromkeys(tidy))
+
+
 def image_slug(model):
     return re.sub(r'[^a-z0-9]+', '-', model.lower()).strip('-')
 
@@ -326,6 +347,9 @@ def main(pdf_path):
                         box = r['model_box']
                         side_text[slug] = [l.strip(' •') for l in crop_text(pdf_path, number, (0, box[1], box[0], box[3]), am_is_aa)
                                            if re.search(r'[A-Za-z\u0e00-\u0e7f]', l)] if box and box[0] > 40 else []
+                        btu = btu_label(pdf_path, number, (0, box[1], box[0], box[3])) if any('Btu' in l for l in side_text[slug]) else None
+                        if btu:
+                            side_text[slug] = [btu] + [l for l in side_text[slug] if 'Btu' not in l]
                     if slug not in images:
                         found = product_image(page, r['model_box'])
                         images[slug] = save_image(page, found, slug) if found else None
@@ -335,10 +359,10 @@ def main(pdf_path):
                         'category': category,
                         'saleType': r['sale'],
                         'model': code,
-                        'details': list(dict.fromkeys([l.strip(' •') for l in r['model_lines']
+                        'details': tidy_details([l.strip(' •') for l in r['model_lines']
                                     if l.strip(' •') and l.replace(' ', '') != code.replace(' ', '')
                                     and l not in {'NEW', '(ทุกสี)'} and 'Control Stock' not in l]
-                                   + side_text[slug])),
+                                   + side_text[slug], code),
                         'contract': contract,
                         'contractMonths': contract_months(contract),
                         'serviceCycle': 'No Service' if no_service else re.sub(r'\s+', ' ', j('cycle')).replace('ทุกๆ', 'ทุกๆ ').replace('  ', ' ').strip(),
@@ -353,6 +377,7 @@ def main(pdf_path):
                         'policy': re.sub(r'\s+', '', j('policy').replace(' | ', '')),
                         'image': images.get(slug),
                         'controlStock': 'Control Stock' in (r['model'] or '') or any('Control Stock' in l for l in r['model_lines']),
+                        'temporarilyClosed': any('Temporary Closed' in l for l in r['model_lines']),
                     })
 
     if not rows:
@@ -397,6 +422,9 @@ def main(pdf_path):
             ('ไม่มีเงื่อนไขชำระล่วงหน้า', [r for r in rows if r['saleType'] == 'Subscription' and not r['advanceMonths']])):
         if missing:
             print(f'  ⚠ {len(missing)} รายการ{label}:', ', '.join(sorted({f"{r['model']} (หน้า {r['page']})" for r in missing}))[:300])
+    closed = sorted({r['model'] for r in rows if r['temporarilyClosed']})
+    if closed:
+        print(f'  ⚠ ปิดขายชั่วคราว: {", ".join(closed)}')
     no_image = sorted({r['model'] for r in rows if not r['image']})
     print(f'  รูปสินค้า: {len({r["model"] for r in rows}) - len(no_image)} รุ่น' + (f' · ไม่พบรูป: {", ".join(no_image)}' if no_image else ''))
     for c in data['combos']:

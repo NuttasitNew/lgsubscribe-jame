@@ -24,6 +24,8 @@ export type PriceListItem = {
   /** Product photo cropped from the PDF (public path), if found. */
   image: string | null;
   controlStock: boolean;
+  /** LG marks the model "Temporary Closed": still priced in the PDF but not for sale now. */
+  temporarilyClosed: boolean;
 };
 
 /** Combo promotion: extra % off every Subscription bill when the order has enough units. */
@@ -58,6 +60,8 @@ export type PriceListModel = {
   details: string[];
   image: string | null;
   controlStock: boolean;
+  /** LG marks the model "Temporary Closed": still priced in the PDF but not for sale now. */
+  temporarilyClosed: boolean;
   /** Lowest first monthly bill across Subscription options, if any. */
   startingPrice: number | null;
   options: PriceListItem[];
@@ -462,6 +466,7 @@ export function groupByModel(items: PriceListItem[]): PriceListModel[] {
         details: [...item.details],
         image: item.image,
         controlStock: item.controlStock,
+        temporarilyClosed: item.temporarilyClosed,
         startingPrice: null,
         options: [],
       };
@@ -470,6 +475,7 @@ export function groupByModel(items: PriceListItem[]): PriceListModel[] {
     entry.options.push(item);
     for (const line of item.details) if (!entry.details.includes(line)) entry.details.push(line);
     entry.controlStock ||= item.controlStock;
+    entry.temporarilyClosed ||= item.temporarilyClosed;
     entry.image ??= item.image;
     if (item.saleType !== "Outright") {
       const first = buildInstallmentSchedule(item)?.firstBill ?? item.regularPrice;

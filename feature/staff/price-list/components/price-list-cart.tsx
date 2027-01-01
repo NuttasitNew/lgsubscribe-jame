@@ -235,6 +235,11 @@ export function PriceListCart({
                       {l.item.category} · {label}
                       {detached && " · แยกแล้ว เลือกสัญญาของเครื่องนี้"}
                     </p>
+                    {l.item.temporarilyClosed && (
+                      <Badge variant="outline" className="mt-1 border-red-300 bg-red-50 text-red-800">
+                        ปิดขายชั่วคราว — ยังเสนอขายไม่ได้
+                      </Badge>
+                    )}
                     {l.item.controlStock && (
                       <Badge variant="outline" className="mt-1 border-amber-300 bg-amber-50 text-amber-800">
                         Control Stock — เช็คสต็อกก่อนเสนอขาย

@@ -34,7 +34,7 @@ for row in subscriptions:
     by_model.setdefault(row['model'], []).append(row)
 
 paused = set(args.paused) | {m for m, rows in by_model.items()
-                             if any('Temporary Closed' in d for r in rows for d in r['details'])}
+                             if any(r['temporarilyClosed'] for r in rows)}
 unknown = paused - set(by_model)
 assert not unknown, f'--paused models not in the price list: {sorted(unknown)}'
 

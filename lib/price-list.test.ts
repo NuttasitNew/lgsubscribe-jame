@@ -43,6 +43,7 @@ const base: PriceListItem = {
   policy: "",
   image: null,
   controlStock: false,
+  temporarilyClosed: false,
 };
 
 /** December 2569 PDF combo, fixed here so the overlap rules do not depend on this month's import. */
@@ -480,6 +481,22 @@ describe("imported price list completeness", () => {
       (i) => i.bills.some((b) => b.amount < i.regularPrice) && i.promotion.length === 0,
     );
     expect(silent.map(label)).toEqual([]);
+  });
+
+  it("flags models LG marks as temporarily closed and keeps the mark out of the specs", () => {
+    const closed = new Set(plans.filter((i) => i.temporarilyClosed).map((i) => i.model));
+    expect([...closed]).toEqual(["SAQ24B"]);
+    expect(plans.filter((i) => i.details.some((d) => /Temporary Closed/i.test(d))).map(label)).toEqual([]);
+  });
+
+  it("prints one readable BTU per air conditioner, near the size in its model code", () => {
+    const wrong = plans.filter((i) => {
+      if (!/ปรับอากาศ/.test(i.category)) return false;
+      const btu = i.details.filter((d) => /Btu/i.test(d));
+      const size = Number(i.model.match(/(?:ART|SAQ|SIQ|ZT[14]Q)(\d{2})/)?.[1]) * 1000;
+      return btu.length !== 1 || Math.abs(Number(btu[0].replace(/\D/g, "")) - size) > 2000;
+    });
+    expect(wrong.map(label)).toEqual([]);
   });
 
   it("states the advance payment on every plan", () => {

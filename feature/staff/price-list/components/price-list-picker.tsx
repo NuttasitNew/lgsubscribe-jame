@@ -164,6 +164,11 @@ export function PriceListPicker({
                             ในรายการ {countOf(m.model)} เครื่อง
                           </Badge>
                         )}
+                        {m.temporarilyClosed && (
+                          <Badge variant="outline" className="border-red-300 bg-red-50 text-red-800">
+                            ปิดขายชั่วคราว
+                          </Badge>
+                        )}
                         {m.controlStock && (
                           <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800">
                             Control Stock
