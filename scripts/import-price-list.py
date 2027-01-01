@@ -121,6 +121,14 @@ def parse_bills(text):
     return bills
 
 
+# The superscript "st" is a separate text line on some pages (Jan p.20-22, 33-34: "1 Payment 1M").
+PAYMENT_RE = re.compile(r'\b1(?:st)?\s*Payment')
+
+
+def is_discounted(bills, price):
+    return bool(bills) and min(b['amount'] for b in bills) < price
+
+
 def contract_months(contract):
     m = re.search(r'(\d+)Y', contract or '')
     return int(m.group(1)) * 12 if m else None
@@ -251,9 +259,9 @@ def main(pdf_path):
                 skipped.append(number)
                 continue
             categories[number] = category
-            payment_line = next((l for l in text.splitlines() if '1st Payment' in l), '')
-            advance_months = re.search(r'1st\s*Payment\s*(\d+)M', payment_line)
-            terms = re.search(r'1st\s*Payment.*?\)', fix_thai(payment_line, True))
+            payment_line = next((l for l in text.splitlines() if PAYMENT_RE.search(l)), '')
+            advance_months = re.search(PAYMENT_RE.pattern + r'\s*(\d+)M', payment_line)
+            terms = re.search(PAYMENT_RE.pattern + r'.*?\)', fix_thai(payment_line, True))
             am_is_aa = 'รำคำ' in text
             for found in page.find_tables():
                 table = found.extract()
@@ -290,6 +298,12 @@ def main(pdf_path):
                     for prev, r in zip(records, records[1:]):
                         if not r['promo'] and prev['model'] == r['model']:
                             r['promo'] = prev['promo']
+                # A promo cell merged over Visit+Self is read on the first row only (Jan p.4).
+                for prev, r in zip(records, records[1:]):
+                    own, above = (parse_bills(' | '.join(x.get('bill') or [])) for x in (r, prev))
+                    if (not r['promo'] and prev['model'] == r['model'] and own and above
+                            and (own[0]['from'], own[0]['to']) == (above[0]['from'], above[0]['to'])):
+                        r['promo'] = prev['promo']
                 for r in records:
                     j = lambda k: ' | '.join(r.get(k) or [])  # noqa: E731
                     code, detail = split_model(r['model'])  # noqa: F821
@@ -331,7 +345,7 @@ def main(pdf_path):
                         'regularPrice': price,
                         'advancePayment': next((parse_money(v) for v in r.get('advance', []) if parse_money(v)), None),  # noqa: F821
                         'advanceMonths': int(advance_months.group(1)) if advance_months and not outright else None,
-                        'paymentTerms': re.sub(r'\s+', ' ', terms.group(0)) if terms and not outright else '',
+                        'paymentTerms': re.sub(r'^1\s+Payment', '1st Payment', re.sub(r'\s+', ' ', terms.group(0))) if terms and not outright else '',
                         'promotion': [p.strip(' •') for p in j('promo').replace('รำคำ', 'ราคา').split('|') if p.strip(' •') not in {'', '-'}],
                         'bills': [] if outright else bills,
                         'promoPrice': promo_price,
@@ -378,6 +392,11 @@ def main(pdf_path):
     if no_bills:
         print(f'  ⚠ {len(no_bills)} รายการ Subscription ไม่มีโปร (ตารางผ่อนใช้ราคาปกติทั้งสัญญา):',
               ', '.join(sorted({r["model"] for r in no_bills}))[:300])
+    for label, missing in (
+            ('มีส่วนลดแต่ไม่มีข้อความโปร', [r for r in rows if is_discounted(r['bills'], r['regularPrice']) and not r['promotion']]),
+            ('ไม่มีเงื่อนไขชำระล่วงหน้า', [r for r in rows if r['saleType'] == 'Subscription' and not r['advanceMonths']])):
+        if missing:
+            print(f'  ⚠ {len(missing)} รายการ{label}:', ', '.join(sorted({f"{r['model']} (หน้า {r['page']})" for r in missing}))[:300])
     no_image = sorted({r['model'] for r in rows if not r['image']})
     print(f'  รูปสินค้า: {len({r["model"] for r in rows}) - len(no_image)} รุ่น' + (f' · ไม่พบรูป: {", ".join(no_image)}' if no_image else ''))
     for c in data['combos']:

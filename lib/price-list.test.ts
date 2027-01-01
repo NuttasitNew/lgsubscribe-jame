@@ -470,6 +470,23 @@ describe("price list data", () => {
   });
 });
 
+/** @why A promo cell merged over Visit+Self rows, or a heading whose "st" is superscript, used to drop these fields silently. */
+describe("imported price list completeness", () => {
+  const plans = getPriceList().items.filter((i) => i.saleType === "Subscription");
+  const label = (i: PriceListItem) => `p.${i.page} ${i.model} ${i.contract}`;
+
+  it("names the promotion on every plan whose bills are discounted", () => {
+    const silent = plans.filter(
+      (i) => i.bills.some((b) => b.amount < i.regularPrice) && i.promotion.length === 0,
+    );
+    expect(silent.map(label)).toEqual([]);
+  });
+
+  it("states the advance payment on every plan", () => {
+    expect(plans.filter((i) => !i.advanceMonths || !i.paymentTerms).map(label)).toEqual([]);
+  });
+});
+
 describe("searchModels", () => {
   const models = groupByModel(getPriceList().items);
   const names = (q: string) => searchModels(models, q).map((m) => m.model);
