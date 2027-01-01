@@ -30,13 +30,6 @@ export type CartLine = {
   detached?: boolean;
 };
 
-const thaiDate = (iso: string) =>
-  new Date(`${iso}T00:00:00+07:00`).toLocaleDateString("th-TH", {
-    day: "numeric",
-    month: "short",
-    timeZone: "Asia/Bangkok",
-  });
-
 /**
  * Several products in one order: combined monthly payments plus the PDF combo discount.
  * @why One card per contract option with its quantity, in the order first added; units split off by "แยกสัญญา" get a card each until their contract is picked. Cards of the same model stay next to each other (in the order models were first added), even when units were added in between other products and then split.
@@ -428,11 +421,7 @@ export function PriceListCart({
                         ราคาเต็ม
                       </button>
                     </div>
-                    <InstallmentTimeline
-                      key={full ? "full" : "deal"}
-                      schedule={shown}
-                      start={start}
-                    />
+                    <InstallmentTimeline key={full ? "full" : "deal"} schedule={shown} start={start} />
                   </li>,
                 ];
               })}
@@ -450,8 +439,8 @@ export function PriceListCart({
                     <>
                       {" "}
                       · คอมโบคิดจากบิลหลังหักโปรแต่ละรุ่น ตามตัวอย่าง Price list หน้า 60 · บิลแรกราคาบังคับ
-                      (เช่น 149.-) เก็บเต็ม ส่วนลดไปหักบิลที่ 2 · ส่วนลดคอมโบปัดเป็นบาทที่ใกล้สุดรายเครื่องก่อนรวม ·{" "}
-                      {combo.name}
+                      (เช่น 149.-) เก็บเต็ม ส่วนลดไปหักบิลที่ 2 ·
+                      ส่วนลดคอมโบปัดเป็นบาทที่ใกล้สุดรายเครื่องก่อนรวม · {combo.name}
                       {combo.page > 0 && <> (หน้า {combo.page})</>} · ยอดจริงอาจปัดเศษต่างจากระบบ OSMS
                       ได้เล็กน้อย
                     </>
@@ -573,9 +562,8 @@ function ComboStatus({
         <p className="text-xs opacity-80">
           {customer === "new"
             ? `ลูกค้าใหม่: ซื้อแบบผ่อนตั้งแต่ ${combo.minUnits} เครื่องขึ้นไป ติดตั้งที่อยู่เดียวกัน`
-            : `ลูกค้าเดิม: ซื้อเพิ่มตั้งแต่ ${combo.minUnits} เครื่องขึ้นไป (เลือกสัญญาเดิมใน OSMS ด้วย)`}{" "}
-          · {combo.label ? `${combo.label} ตามแบนเนอร์ ` : ""}ถึง {thaiDate(combo.to)} ·
-          ยกเลิกบางเครื่อง ออเดอร์คอมโบทั้งหมดถูกยกเลิก
+            : `ลูกค้าเดิม: ซื้อเพิ่มตั้งแต่ ${combo.minUnits} เครื่องขึ้นไป (เลือกสัญญาเดิมใน OSMS ด้วย)`}
+          {combo.label && ` · ${combo.label}`}
         </p>
       </div>
     </div>
