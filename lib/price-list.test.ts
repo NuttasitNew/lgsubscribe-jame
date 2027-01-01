@@ -290,7 +290,7 @@ describe("averages and combos", () => {
     ).toBe(224);
   });
 
-  it("collects a fixed first bill as is and takes its combo discount off bill 2, rounded down per unit", () => {
+  it("collects a fixed first bill as is and takes its combo discount off bill 2", () => {
     const a = buildInstallmentSchedule({
       ...base,
       regularPrice: 799,
@@ -311,13 +311,31 @@ describe("averages and combos", () => {
       [2, 2, 664],
       [3, 60, 679],
     ]);
-    expect(cb.rows.slice(0, 2).map((r) => r.amount)).toEqual([149, 528]);
+    expect(cb.rows.slice(0, 2).map((r) => r.amount)).toEqual([149, 530]);
     const both = combineSchedules([
       { schedule: ca, regularPrice: 799 },
       { schedule: cb, regularPrice: 649 },
     ])!;
-    expect(both.rows.slice(0, 3).map((r) => r.amount)).toEqual([248, 1192, 1230]);
-    expect(applyComboDiscount(buildInstallmentSchedule(base)!, 15).rows[0].amount).toBe(126);
+    expect(both.rows.slice(0, 3).map((r) => r.amount)).toEqual([248, 1194, 1231]);
+    expect(applyComboDiscount(buildInstallmentSchedule(base)!, 15).rows[0].amount).toBe(127);
+  });
+
+  it.each([
+    [849, 60, 9, 424, 40062],
+    [749, 60, 9, 374, 35349],
+    [649, 84, 12, 324, 43044],
+    [1949, 84, 8, 974, 132556],
+    [2149, 60, 0, 2149, 109620],
+  ])("totals the 15% combo like the Jan PDF net price pages: %i x %i months", (price, months, n, promo, total) => {
+    const s = buildInstallmentSchedule({
+      ...base,
+      contractMonths: months,
+      regularPrice: price,
+      advanceMonths: 1,
+      paymentTerms: "1st Payment 1M",
+      bills: n ? [{ from: 1, to: n, amount: promo }] : [],
+    })!;
+    expect(applyComboDiscount(s, 15).total).toBe(total);
   });
 
   it("collects a 1-month advance (1st Payment 1M) in full and takes its combo discount off bill 2", () => {

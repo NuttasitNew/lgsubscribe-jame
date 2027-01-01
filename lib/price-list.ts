@@ -214,7 +214,7 @@ function advanceDeductions(item: PriceListItem, bills: PriceListItem["bills"]): 
 }
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
-/** Every price staff quote is rounded down to whole baht, per unit (orders sum the rounded units). */
+/** Averages and satang prices staff quote are rounded down to whole baht, per unit (orders sum the rounded units). */
 export const floorBaht = (value: number) => Math.floor(value + 1e-6);
 /** Fixed promo prices printed as "ราคา 149.-" in the item's promotions. */
 const fixedPrices = (item: PriceListItem) =>
@@ -245,10 +245,11 @@ function finishSchedule(
 
 /**
  * Combo discount, as in the PDF p.60 example: the % comes off the bill before any advance
- * pay-back, the bill is rounded down to whole baht, then the pay-back is subtracted again:
+ * pay-back, the discount is rounded to the nearest baht, then the pay-back is subtracted again:
  * bills 1–6 2,999 − 1,499 promo − 225 = 1,275 · bills 7–12 2,999 − 450 − 1,499 advance = 1,050.
  * A fixed first bill ("ราคา 149.-" or a 1-month advance) is collected as is and its discount comes off bill 2.
  * Advance payment itself is unchanged.
+ * @why Nearest-baht discount is what LG's "Promotion Net Price" pages use (Jan PDF p.49-54: 849 − 127 = 722); rounding the bill down quotes less than the real bill.
  * @why A pay-back bill printed rounded down (1,099 + 1,099 of 2,199) still takes the % off the regular fee, as in the Jan PDF p.44 example: 1,869 − 1,099 = 770.
  */
 export function applyComboDiscount(schedule: InstallmentSchedule, percent: number): InstallmentSchedule {
@@ -262,7 +263,7 @@ export function applyComboDiscount(schedule: InstallmentSchedule, percent: numbe
   for (const { bill, row } of bills) {
     const deduction = row.advanceDeduction ?? 0;
     const before = deduction && regular - row.amount - deduction <= 1 ? regular : row.amount + deduction;
-    let amount = floorBaht((before * (100 - percent)) / 100) - deduction;
+    let amount = floorBaht(before - Math.round((before * percent) / 100 + 1e-6)) - deduction;
     if (bill === 1 && schedule.fixedFirstBill) {
       carry = row.amount - amount;
       amount = row.amount;
