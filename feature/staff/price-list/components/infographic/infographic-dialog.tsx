@@ -40,6 +40,7 @@ import { compareInfographicData, splitInfographicData, type InfographicData } fr
 import { productSpecs, specLabelFor, specOrder, type SpecLabel } from "./product-specs";
 import { SHEET_PREFIX, sheetLabels } from "./spec-sheet";
 import { PRICE_ROWS, defaultCompareRows, isPriceRow } from "./compare-rows";
+import { renderCanvas } from "./render-canvas";
 import {
   infographicTemplates,
   templateWidth,
@@ -113,16 +114,9 @@ function fileName(template: InfographicTemplate, data: InfographicData, format: 
   return `LG-Subscribe-${template.id}-${safe}-${data.today}.${format}`;
 }
 
-const toCanvas = async (node: HTMLElement) =>
-  (await import("html-to-image")).toCanvas(node, {
-    pixelRatio: 2,
-    backgroundColor: "#ffffff",
-    cacheBust: false,
-  });
-
-/** One image as a PNG Blob (2× pixels so text stays sharp when zoomed or printed). */
+/** One image as a PNG Blob. */
 async function renderPng(node: HTMLElement): Promise<Blob> {
-  const canvas = await toCanvas(node);
+  const canvas = await renderCanvas(node);
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob failed"))), "image/png"),
   );
@@ -133,7 +127,7 @@ async function renderPdf(nodes: HTMLElement[]): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
   let pdf: InstanceType<typeof jsPDF> | null = null;
   for (const node of nodes) {
-    const canvas = await toCanvas(node);
+    const canvas = await renderCanvas(node);
     const w = node.offsetWidth * 0.75;
     const h = node.offsetHeight * 0.75;
     const orientation = h >= w ? "portrait" : "landscape";
