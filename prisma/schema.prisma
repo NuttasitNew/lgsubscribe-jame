@@ -319,6 +319,7 @@ enum SeoArticleOrigin {
   MANUAL
   CATEGORY // written from a catalog product category
   LEGACY
+  MCP // written by an agent through /api/mcp/ (e.g. Claude's daily writing run)
 }
 
 model SeoArticleJob {
@@ -741,4 +742,46 @@ model PriceListActivity {
 
   @@index([session, createdAt])
   @@index([createdAt])
+}
+
+// OAuth 2.1 for the SEO MCP server (/api/mcp/). A backoffice user with seo.manage approves a
+// client at /backoffice/oauth/authorize/; codes and refresh tokens are stored as sha256 only.
+model McpOAuthClient {
+  id           String   @id @db.VarChar(64)
+  name         String   @db.VarChar(100)
+  redirectUris String[]
+  createdAt    DateTime @default(now())
+
+  codes  McpOAuthCode[]
+  grants McpOAuthGrant[]
+}
+
+model McpOAuthCode {
+  codeHash      String         @id @db.VarChar(64)
+  clientId      String         @db.VarChar(64)
+  userId        String         @db.Uuid
+  redirectUri   String
+  codeChallenge String         @db.VarChar(64)
+  scope         String         @db.VarChar(100)
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime       @default(now())
+  client        McpOAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model McpOAuthGrant {
+  id               Int            @id @default(autoincrement())
+  clientId         String         @db.VarChar(64)
+  userId           String         @db.Uuid
+  scope            String         @db.VarChar(100)
+  refreshTokenHash String         @unique @db.VarChar(64)
+  refreshExpiresAt DateTime
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime       @default(now())
+  client           McpOAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
 }

@@ -1,6 +1,6 @@
 import type { SeoArticleBlock, SeoArticleTableRow } from "../../seo-article/type/seo-article-block.type";
 import type { BuyVsRentDataset, CompareDataset } from "../type/seo-keyword.type";
-import { isAllowedArticleLink } from "./source-policy.helper";
+import { isAllowedArticleLink, isCompetingLgDealerUrl } from "./source-policy.helper";
 
 const formatThaiDate = (isoDate: string) =>
   new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Bangkok" }).format(
@@ -114,11 +114,12 @@ export const buildBuyVsRentBlocks = (data: BuyVsRentDataset, asOf: string, creat
 };
 
 /**
- * หัวข้อ "แหล่งอ้างอิง" ท้ายบทความ — เฉพาะแหล่งที่ลิงก์ได้ (lg.com / เว็บเรา)
- * @why แหล่งที่ลิงก์ได้มีแค่ lg.com / เว็บเรา — แบรนด์อื่นและตัวแทนเจ้าอื่นไม่ลิงก์ออก
+ * หัวข้อ "แหล่งอ้างอิง" ท้ายบทความ — ทุกแหล่งที่ใช้จริงในตาราง พร้อมบอกว่าแต่ละหน้ายืนยันข้อมูลอะไร
+ * @why แหล่งที่ลิงก์ได้ (lg.com / เว็บเรา / หน่วยงานรัฐ-สถาบันการศึกษา) เป็นลิงก์ แหล่งของแบรนด์อื่นแสดงเป็นข้อความ
+ *   ไม่ส่งคนอ่านออกไปหน้าคู่แข่ง แต่ยังให้เครดิตว่าข้อมูลมาจากไหน ; ตัวแทน LG เจ้าอื่นถูกตัดทิ้งตั้งแต่ applySourcePolicy
  */
 export const buildSourceBlocks = (allSources: CompareDataset["sources"], createId: () => string): SeoArticleBlock[] => {
-  const sources = allSources.filter((source) => isAllowedArticleLink(source.url));
+  const sources = allSources.filter((source) => !isCompetingLgDealerUrl(source.url));
   return sources.length === 0
     ? []
     : [
@@ -126,7 +127,9 @@ export const buildSourceBlocks = (allSources: CompareDataset["sources"], createI
         {
           id: createId(),
           type: "bulletList",
-          items: sources.map((source) => ({ runs: [{ text: source.title, link: source.url }] })),
+          items: sources.map((source) => ({
+            runs: [isAllowedArticleLink(source.url) ? { text: source.title, link: source.url } : { text: source.title }],
+          })),
         },
       ];
 };

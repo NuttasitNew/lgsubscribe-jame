@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 
-export function BackofficeLogin({ configured }: { configured: boolean }) {
+/** only a backoffice path on this site (never "//host" or another origin) */
+const safeNext = (next: string | undefined) =>
+  next && next.startsWith("/backoffice/") && !next.startsWith("//") && !next.includes("\\") ? next : null;
+
+export function BackofficeLogin({ configured, next }: { configured: boolean; next?: string }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -24,6 +28,12 @@ export function BackofficeLogin({ configured }: { configured: boolean }) {
         const data = await response.json();
         setError(data.error ?? "เข้าสู่ระบบไม่สำเร็จ");
       } else {
+        const target = safeNext(next);
+        if (target) {
+          // full navigation so the authorize page renders on the server with the new cookie
+          window.location.assign(target);
+          return;
+        }
         router.push("/backoffice/");
         router.refresh();
       }
